@@ -8,6 +8,10 @@ on:
         description: Make a release of the image when every test passed
         type: boolean
         default: false
+      before_tests:
+        description: Make the release before the tests (for trying an image whose last run installed well)
+        type: boolean
+        default: false
       browse:
         description: Put DSnakes Browse on the image (off only for a test build, never released)
         type: boolean
@@ -46,6 +50,12 @@ jobs:
         id: build
         run: docker run --rm --privileged -e WITH_BROWSE=${{ inputs.browse && 1 || 0 }} -v "$PWD:/repo" archlinux:base-devel /repo/packaging/build-iso.sh
 
+      - name: Release before the tests
+        if: inputs.release && inputs.browse && inputs.before_tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: packaging/release-image.sh
+
       - name: Boot it in a virtual machine
         run: |
           sudo rm -rf packaging/profile
@@ -72,17 +82,8 @@ jobs:
             install-test/
           if-no-files-found: ignore
 
-      # A file in a release can be 2 GB at most, so the image goes in parts:
-      # cat dsnakesos-*.iso.part* > dsnakesos.iso, then compare the SHA-256.
       - name: Release
-        if: inputs.release && inputs.browse
+        if: inputs.release && inputs.browse && !inputs.before_tests
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          cd packaging/out/iso
-          sudo chown -R "$USER" .
-          iso="$(ls ./*.iso)"
-          split -b 1900M -d -a 1 "$iso" "$iso.part"
-          tag="image-$(date -u +%Y%m%d-%H%M)"
-          gh release create "$tag" ./*.part* ./*.sha256 ./*-packages.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "DsnakesOS $tag (alpha)" --notes "Alpha. Try it in a virtual machine or on a spare PC. Installing it can erase the disk you choose."
+        run: packaging/release-image.sh
