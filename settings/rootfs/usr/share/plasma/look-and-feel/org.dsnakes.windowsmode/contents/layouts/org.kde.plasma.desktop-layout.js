@@ -11,8 +11,9 @@ panel.addWidget("com.dsnakes.start");
 
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", ["preferred://browser"].concat(
-    applicationExists("dsnakes-browse.desktop") ? ["applications:dsnakes-browse.desktop"] : [], [
+// By name: "the default browser" would show DSnakes Browse twice without Firefox
+var browsers = ["firefox.desktop", "dsnakes-browse.desktop"].filter(function (app) { return applicationExists(app); });
+tasks.writeConfig("launchers", browsers.map(function (app) { return "applications:" + app; }).concat([
     "preferred://filemanager",
     "applications:dsnakes-social.desktop",
     "applications:dsnakes-games.desktop",

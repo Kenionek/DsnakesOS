@@ -36,6 +36,11 @@ There is no public release yet.
 - Builds boot the image in a virtual machine and save screenshots.
 
 ### Fixed (December 23, 2026)
+- Tried in Hyper-V: a bigger screen for the installer, "Virtual machine" instead of "Graphics: Unknown", and Hello no longer says "USB stick" there.
+- The installer warns when the disk is smaller than 40 GB.
+- Without Firefox the taskbar shows DSnakes Browse once.
+- The 24-hour clock also counts for English with an American place.
+- CachyOS Hello and its package installer are out of Start; DSnakes Hello and Discover do the same.
 - An installed PC waited in the start menu for ever: the installer made an empty "CachyOS" entry, so the default was no kernel. The menu has the DSnakes picture now.
 - A driver that can't be downloaded no longer stops the installation.
 

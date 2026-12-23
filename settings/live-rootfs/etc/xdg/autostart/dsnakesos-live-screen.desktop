@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Screen size in Hyper-V
+Exec=dsnakesos-live-screen
+NoDisplay=true
+OnlyShowIn=KDE;

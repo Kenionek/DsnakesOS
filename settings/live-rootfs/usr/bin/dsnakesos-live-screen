@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Hyper-V starts with a tiny screen, too small for the installer. Takes the
+# first of these sizes it offers. Everywhere else the screen is left alone.
+set -uo pipefail
+[ "$(systemd-detect-virt --vm)" = microsoft ] || exit 0
+screens="$(kscreen-doctor -o | sed 's/\x1b\[[0-9;]*m//g')"
+name="$(sed -n 's/^Output: [0-9]* \([^ ]*\).*/\1/p' <<< "$screens" | head -n 1)"
+[ -n "$name" ] || exit 0
+for size in 1600x900 1440x900 1280x800; do
+    mode="$(grep -oE "[0-9]+:$size@[0-9.]+" <<< "$screens" | head -n 1)"
+    if [ -n "$mode" ]; then exec kscreen-doctor "output.$name.mode.${mode%%:*}"; fi
+done

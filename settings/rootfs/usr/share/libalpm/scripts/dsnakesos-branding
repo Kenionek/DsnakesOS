@@ -25,8 +25,13 @@ for f in "$root/etc/issue" "$root/usr/share/factory/etc/issue"; do
 done
 
 # CachyOS starts its own welcome window from every new user's startup folder,
-# where no system default can switch it off. Ours takes its place; the app
-# itself stays in the Start menu.
+# where no system default can switch it off. Ours takes its place, also in Start.
 rm -f "$root/etc/skel/.config/autostart/cachyos-hello.desktop"
 # The same for its picture between signing in and the desktop
 rm -f "$root/etc/skel/.config/ksplashrc"
+
+# Two apps that do what DSnakes Hello and Discover do: installed, but not in Start
+for app in cachyos-hello org.cachyos.hello cachyos-pi org.cachyos.cachyos-pi; do
+    f="$root/usr/share/applications/$app.desktop"
+    if [ -f "$f" ] && ! grep -q '^NoDisplay=' "$f"; then sed -i '0,/^\[Desktop Entry\]/s//&\nNoDisplay=true/' "$f"; fi
+done

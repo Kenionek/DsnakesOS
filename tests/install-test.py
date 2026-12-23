@@ -327,7 +327,8 @@ try:
     machine.keys("meta_l")
     time.sleep(5)
     machine.tell("start-menu")
-    machine.off()
+    machine.terminal("systemctl poweroff")  # like a person; pulling the plug loses what was just saved
+    machine.vm.wait(120)
 
     step("start again, updated")
     machine = Machine(cdrom=False)

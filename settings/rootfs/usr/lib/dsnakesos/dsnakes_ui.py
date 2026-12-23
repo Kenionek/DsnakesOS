@@ -76,7 +76,7 @@ def about():
         "kernel": os.uname().release,
         "processor": re.sub(r"\((R|TM)\)|\bCPU\b|@.*|\d+-Core Processor", "", cpu[1]).strip() if cpu else "Unknown",
         "memory": f"{round(int(memory[1]) / 1048576)} GB" if memory else "Unknown",
-        "graphics": " + ".join(graphics) or "Unknown",
+        "graphics": " + ".join(graphics) or ("Virtual machine" if output("systemd-detect-virt", "--vm") else "Unknown"),
         "disk": f"{disk.free // 10**9} GB free of {disk.total // 10**9} GB",
     }
 

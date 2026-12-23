@@ -53,6 +53,11 @@ bootconf="$root/etc/calamares/modules/bootloader.conf"
 sed -i 's|^limineSplashLogo:.*|limineSplashLogo: "/usr/share/dsnakesos/boot/start-menu.png"|' "$bootconf"
 grep -q '^limineSplashLogo: "/usr/share/dsnakesos/' "$bootconf" || die "start menu picture not set"
 
+# Warns under 40 GB: smaller works, but apps and updates fill it quickly
+welcome="$root/etc/calamares/modules/welcome_online.conf"
+sed -i -E 's/^( *requiredStorage:).*/\1    40.0/' "$welcome"
+grep -qE '^ *requiredStorage: +40.0$' "$welcome" || die "disk size not set"
+
 # DsnakesOS is one desktop: Windows Mode on Plasma. Offering the others would
 # install a system none of our settings apply to.
 cat > "$root/etc/calamares/modules/packagechooser_desktop.conf" <<'CONF'
@@ -147,6 +152,8 @@ YAML
 fi
 # Upstream downloads its package list with its own texts first; use the local one.
 if [ -f "$root/etc/calamares/modules/netinstall.conf" ]; then
+    # Without a label of its own this step uses the installer's translated one
+    sed -i '/^ sidebar/d' "$root/etc/calamares/modules/netinstall.conf"
     sed -i '\|https://raw.githubusercontent.com/CachyOS/|d' "$root/etc/calamares/modules/netinstall.conf"
     grep -q 'file:///etc/calamares/modules/netinstall.yaml' "$root/etc/calamares/modules/netinstall.conf" || die "no package list left"
 fi

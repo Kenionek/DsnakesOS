@@ -23,10 +23,12 @@ grep -rhE '^Icon=dsnakes' settings | sort -u | cut -d= -f2 | while read -r icon;
 # System name: applied, and safe to apply again
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT; mkdir -p "$t/etc/skel/.config/autostart"; : > "$t/etc/skel/.config/autostart/cachyos-hello.desktop"
 printf 'NAME="CachyOS Linux"\nPRETTY_NAME="CachyOS"\nID=cachyos\nID_LIKE=arch\nLOGO=cachyos\n' > "$t/etc/os-release"; printf '%s\n' 'CachyOS Linux \r (\l)' > "$t/etc/issue"
+mkdir -p "$t/usr/share/applications"; printf '[Desktop Entry]\nName=CachyOS Hello\n[Desktop Action x]\nName=x\n' > "$t/usr/share/applications/cachyos-hello.desktop"
 for _ in 1 2; do DSNAKESOS_ROOT="$t" $r/libalpm/scripts/dsnakesos-branding; done
 # shellcheck disable=SC1091
 ( . "$t/etc/os-release"; [ "$PRETTY_NAME/$ID/$LOGO" = "DsnakesOS/cachyos/dsnakes" ] ) || fail "os-release"
 grep -qF 'DsnakesOS \r' "$t/etc/issue" || fail "issue"
+[ "$(sed -n 2p "$t/usr/share/applications/cachyos-hello.desktop")/$(grep -c NoDisplay "$t/usr/share/applications/cachyos-hello.desktop")" = NoDisplay=true/1 ] || fail "CachyOS Hello in Start"
 [ ! -e "$t/etc/skel/.config/autostart/cachyos-hello.desktop" ] || fail "two welcome windows"
 settings/make-help.py --check
 # Settings: every item complete, titles that differ do different things

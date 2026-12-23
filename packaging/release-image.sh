@@ -10,9 +10,7 @@ split -b 450M -d -a 1 "$iso" "$iso.part"
 tag="image-$(date -u +%Y%m%d-%H%M)"
 # A draft until every part is there, so nobody downloads half an image
 gh release create "$tag" "$iso.sha256" ./*-packages.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --draft \
-    --title "DsnakesOS $tag (alpha)" --notes "Alpha. Try it in a virtual machine or on a spare PC. Installing it erases the disk you choose.
-
-Known: after a restart you have to sign in to your DSnakes account again."
+    --title "DsnakesOS $tag (alpha)" --notes "Alpha. Try it in a virtual machine or on a spare PC. Installing it erases the disk you choose."
 for part in "$iso".part*; do
     for try in 1 2 3 4; do
         echo "$(date +%T) $part, try $try"

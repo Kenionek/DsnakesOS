@@ -122,7 +122,7 @@ ApplicationWindow {
                     anchors { left: parent.left; right: snake.left; leftMargin: 34; verticalCenter: parent.verticalCenter }
                     spacing: 10
                     Txt { width: parent.width; elide: Text.ElideRight; text: win.backend.live ? "Welcome to DsnakesOS" : "Hi " + win.backend.about.user; color: "#ecefed"; font { pixelSize: 34; weight: Font.Bold } }
-                    Txt { width: parent.width; wrapMode: Text.WordWrap; color: "#d5e8da"; text: win.backend.live ? "You're trying it from the USB stick. Nothing on this PC changes until you install it." : "Your PC is ready. Set it up the way you like, in any order. You can always come back from the Start menu." }
+                    Txt { width: parent.width; wrapMode: Text.WordWrap; color: "#d5e8da"; text: win.backend.live ? "You're trying it out. Nothing on this PC changes until you install it, and the clock follows your place after that." : "Your PC is ready. Set it up the way you like, in any order. You can always come back from the Start menu." }
                     Choice {
                         text: win.backend.live ? "Install DsnakesOS" : "Choose your look"; strong: true
                         onClicked: win.backend.live ? win.backend.run("Install DsnakesOS") : win.go("look")

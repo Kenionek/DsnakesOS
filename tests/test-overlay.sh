@@ -51,6 +51,9 @@ assert ply["plymouth_theme"] == "dsnakesos" and "plymouth_theme_amdgpu" not in p
 assert "plymouth" in [p for g in groups_of(r) for p in g.get("packages") or []]
 assert s["branding"] == "dsnakesos"
 desk = load(f"{r}/etc/calamares/modules/packagechooser_desktop.conf")
+need = load(f"{r}/etc/calamares/modules/welcome_online.conf")["requirements"]
+assert need["requiredStorage"] == 40 and "storage" in need["check"] and "storage" not in need["required"], need  # a warning, not a stop
+assert not any(k.startswith("sidebar") for k in load(f"{r}/etc/calamares/modules/netinstall.conf")["label"])
 groups = load(f"{r}/etc/calamares/modules/netinstall.yaml")
 old = load(f"{cala}/src/modules/netinstall/netinstall.yaml")
 assert desk["default"] in {g["name"] for g in groups}, "Plasma package group was renamed"
@@ -116,6 +119,26 @@ printf '#!/bin/sh\necho "$2" >> %s/tries\n[ "$2" != chwd ]\n' "$tmp" > "$tmp/bin
 WAIT=0 PATH="$tmp/bin:$PATH" settings/live-rootfs/usr/bin/dsnakesos-install-drivers "$r" > /dev/null
 [ "$(grep -c chwd "$tmp/tries")" = 3 ] || fail "driver step: not three tries"
 [ -s "$r/var/lib/dsnakesos/drivers-missing" ] || fail "driver step: nothing remembered"
+# A tiny Hyper-V screen gets bigger; no other PC is touched
+# shellcheck disable=SC2016
+printf '#!/bin/sh\necho "$VIRT"\n' > "$tmp/bin/systemd-detect-virt"
+cat > "$tmp/bin/kscreen-doctor" <<'SH'
+#!/bin/sh
+[ "$1" = -o ] || { echo "$1" >> "$SAID"; exit; }
+printf '\033[01;32mOutput: \033[0;0m1 Virtual-1 enabled connected\n  Modes:  1:1024x768@60.00*!  2:1920x1080@60.00  3:1440x900@59.89  4:1280x800@59.81\n'
+SH
+chmod +x "$tmp"/bin/*; export SAID="$tmp/screen"; : > "$SAID"
+for VIRT in none kvm microsoft; do VIRT=$VIRT PATH="$tmp/bin:$PATH" settings/live-rootfs/usr/bin/dsnakesos-live-screen; done
+[ "$(cat "$SAID")" = output.Virtual-1.mode.3 ] || fail "screen size: $(cat "$SAID")"
+# The clock: English with an American place becomes 24 hours, others stay
+# shellcheck disable=SC2016
+clock="$(sed -n '/^if \[ -f "$target\/etc\/locale.conf"/,/^fi/p' settings/live-rootfs/usr/bin/dsnakesos-install-target)"
+[ -n "$clock" ] || fail "clock step not found"
+for pair in "LANG=en_US.UTF-8 C.UTF-8" "LANG=en_US.UTF-8;LC_TIME=nl_NL.UTF-8 nl_NL.UTF-8" "LANG=pl_PL.UTF-8;LC_TIME=en_US.UTF-8 C.UTF-8" "LANG=pl_PL.UTF-8 "; do
+    mkdir -p "$tmp/clock/etc"; tr ';' '\n' <<< "${pair% *}" > "$tmp/clock/etc/locale.conf"
+    target="$tmp/clock" bash -euo pipefail -c "$clock"
+    [ "$(sed -n 's/^LC_TIME=//p' "$tmp/clock/etc/locale.conf")" = "${pair#* }" ] || fail "clock for ${pair% *}"
+done
 # An upstream change must be an error, not a silent skip
 sed -i '/plymouthcfg\|shellprocess@greetd\|btrfs_snapshot\|cleanup_calamares\|umount/d; /dsnakesos/d' "$r/usr/share/calamares/settings_online.conf"
 if "$prepare" "$r" 2>/dev/null; then fail "changed upstream files went unnoticed"; fi

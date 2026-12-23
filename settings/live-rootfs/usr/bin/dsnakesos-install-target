@@ -40,6 +40,18 @@ for home in "$target"/home/*/; do
     fi
 done
 
+# English with an American, Canadian... place gets AM/PM. Ours is a 24-hour
+# clock: C.UTF-8 is English with 24 hours, and every system has it.
+if [ -f "$target/etc/locale.conf" ] && ! grep -q '^LC_ALL=' "$target/etc/locale.conf"; then
+    # shellcheck disable=SC1091
+    used="$(LC_TIME='' LANG=''; . "$target/etc/locale.conf"; echo "${LC_TIME:-$LANG}")"
+    case "$used" in
+        en_US*|en_CA*|en_AU*|en_NZ*|en_IN*|en_PH*|en_ZA*|en_HK*|en_SG*)
+            sed -i '/^LC_TIME=/d' "$target/etc/locale.conf"
+            echo LC_TIME=C.UTF-8 >> "$target/etc/locale.conf" ;;
+    esac
+fi
+
 # Windows programs work from the first start. Tried again on a slow mirror; if
 # it still fails the installation goes on, and opening an .exe offers it again.
 install_extra() {
