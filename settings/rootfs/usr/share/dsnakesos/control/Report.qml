@@ -14,7 +14,7 @@ ApplicationWindow {
         anchors { fill: parent; margins: 24 }
         spacing: 14
         Txt { text: "Report a problem"; font { pixelSize: 24; weight: Font.DemiBold } }
-        Txt { width: parent.width; wrapMode: Text.WordWrap; color: Look.dim; text: "Tell us what went wrong. Copy everything and paste it in a message or post on DSnakes Social. Nothing is sent by itself." }
+        Txt { width: parent.width; wrapMode: Text.WordWrap; color: Look.dim; text: "Tell us what went wrong. Copy everything, open the feedback page and paste it there. It goes straight to the DSnakes team. Nothing is sent by itself." }
         Rectangle {
             width: parent.width; height: 150; radius: 16; color: Look.card; border { width: story.activeFocus ? 2 : 0; color: Look.accent }
             Flickable {
@@ -35,7 +35,7 @@ ApplicationWindow {
         Row {
             spacing: 10
             Choice { objectName: "copy"; strong: true; text: win.copied ? "Copied" : "Copy everything"; onClicked: { win.backend.copy(story.text); win.copied = true } }
-            Choice { text: "Open DSnakes Social"; onClicked: win.backend.social() }
+            Choice { text: "Open the feedback page"; onClicked: win.backend.social() }
         }
     }
 }

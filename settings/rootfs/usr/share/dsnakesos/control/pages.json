@@ -1296,6 +1296,17 @@
     ],
     "button": "Open",
     "words": "bug feedback support"
+   },
+   {
+    "title": "Give feedback",
+    "text": "A wish, or something you like? Tell the DSnakes team",
+    "icon": "dsnakes-social",
+    "run": [
+     "xdg-open",
+     "https://social.dsnakes.com/?feedback=os"
+    ],
+    "button": "Open",
+    "words": "idea suggestion opinion bug"
    }
   ]
  },

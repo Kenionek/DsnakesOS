@@ -49,7 +49,7 @@ class Report(QObject):
 
     @Slot()
     def social(self):
-        subprocess.Popen(["xdg-open", "https://social.dsnakes.com/"], start_new_session=True)
+        subprocess.Popen(["xdg-open", "https://social.dsnakes.com/?feedback=os"], start_new_session=True)
 
 
 if __name__ == "__main__":

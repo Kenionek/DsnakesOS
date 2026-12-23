@@ -9,6 +9,7 @@ There is no public release yet.
 
 ## Unreleased (0.2.0)
 
+- **Give feedback** in DSnakes Hello (Help and About) opens the feedback page on DSnakes Social. "Report a problem" leads there too.
 - **Fixed: DsnakesOS now survives installation.** Before, only the live USB was customised and an installed PC was plain CachyOS.
 - **Fixed:** the Windows Mode desktop was never applied (wrong setting name), `.exe` files didn't open with Wine (outdated file type), and .NET support was switched off in new Wine setups.
 - DSnakes Social, Games and News on the taskbar; Search, Tools and Music in the Start menu.

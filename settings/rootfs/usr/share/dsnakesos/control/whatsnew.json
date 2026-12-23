@@ -52,6 +52,11 @@
     "dsnakes-music",
     "DSnakes Music",
     "A player for the songs shared on DSnakes. Your media keys work too."
+   ],
+   [
+    "dsnakes-social",
+    "Give feedback",
+    "Tell the DSnakes team what works and what you miss. In Help and in About."
    ]
   ]
  }
