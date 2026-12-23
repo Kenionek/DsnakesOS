@@ -1,0 +1,11 @@
+# Started by the Update window only, never by itself.
+[Unit]
+Description=Updating this PC
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=DsnakesOS --why="This PC is being updated" /usr/lib/dsnakesos/update run
+# Turning the PC off anyway waits for the update instead of cutting it off
+KillSignal=SIGCONT
+TimeoutStopSec=20min

@@ -7,7 +7,7 @@ out="$here/out/repo"
 rm -rf "$out" && mkdir -p "$out"
 
 # Every build gets a higher number, or PCs would never see it as an update
-release="$(git -c safe.directory='*' -C "$here" log -1 --format=%cd --date=format:%Y%m%d%H%M 2>/dev/null || echo 1)"
+release="${DSNAKESOS_RELEASE:-$(git -c safe.directory='*' -C "$here" log -1 --format=%cd --date=format:%Y%m%d%H%M 2>/dev/null || echo 1)}"
 
 build=(env DSNAKESOS_RELEASE="$release" PKGDEST="$out" BUILDDIR=/tmp/dsnakesos-makepkg PKGEXT=.pkg.tar.zst makepkg --force --nodeps --cleanbuild)
 if [ "$(id -u)" = 0 ]; then

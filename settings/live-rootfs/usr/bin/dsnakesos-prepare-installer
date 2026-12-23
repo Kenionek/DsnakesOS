@@ -58,21 +58,9 @@ welcome="$root/etc/calamares/modules/welcome_online.conf"
 sed -i -E 's/^( *requiredStorage:).*/\1    40.0/' "$welcome"
 grep -qE '^ *requiredStorage: +40.0$' "$welcome" || die "disk size not set"
 
-# DsnakesOS is one desktop: Windows Mode on Plasma. Offering the others would
-# install a system none of our settings apply to.
-cat > "$root/etc/calamares/modules/packagechooser_desktop.conf" <<'CONF'
----
-mode: required
-method: netinstall-select
-labels:
-    step: "Desktop"
-default: KDE-Desktop
-items:
-    - id: KDE-Desktop
-      name: "DsnakesOS desktop"
-      description: "A familiar desktop with a taskbar, a Start menu and the DSnakes Network built in. Based on KDE Plasma."
-      screenshot: "/usr/share/wallpapers/DsnakesOS/contents/screenshot.jpg"
-CONF
+# DsnakesOS is one desktop: Windows Mode on Plasma. So no page to choose one;
+# further down it is switched on in the package list instead.
+sed -i '/^  - packagechooser@desktop$/d' "$settings" "$root/usr/share/calamares/settings.conf"
 
 # Visible texts only; package names are lower case and stay untouched.
 for f in "$root"/etc/calamares/modules/{netinstall.yaml,shellprocess-before-online.conf,welcome_online.conf}; do
@@ -82,6 +70,7 @@ done
 sed -i -E '/^\s*template:/s/cachyos-/dsnakesos-/' "$root"/etc/calamares/modules/users*.conf
 # About twenty other desktops: DsnakesOS isn't made for them, and they hide the
 # choices that matter. Groups that are hidden or switched on always stay.
+[ -f "$root/etc/calamares/modules/netinstall.yaml" ] || die "no package list, so no desktop"
 if [ -f "$root/etc/calamares/modules/netinstall.yaml" ]; then
     python3 - "$root/etc/calamares/modules/netinstall.yaml" <<'PY' || die "package list not understood"
 import re
@@ -98,8 +87,13 @@ def stays(group):
 
 
 kept = [g for g in groups if stays(g)]
-if not any(g.startswith('- name: "KDE-Desktop"') for g in kept):
+desktop = next((n for n, g in enumerate(kept) if g.startswith('- name: "KDE-Desktop"')), None)
+if desktop is None:
     sys.exit("KDE-Desktop is not in it")
+for key in ("hidden", "selected"):  # always installed, nothing to choose
+    kept[desktop], changed = re.subn(rf"(?m)^  {key}: .*", f"  {key}: true", kept[desktop], count=1)
+    if not changed:
+        kept[desktop] = re.sub(r"\n", f"\n  {key}: true\n", kept[desktop], count=1)
 with open(sys.argv[1], "w", encoding="utf-8") as f:
     f.write(start + "".join(kept))
 PY

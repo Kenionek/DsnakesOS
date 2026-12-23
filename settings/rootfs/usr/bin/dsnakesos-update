@@ -1,0 +1,235 @@
+#!/usr/bin/python3
+"""Update: the whole PC with one button, without a terminal.
+   dsnakesos-update            the window
+   dsnakesos-update --look     one message when DSnakes Browse or DsnakesOS has a
+                               new version (runs in the background)
+The work is done by /usr/lib/dsnakesos/update as a system service; this window
+only starts it and shows where it is."""
+import os
+import subprocess
+import sys
+import threading
+
+STATE = os.environ.get("DSNAKESOS_UPDATE_STATE", "/run/dsnakesos-update/state")
+LOG = "/var/log/dsnakesos-update.log"
+TOLD = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "dsnakesos", "update-told")
+OURS = {"dsnakes-browse": "DSnakes Browse", "dsnakesos-settings": "DsnakesOS"}
+
+
+def waiting():
+    """[(name, new version)], or None when it couldn't look."""
+    try:
+        found = subprocess.run(["checkupdates", "--nocolor"], capture_output=True, text=True, check=False, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if found.returncode not in (0, 2):  # 2: nothing to update
+        return None
+    rows = [line.split() for line in found.stdout.splitlines()]
+    return [(r[0], r[-1]) for r in rows if len(r) == 4]
+
+
+def store_apps():
+    try:
+        found = subprocess.run(["flatpak", "remote-ls", "--system", "--updates", "--app", "--columns=name"], capture_output=True, text=True, check=False, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return [line.strip() for line in found.stdout.splitlines() if line.strip()] if found.returncode == 0 else []
+
+
+def state():
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            return f.read().split()
+    except OSError:
+        return []
+
+
+def look():
+    news = [(n, v) for n, v in waiting() or [] if n in OURS]
+    key = " ".join(f"{n}={v}" for n, v in news)
+    try:
+        with open(TOLD, encoding="utf-8") as f:
+            told = f.read()
+    except OSError:
+        told = ""
+    if not news or key == told or state()[:1] == ["running"]:
+        return False
+    os.makedirs(os.path.dirname(TOLD), exist_ok=True)
+    with open(TOLD, "w", encoding="utf-8") as f:
+        f.write(key)
+    names = " and ".join(OURS[n] for n, _ in news)
+    try:
+        answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--icon=system-software-update", "--action=default=Update", f"New version of {names}",
+                                 "Update when it suits you. It updates the rest of the PC too."], capture_output=True, text=True, check=False, timeout=3600).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return answer == "default"
+
+
+if __name__ == "__main__" and "--look" in sys.argv[1:] and not look():
+    sys.exit(0)
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, QProcess, QTimer, Property, Signal, Slot  # noqa: E402
+
+STEPS = {"check": "Checking for updates…", "download": "Downloading", "install": "Installing", "finish": "Last steps. This can take a few minutes…", "apps": "Updating store apps…"}
+SAFE = "Nothing on this PC was changed."
+# reason: title, what to do, button, what the button starts
+PROBLEMS = {
+    "full": ("There is not enough space", f"{SAFE} Make room on the disk and try again.", "Clean up", ["dsnakesos-control", "--find", "Clean up"]),
+    "boot": ("The start-up part of the disk is full", f"{SAFE} Remove a kernel you don't use, then try again.", "Open kernels", ["dsnakesos-control", "--find", "kernel"]),
+    "offline": ("No internet", f"{SAFE} Check your connection and try again.", "Wi-Fi and internet", ["dsnakesos-control", "--find", "Wi-Fi and internet"]),
+    "servers": ("The download servers didn't answer", f"{SAFE} Try again in an hour.", "", []),
+    "busy": ("Something else is installing", "Wait until it is done, then try again.", "", []),
+    "keys": ("An update couldn't be checked", f"{SAFE} This PC refuses updates it can't verify. Repair the package keys and try again.", "Repair package keys", ["dsnakesos-control", "--find", "Repair package keys"]),
+    "question": ("This update needs an answer from you", f"{SAFE} Two packages don't go together. The terminal asks what to do.", "Update from the terminal", ["dsnakesos-control", "--find", "Update from the terminal"]),
+    "halfway": ("The update stopped halfway", "Don't restart or turn off the PC yet. Try again now: that finishes it.", "Report a problem", ["dsnakesos-report"]),
+    "other": ("The update didn't work", "Try again. If it keeps failing, show the details to someone who can help.", "Report a problem", ["dsnakesos-report"]),
+}
+
+
+class Update(QObject):
+    changed = Signal()
+    _looked = Signal(object, object)
+
+    def __init__(self):
+        super().__init__()
+        self._news, self._apps, self._looking, self._note = None, [], False, ""
+        self._state = state()
+        self._asking = None
+        self._quiet = 0
+        self._looked.connect(self._found)
+        self._timer = QTimer(self, interval=500)
+        self._timer.timeout.connect(self._follow)
+        self._timer.start()
+        if self._state[:1] != ["running"] and "restart" not in self._state:
+            self.look()
+
+    @Slot()
+    def look(self):
+        if not ui.LIVE and not self._looking:
+            self._looking, self._state, self._note = True, [], ""
+            threading.Thread(target=lambda: self._looked.emit(waiting(), store_apps()), daemon=True).start()
+        self.changed.emit()
+
+    def _found(self, news, apps):
+        self._news, self._apps, self._looking = news, apps, False
+        self.changed.emit()
+
+    def _follow(self):
+        if not self._started():
+            return
+        now = state()
+        if now[:1] == ["running"]:  # did the service go away without a word?
+            self._quiet += 1
+            if self._quiet % 20 == 0 and subprocess.run(["systemctl", "is-active", "dsnakesos-update.service"], capture_output=True, text=True, check=False).stdout.strip() in ("failed", "inactive") and state() == now:
+                now = ["failed", "halfway" if now[1] in ("install", "finish") else "other"]
+        if now != self._state:
+            self._state = now
+            self.changed.emit()
+
+    def _started(self):
+        return self._state[:1] == ["running"]
+
+    @Slot()
+    def start(self):
+        if self._asking or self._started():
+            return
+        self._note = ""
+        self._asking = QProcess(self)
+        self._asking.finished.connect(self._answered)
+        self._asking.errorOccurred.connect(lambda _: self._answered(127))
+        self._asking.start("pkexec", ["/usr/lib/dsnakesos/update", "start"])
+        self.changed.emit()
+
+    def _answered(self, code, _status=None):
+        if self._asking is None:
+            return
+        self._asking = None
+        if code == 0:
+            self._state = state() or ["running", "check", "0", "0"]
+        else:
+            self._state = []
+            self._note = "Not started. Updating needs the password of this PC."
+        self.changed.emit()
+
+    @Slot()
+    def fix(self):
+        fix = self.view["fix"]
+        if fix:
+            subprocess.Popen(fix, start_new_session=True)
+        else:
+            self.look()
+
+    @Slot()
+    def restart(self):
+        # Asks open programs to save first
+        subprocess.Popen(["busctl", "--user", "call", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown", "logoutAndReboot"], start_new_session=True)
+
+    @Slot()
+    def details(self):
+        subprocess.Popen(["xdg-open", LOG], start_new_session=True)
+
+    def _view(self):
+        """What the window shows: title, text, progress (-1: unknown, -2: none), names, buttons."""
+        v = {"title": "", "text": "", "progress": -2.0, "names": [], "main": "", "side": "", "fix": [], "details": False, "good": False}
+        s = self._state
+        if ui.LIVE:
+            v.update(title="Updates come after installing", text="This is the USB version. Install DsnakesOS first.")
+        elif self._asking:
+            v.update(title="Your password, please", text="Type it in the window that opens.", progress=-1.0)
+        elif s[:1] == ["running"]:
+            step, done, total = s[1], int(s[2]), int(s[3])
+            text = STEPS.get(step, "")
+            part = {"download": 0.05, "install": 0.5}.get(step)
+            v.update(title="Updating this PC", progress=-1.0 if part is None or not total else part + 0.45 * min(done / total, 1),
+                     text=(f"{text} {done} of {total}" if part and done else text) + "\nYou can keep working and close this window. Don't turn off the PC.")
+        elif s[:1] == ["failed"]:
+            title, text, button, fix = PROBLEMS.get(s[1] if len(s) > 1 else "other", PROBLEMS["other"])
+            v.update(title=title, text=text, main="Try again", side=button, fix=fix, details=True)
+        elif s[:1] == ["done"]:
+            notes = []
+            if "warning" in s:
+                notes.append("One of the last steps gave an error. Don't restart yet: send us the details with Report a problem.")
+            if "no-dsnakes" in s:
+                notes.append("DsnakesOS and DSnakes Browse were skipped: their source couldn't be reached or checked. Try again tomorrow.")
+            if "no-apps" in s:
+                notes.append("The store apps couldn't be updated.")
+            again = "restart" in s and "warning" not in s
+            if again:
+                notes.append("Save your work and restart when it suits you.")
+            v.update(title="Restart to finish" if again else "Updated", text="\n".join(notes) or "Everything is up to date.", details=bool(set(s) & {"warning", "no-dsnakes", "no-apps"}),
+                     main="Restart now" if again else "", side="Look again", good="warning" not in s)
+            if "warning" in s:
+                v.update(side="Report a problem", fix=["dsnakesos-report"])
+        elif self._looking:
+            v.update(title="Looking for updates…", progress=-1.0)
+        elif self._news is None:
+            v.update(title="Couldn't look for updates", text="Are you online? You can still try to update.", main="Update now")
+        elif not self._news and not self._apps:
+            v.update(title="Everything is up to date", text="The system, DsnakesOS, DSnakes Browse and your store apps.", good=True)
+        else:
+            names = [OURS[n] for n, _ in self._news if n in OURS]
+            if any(n.startswith("linux-") and not n.endswith(("-headers", "-docs")) and "firmware" not in n and "api" not in n for n, _ in self._news):
+                names.append("Linux")
+            rest = len(self._news) - sum(n in OURS for n, _ in self._news)
+            count = len(self._news) + len(self._apps)
+            v.update(title="1 update is ready" if count == 1 else f"{count} updates are ready", main="Update now",
+                     names=names + ([f"{rest} system parts"] if rest else []) + self._apps, text="Everything is updated together. You choose when to restart.")
+        if self._note:
+            v["text"] = self._note
+        return v
+
+    view = Property("QVariant", _view, notify=changed)
+
+    @Slot()
+    def main(self):
+        if self.view["main"] == "Restart now":
+            self.restart()
+        else:
+            self.start()
+
+
+if __name__ == "__main__":
+    sys.exit(ui.show("dsnakesos-update", "Update.qml", "system-software-update", Update))

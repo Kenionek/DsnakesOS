@@ -50,13 +50,16 @@ ply = load(f"{r}/etc/calamares/modules/plymouthcfg.conf")
 assert ply["plymouth_theme"] == "dsnakesos" and "plymouth_theme_amdgpu" not in ply
 assert "plymouth" in [p for g in groups_of(r) for p in g.get("packages") or []]
 assert s["branding"] == "dsnakesos"
-desk = load(f"{r}/etc/calamares/modules/packagechooser_desktop.conf")
 need = load(f"{r}/etc/calamares/modules/welcome_online.conf")["requirements"]
 assert need["requiredStorage"] == 40 and "storage" in need["check"] and "storage" not in need["required"], need  # a warning, not a stop
 assert not any(k.startswith("sidebar") for k in load(f"{r}/etc/calamares/modules/netinstall.conf")["label"])
 groups = load(f"{r}/etc/calamares/modules/netinstall.yaml")
 old = load(f"{cala}/src/modules/netinstall/netinstall.yaml")
-assert desk["default"] in {g["name"] for g in groups}, "Plasma package group was renamed"
+plasma = next(g for g in groups if g["name"] == "KDE-Desktop")
+assert plasma["selected"] is True and plasma["hidden"] is True and "plasma-desktop" in str(plasma), "no desktop would be installed"
+for name in ("settings_online.conf", "settings.conf"):
+    shown = str(load(f"{r}/usr/share/calamares/{name}")["sequence"])
+    assert "packagechooser@desktop" not in shown and "packagechooser@bootloader" in shown, name  # pacstrap needs the last one's answer
 office = [g for g in groups if g["name"] == "Office"]
 assert len(office) == 1 and office[0]["selected"] is False and office[0]["packages"] == ["libreoffice-fresh"], office
 packs = [g for g in groups if g["name"] == "Apps for what you do"]

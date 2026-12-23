@@ -26,8 +26,7 @@ fi
 # refuses every update while one of its sources can't be read or trusted.
 if [ -s "$target/usr/share/pacman/keyrings/dsnakesos.gpg" ] && ! grep -q '^\[dsnakesos\]' "$target/etc/pacman.conf"; then
     chroot "$target" pacman-key --populate dsnakesos
-    # shellcheck disable=SC2016 # pacman fills in $arch
-    printf '\n[dsnakesos]\nSigLevel = Required\nServer = https://os.dsnakes.com/repo/$arch\n' >> "$target/etc/pacman.conf"
+    cat "$target/usr/share/dsnakesos/update-source.conf" >> "$target/etc/pacman.conf"
 fi
 
 # The new user was made before our package, so still has CachyOS's welcome window.
@@ -61,7 +60,7 @@ install_extra() {
     done
     echo "not installed: $*" >&2
 }
-extras=(firefox discover flatpak gwenview kcalc kolourpaint okular spectacle filelight pacman-contrib lm_sensors)
+extras=(firefox discover flatpak gwenview kcalc kolourpaint okular spectacle filelight pacman-contrib lm_sensors print-manager plasma-disks flatpak-kcm)
 windows=(wine wine-mono wine-gecko winetricks)
 install_extra "${windows[@]}"
 install_extra "${extras[@]}"

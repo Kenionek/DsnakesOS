@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Update
+Name[nl]=Bijwerken
+Name[pl]=Aktualizacje
+Comment=Update the whole PC: the system, DsnakesOS and DSnakes Browse
+Exec=dsnakesos-update
+Icon=system-software-update
+Categories=System;
+Keywords=dsnakes;update;upgrade;windows update;
+StartupNotify=true

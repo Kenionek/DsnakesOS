@@ -30,8 +30,14 @@ rm -f "$root/etc/skel/.config/autostart/cachyos-hello.desktop"
 # The same for its picture between signing in and the desktop
 rm -f "$root/etc/skel/.config/ksplashrc"
 
-# Two apps that do what DSnakes Hello and Discover do: installed, but not in Start
-for app in cachyos-hello org.cachyos.hello cachyos-pi org.cachyos.cachyos-pi; do
+# Apps that do what DSnakes Hello, Discover and Update do: installed, but not in Start
+for app in cachyos-hello org.cachyos.hello cachyos-pi org.cachyos.cachyos-pi arch-update cachy-update; do
     f="$root/usr/share/applications/$app.desktop"
     if [ -f "$f" ] && ! grep -q '^NoDisplay=' "$f"; then sed -i '0,/^\[Desktop Entry\]/s//&\nNoDisplay=true/' "$f"; fi
+done
+
+# One place that tells about updates, instead of three: CachyOS's icon opens a
+# terminal, and the App store's knows only its own apps
+for f in "$root"/etc/xdg/autostart/{arch-update-tray,cachy-update-tray,org.kde.discover.notifier}.desktop; do
+    if [ -f "$f" ] && ! grep -q '^Hidden=' "$f"; then sed -i '0,/^\[Desktop Entry\]/s//&\nHidden=true/' "$f"; fi
 done

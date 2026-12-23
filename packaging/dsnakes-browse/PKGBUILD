@@ -2,7 +2,7 @@
 # https://browse.dsnakes.com/download/
 pkgname=dsnakes-browse
 pkgver=0.1.1
-pkgrel=1
+pkgrel=${BROWSE_RELEASE:-1}
 pkgdesc='Web browser of the DSnakes Network: tiles, locked tab groups, sleeping tabs'
 arch=(x86_64)
 url='https://browse.dsnakes.com'

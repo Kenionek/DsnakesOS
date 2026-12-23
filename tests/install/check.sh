@@ -22,8 +22,10 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     is "DSnakes picture for the user" test -s "$HOME/.face.icon"
     # shellcheck disable=SC2016
     is "24-hour clock" bash -c '[[ "$(date +%X)" != *[AP]M* ]]'
-    pages="$(kcmshell6 --list 2>/dev/null)"
-    for page in $(grep -oE '"kcm_[a-zA-Z_-]+"' /usr/share/dsnakesos/control/pages.json | tr -d '"' | sort -u); do grep -q "^$page " <<< "$pages" || echo "note: no settings page $page"; done
+    # Every button in Settings must have its page; by file, as some aren't in kcmshell6 --list
+    for page in $(grep -oE '"kcm_[a-zA-Z_-]+"' /usr/share/dsnakesos/control/pages.json | tr -d '"' | sort -u); do
+        compgen -G "/usr/lib/qt6/plugins/plasma/kcms/*/$page.so" > /dev/null || compgen -G "/usr/lib/qt6/plugins/plasma/kcms/$page.so" > /dev/null || echo "BAD  no settings page $page"
+    done
     echo; echo "failed services:"; systemctl --failed --no-legend --plain; systemctl --user --failed --no-legend --plain
     echo; uname -r; free -h | head -2; df -h / | tail -1; systemd-analyze | head -1
 } 2>&1 | send system

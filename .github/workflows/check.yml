@@ -22,7 +22,7 @@ jobs:
       - run: RUNNER_PYTHON=/usr/bin/python3 tests/test-runner.sh
       - run: python3 tests/test-move-in.py && python3 tests/test-timer.py
       - run: tests/test-overlay.sh
-      - run: pip install -q pyside6-essentials pyyaml && sudo apt-get install -y -q libegl1 && python3 tests/test-widget.py && python3 tests/test-start.py && python3 tests/test-control.py && python3 tests/test-apps.py && python3 tests/test-network.py && python3 tests/test-report.py && python3 tests/test-switch.py && tests/test-look.sh
+      - run: pip install -q pyside6-essentials pyyaml && sudo apt-get install -y -q libegl1 && python3 tests/test-widget.py && python3 tests/test-start.py && python3 tests/test-control.py && python3 tests/test-apps.py && python3 tests/test-network.py && python3 tests/test-report.py && python3 tests/test-switch.py && python3 tests/test-update.py && tests/test-look.sh
       # In a minute here, instead of after half an hour of building an image.
       - name: Does every app we offer exist?
         run: |
@@ -32,6 +32,20 @@ jobs:
             curl -sSf -m 20 -o /dev/null "https://flathub.org/api/v2/appstream/$app" && echo "flathub: $app" || { echo "::error::not on Flathub: $app"; missing=1; }
           done
           [ -z "${missing:-}" ]
+
+  # Every way an update can go, on a clean system with throw-away keys
+  updates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get DSnakes Browse
+        run: |
+          git clone -q --depth 1 --branch browse-files https://github.com/Kenionek/DsnakesOS.git /tmp/browse
+          mv /tmp/browse/*.tar.zst packaging/dsnakes-browse/
+      - run: docker run --rm --privileged -v "$PWD:/repo:ro" archlinux:base-devel /repo/tests/rehearse-updates.sh
 
   # Our installer is CachyOS's; a library update at Arch can stop it overnight.
   installer:

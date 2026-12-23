@@ -92,11 +92,11 @@ def checkup():
         found = subprocess.run(["checkupdates"], capture_output=True, text=True, check=False, timeout=90)
         count = len(found.stdout.splitlines())
         if found.returncode in (0, 2):  # 2: nothing to update
-            rows.append(row("Updates", count == 0, f"{count} updates are waiting" if count else "Everything is up to date", "Update from the terminal"))
+            rows.append(row("Updates", count == 0, f"{count} updates are waiting" if count else "Everything is up to date", "Install updates"))
         else:
             rows.append(row("Updates", False, "Couldn't look for updates. Are you online?", "Wi-Fi and internet"))
     except (OSError, subprocess.TimeoutExpired):
-        rows.append(row("Updates", False, "Couldn't look for updates", "Updates and apps"))
+        rows.append(row("Updates", False, "Couldn't look for updates", "Install updates"))
     disk = shutil.disk_usage("/")
     rows.append(row("Disk space", disk.free > max(disk.total * 0.1, 5 * 10**9), f"{disk.free // 10**9} GB of {disk.total // 10**9} GB is free", "Clean up"))
     active = output("systemctl", "is-active", "ufw") == "active"

@@ -39,7 +39,7 @@ WINDOWS_NAMES = {
     "Disk Management": ("Partition Manager", "partitionmanager", ["partitionmanager"], "diskmgmt"),
     "Microsoft Store": ("App store", "plasmadiscover", ["plasma-discover"], "windows store"),
     "Add or remove programs": ("App store", "plasmadiscover", ["plasma-discover", "--mode", "installed"], "uninstall programs and features appwiz"),
-    "Windows Update": ("Updates", "system-software-update", ["plasma-discover", "--mode", "update"], ""),
+    "Windows Update": ("Update", "system-software-update", ["dsnakesos-update"], ""),
 }
 GAMES_FILE = os.environ.get("DSNAKESOS_GAMES", "/usr/share/dsnakesos/control/games.json")
 
