@@ -28,6 +28,10 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     tail -n 25 /tmp/update.log
 } | send update
 export DSNAKES_API=$host/api DSNAKES_SOCIAL_API=$host/api
+# Also for what runs in the background after the next start: the real server
+# would refuse this made-up sign-in, and then the PC rightly forgets it.
+mkdir -p ~/.config/environment.d
+printf 'DSNAKES_API=%s\nDSNAKES_SOCIAL_API=%s\n' "$DSNAKES_API" "$DSNAKES_SOCIAL_API" > ~/.config/environment.d/90-test.conf
 timeout 120 dsnakesos-account
 {
     is "signed in" bash -c '[ "$(dsnakesos-account status)" = "signed in" ]'
