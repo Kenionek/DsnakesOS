@@ -199,7 +199,7 @@
     "title": "Alt+Tab",
     "text": "How switching between windows looks",
     "icon": "preferences-system-tabbox",
-    "kcm": "kcm_kwin_taskswitching",
+    "kcm": "kcm_kwintabbox",
     "words": "switch"
    },
    {

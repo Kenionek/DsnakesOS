@@ -24,13 +24,15 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     is "24-hour clock" bash -c '[[ "$(date +%X)" != *[AP]M* ]]'
     # Every button in Settings must have its page; by file, as some aren't in kcmshell6 --list
     for page in $(grep -oE '"kcm_[a-zA-Z_-]+"' /usr/share/dsnakesos/control/pages.json | tr -d '"' | sort -u); do
-        compgen -G "/usr/lib/qt6/plugins/plasma/kcms/*/$page.so" > /dev/null || compgen -G "/usr/lib/qt6/plugins/plasma/kcms/$page.so" > /dev/null || echo "BAD  no settings page $page"
+        compgen -G "/usr/lib/qt6/plugins/plasma/kcms/*/$page.so" > /dev/null || compgen -G "/usr/lib/qt6/plugins/plasma/kcms/$page.so" > /dev/null || [ "$page/$(compgen -G '/usr/lib/qt6/plugins/plasma/kcms/*/kcm_kwin_taskswitching.so' | wc -l)" = kcm_kwintabbox/1 ] || echo "BAD  no settings page $page"
     done
     echo; echo "failed services:"; systemctl --failed --no-legend --plain; systemctl --user --failed --no-legend --plain
     echo; uname -r; free -h | head -2; df -h / | tail -1; systemd-analyze | head -1
 } 2>&1 | send system
 {
     pacman -Q dsnakesos-settings dsnakes-browse
+    # An image that knows the real source uses the test's one from here on
+    awk '/^\[/ { skip = ($0 ~ /^\[dsnakesos\]/) } !skip' /etc/pacman.conf > /tmp/pacman.conf && admin cp /tmp/pacman.conf /etc/pacman.conf
     curl -s "$host/source/get-updates.sh" > /tmp/get-updates.sh
     is "a PC from before our update source can add it" admin bash /tmp/get-updates.sh --yes
     echo; echo "who else tells about updates:"; ls ~/.config/autostart 2>/dev/null; grep -lE 'arch-update|cachy-update|discover' /etc/xdg/autostart/* | xargs -r grep -H Hidden

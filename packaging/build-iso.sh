@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+./source-online.sh
 echo "::group::Tools and package keys"
 pacman-key --init
 pacman-key --populate archlinux

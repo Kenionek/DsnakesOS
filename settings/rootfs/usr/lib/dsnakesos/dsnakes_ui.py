@@ -1,5 +1,6 @@
 """What DSnakes Settings and DSnakes Hello share: they show plain data files
 and can only start what is written in those files."""
+import glob
 import getpass
 import json
 import os
@@ -121,6 +122,10 @@ def checkup():
     return rows
 
 
+# Pages that a coming version of KDE calls differently
+RENAMED = {"kcm_kwintabbox": "kcm_kwin_taskswitching"}
+
+
 class Backend(QObject):
     switched = Signal(str, bool)
     message = Signal(str)
@@ -201,7 +206,10 @@ class Backend(QObject):
         item = self._items[title]
         if "kcm" in item:
             # Only this page in its own window, not the whole settings app around it
-            self._start(["kcmshell6" if shutil.which("kcmshell6") else "systemsettings", item["kcm"]])
+            page = item["kcm"]
+            if page in RENAMED and not glob.glob(f"/usr/lib/qt6/plugins/plasma/kcms/**/{page}.so", recursive=True):
+                page = RENAMED[page]
+            self._start(["kcmshell6" if shutil.which("kcmshell6") else "systemsettings", page])
         elif "terminal" in item:
             self._terminal(item["terminal"])
         elif "run" in item:
