@@ -21,8 +21,8 @@ mkdir -m 700 "$work/gpg"
 mapfile -t prints < <(gpg --homedir "$work/gpg" --batch --with-colons --show-keys "$work/keys.gpg" | awk -F: '$1 == "fpr" { print $10 }')
 [ "${#prints[@]}" -gt 0 ] || stop "The keys in this file can't be read. Download it again."
 echo "DsnakesOS updates are signed with these keys:"
-for print in "${prints[@]}"; do sed 's/..../& /g; s/^/   /' <<< "$print"; done
-echo "Compare them with the ones on https://github.com/Kenionek/DsnakesOS before you go on."
+printf '   %s\n' "${prints[@]}"
+echo "Compare them with the ones on https://github.com/Kenionek/DsnakesOS/blob/main/docs/KEYS.md before you go on."
 if [ "${1:-}" != --yes ]; then
     read -rp "Are they the same? Type yes: " answer < /dev/tty
     [ "$answer" = yes ] || stop "Stopped."

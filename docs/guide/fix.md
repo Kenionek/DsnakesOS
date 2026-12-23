@@ -24,6 +24,10 @@ Start with **DSnakes Hello > PC check-up**. It finds the most common causes. And
 
 ## Updates fail
 
+The Update window says what went wrong and has a button for it. As long as it says that nothing was changed, you can restart safely. **The update stopped halfway?** Leave the PC on and choose *Try again*: that finishes it.
+
+In the terminal the messages are:
+
 | It says | What to do |
 |---|---|
 | unable to lock database | Settings > Advanced > Unlock updates |

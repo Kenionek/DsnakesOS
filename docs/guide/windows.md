@@ -13,7 +13,7 @@ Most things are where you expect them: Start in the taskbar, open windows next t
 | Disk Management | Right-click Start > Disk Management |
 | Device Manager | Settings > Advanced > Device information |
 | Microsoft Store | **Discover**, the App store |
-| Windows Update | Settings > Updates and backup |
+| Windows Update | **Update** in Start |
 | Notepad | **Kate** |
 | Snipping Tool | **Spectacle**, or the Print Screen key |
 | Command Prompt and PowerShell | **Konsole**, see the [command guide](commands.md) |
@@ -34,7 +34,7 @@ Is your Windows disk still in this PC, or on USB? Open Settings > Windows apps >
 
 ## Installing programs
 
-Don't look for a download page first. Open the **App store**, or DSnakes Hello > Get apps. Apps from there update together with the system. More in [Installing apps](apps.md).
+Don't look for a download page first. Open the **App store**, or DSnakes Hello > Get apps. They update together with the system. More in [Installing apps](apps.md).
 
 ## Things that are simply different
 

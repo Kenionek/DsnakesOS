@@ -6,7 +6,7 @@ Not for normal use. Install from the App store, keep the system updated, and be 
 
 ## Five habits that matter most
 
-- **Install updates** every week or two.
+- **Install updates** every week or two: type **Update** in Start. One button updates the system, DsnakesOS, DSnakes Browse and your store apps. You choose when to restart.
 - **Use a password manager**, and a different password for every site. Bitwarden and KeePassXC are in DSnakes Hello > Get apps.
 - **Turn on two-step login** for your mail and your DSnakes account.
 - **Make backups.** See below.

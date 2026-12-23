@@ -23,6 +23,16 @@ done
 umask 022; mkdir -p "$public"
 gpg --batch --export "${prints[@]}" > "$public/dsnakesos.gpg"
 printf '%s:4:\n' "${prints[@]}" > "$public/dsnakesos-trusted"
+cat > "$here/docs/KEYS.md" <<TEXT
+# Keys for DsnakesOS updates
+
+Every DsnakesOS and DSnakes Browse package is signed with one of these keys. \`get-updates.sh\` shows the same fingerprints before it changes anything.
+
+| Key | Fingerprint |
+|---|---|
+| Signing | \`${prints[0]}\` |
+| Reserve | \`${prints[1]}\` |
+TEXT
 echo "Signing key fingerprint: ${prints[0]}"
 echo "Reserve key fingerprint: ${prints[1]}"
 echo "The two secret files are in $folder. Never put them in this repository."

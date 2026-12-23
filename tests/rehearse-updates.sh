@@ -105,10 +105,16 @@ both bash -c 'rm -f ./*; cp /tmp/unsigned/* .'; refused "a package without signa
 # Somebody else's key, for everything
 cp -R "$work" /tmp/thief; rm "$keyrings"/dsnakesos*; mv "$work" /tmp/real; mv /tmp/thief "$work"; rm "$keyrings"/dsnakesos*
 "$work/packaging/make-key.sh" /tmp/thief-keys > /dev/null 2>&1; sign /tmp/thief-keys/signing-key.asc
+cp "$keyrings/dsnakesos-trusted" /tmp/thief-trusted; mkdir -m 700 /tmp/thief-gpg
 both bash -c 'rm -f ./*; cp /tmp/work/packaging/out/x86_64/* .'
 rm -rf "$work"; mv /tmp/real "$work"
 mkdir -p "$keyrings"; cp /usr/share/pacman/keyrings/dsnakesos* "$keyrings/"
+cp -R /tmp/one/repo/x86_64 /tmp/thief-files
 refused "another key"
+# pacman offers to fetch unknown keys from the internet. Having one isn't trusting it.
+gpg --batch --quiet --homedir /tmp/thief-gpg --import /tmp/thief-keys/signing-key.asc 2>/dev/null; gpg --batch --homedir /tmp/thief-gpg --export > /tmp/thief.gpg
+pacman-key --add /tmp/thief.gpg > /dev/null 2>&1; [[ "$(pacman-key --list-keys 2>/dev/null)" == *"$(cut -d: -f1 /tmp/thief-trusted | head -n 1)"* ]] || bad "the test key wasn't added"
+both bash -c 'rm -f ./*; cp /tmp/thief-files/* .'; refused "another key, even when this PC has fetched it"
 button; if has 5; then ok "and the real version 5 still comes after all that"; else bad "after refusals: $said"; fi
 
 step "A stolen or lost key: the reserve key takes over"
