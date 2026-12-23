@@ -8,6 +8,10 @@ on:
         description: Make a release of the image when every test passed
         type: boolean
         default: false
+      browse:
+        description: Put DSnakes Browse on the image (off only for a test build, never released)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -31,7 +35,8 @@ jobs:
           df -h /
 
       - name: Build
-        run: docker run --rm --privileged -v "$PWD:/repo" archlinux:base-devel /repo/packaging/build-iso.sh
+        id: build
+        run: docker run --rm --privileged -e WITH_BROWSE=${{ inputs.browse && 1 || 0 }} -v "$PWD:/repo" archlinux:base-devel /repo/packaging/build-iso.sh
 
       - name: Boot it in a virtual machine
         run: |
@@ -42,7 +47,7 @@ jobs:
 
       # From an empty disk to an updated, restarted system: tests/install-test.py
       - name: Install it in a virtual machine
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           sudo python3 tests/install-test.py packaging/out/iso/*.iso install-test
           sudo chmod -R a+rX install-test
@@ -62,7 +67,7 @@ jobs:
       # A file in a release can be 2 GB at most, so the image goes in parts:
       # cat dsnakesos-*.iso.part* > dsnakesos.iso, then compare the SHA-256.
       - name: Release
-        if: inputs.release
+        if: inputs.release && inputs.browse
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
