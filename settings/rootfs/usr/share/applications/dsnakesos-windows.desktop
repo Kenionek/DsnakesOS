@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Windows apps
+Name[nl]=Windows-apps
+Comment=Install and manage programs made for Windows
+Exec=dsnakesos-windows
+Icon=dsnakes-windows
+Categories=System;Utility;
+Keywords=exe;msi;wine;windows;install;

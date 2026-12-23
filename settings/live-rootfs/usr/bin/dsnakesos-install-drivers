@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# The installer's driver step; $1 is the new system. CachyOS's tool picks the
+# drivers. A download that fails must not throw away a whole installation: the
+# PC starts without the extra ones, and the PC check-up tells the user.
+set -uo pipefail
+target="${1:?usage: dsnakesos-install-drivers ROOT}"
+for try in 1 2 3; do
+    arch-chroot "$target" chwd --autoconfigure && exit 0
+    echo "drivers: try $try failed"
+    sleep "${WAIT:-10}"
+    arch-chroot "$target" pacman -Syy || true
+done
+echo "drivers: going on without them"
+mkdir -p "$target/var/lib/dsnakesos" && date +%F > "$target/var/lib/dsnakesos/drivers-missing"
+exit 0

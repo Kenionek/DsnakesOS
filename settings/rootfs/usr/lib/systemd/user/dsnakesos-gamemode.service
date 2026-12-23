@@ -1,0 +1,5 @@
+[Unit]
+Description=DSnakes Game Mode
+
+[Service]
+ExecStart=/usr/bin/dsnakesos-gamemode hold

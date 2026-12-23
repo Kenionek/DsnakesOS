@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# The few system changes DSnakes Settings can make as administrator. Takes one
+# fixed word, nothing else, so it can't be used to run anything different.
+set -euo pipefail
+PATH=/usr/bin
+dns=/etc/systemd/resolved.conf.d/90-dsnakesos-dns.conf
+case "${1:-}" in
+    firewall-on) systemctl enable --now ufw; ufw --force enable ;;
+    firewall-off) ufw disable; systemctl disable --now ufw ;;
+    ssh-on)
+        pacman -Q openssh >/dev/null 2>&1 || pacman -S --noconfirm openssh
+        systemctl enable --now sshd
+        # "limit" slows down password guessing
+        if systemctl is-active --quiet ufw; then ufw limit ssh; fi ;;
+    ssh-off)
+        systemctl disable --now sshd
+        if systemctl is-active --quiet ufw; then ufw delete limit ssh; fi ;;
+    dns-on)
+        mkdir -p "$(dirname "$dns")"
+        printf '# Written by DSnakes Settings: Encrypted DNS\n[Resolve]\nDNS=9.9.9.9#dns.quad9.net 1.1.1.1#cloudflare-dns.com 2620:fe::fe#dns.quad9.net\nDNSOverTLS=yes\nDomains=~.\n' > "$dns"
+        systemctl enable --now systemd-resolved
+        systemctl restart systemd-resolved
+        # Without this link programs keep asking the router directly
+        ln -sfn ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+        systemctl try-reload-or-restart NetworkManager ;;
+    dns-off) rm -f "$dns"; systemctl try-restart systemd-resolved ;;
+    ananicy-on) pacman -Q ananicy-cpp >/dev/null 2>&1 || pacman -S --noconfirm ananicy-cpp; systemctl enable --now ananicy-cpp ;;
+    ananicy-off) systemctl disable --now ananicy-cpp ;;
+    oomd-on) systemctl enable --now systemd-oomd ;;
+    oomd-off) systemctl disable --now systemd-oomd.service systemd-oomd.socket ;;
+    bpftune-on) pacman -Q bpftune-git >/dev/null 2>&1 || pacman -S --noconfirm bpftune-git; systemctl enable --now bpftune ;;
+    bpftune-off) systemctl disable --now bpftune ;;
+    unlock)
+        if pgrep -x 'pacman|paru|yay|packagekitd|octopi-helper' >/dev/null; then
+            echo "An update or installation is still running. Wait until it is done, or restart the PC."
+            exit 1
+        fi
+        rm -f /var/lib/pacman/db.lck
+        echo "Unlocked. Try the update again." ;;
+    clean)
+        mapfile -t unused < <(pacman -Qdtq || true)
+        if [ "${#unused[@]}" -gt 0 ]; then pacman -Rns "${unused[@]}" || true; else echo "No unused packages."; fi
+        pacman -Sc ;;
+    fix-keys)
+        rm -rf /etc/pacman.d/gnupg
+        pacman-key --init
+        pacman-key --populate archlinux cachyos
+        pacman -Sy archlinux-keyring cachyos-keyring ;;
+    *) echo "unknown action" >&2; exit 2 ;;
+esac

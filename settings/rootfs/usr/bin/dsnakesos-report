@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+"""Report a problem: collects what a helper needs to know about this PC, shows
+it to you, and sends nothing by itself."""
+import getpass
+import os
+import re
+import socket
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, Property, Slot  # noqa: E402
+from PySide6.QtGui import QGuiApplication  # noqa: E402
+
+
+def private(text):
+    """Leaves out what says who you are."""
+    text = text.replace(os.path.expanduser("~"), "~")
+    for name, instead in ((getpass.getuser(), "<user>"), (socket.gethostname(), "<this-pc>")):
+        if len(name) > 1 and name.lower() not in ("dsnakesos", "root"):
+            text = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", instead, text)
+    text = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "<address>", text)
+    return re.sub(r"\b(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\b", "<address>", text)
+
+
+def collect():
+    def first(*command):
+        return (ui.output(*command) or "").strip()
+    about = ui.about()
+    failed = [line.split()[0] for scope in ([], ["--user"]) for line in first("systemctl", *scope, "--failed", "--no-legend", "--plain").splitlines()]
+    rows = [("DsnakesOS", first("pacman", "-Q", "dsnakesos-settings")), ("Kernel", about["kernel"]), ("Desktop", first("plasmashell", "--version")),
+            ("Processor", about["processor"]), ("Graphics", about["graphics"]), ("Memory", about["memory"]), ("Storage", about["disk"]),
+            ("Screen system", os.environ.get("XDG_SESSION_TYPE", "")), ("Wine", first("pacman", "-Q", "wine") or "not installed"),
+            ("Started from USB", "yes" if ui.LIVE else "no"), ("Services that failed", ", ".join(failed) or "none")]
+    return private("\n".join(f"{name}: {value or 'unknown'}" for name, value in rows))
+
+
+class Report(QObject):
+    def __init__(self):
+        super().__init__()
+        self._facts = collect()
+
+    facts = Property(str, lambda self: self._facts, constant=True)
+
+    @Slot(str)
+    def copy(self, story):
+        QGuiApplication.clipboard().setText(f"{story.strip()}\n\n{self._facts}".strip())
+
+    @Slot()
+    def social(self):
+        subprocess.Popen(["xdg-open", "https://social.dsnakes.com/"], start_new_session=True)
+
+
+if __name__ == "__main__":
+    sys.exit(ui.show("dsnakesos-report", "Report.qml", "dsnakes-help", Report))

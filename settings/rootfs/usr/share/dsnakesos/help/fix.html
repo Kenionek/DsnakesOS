@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Fix a problem - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Search all guides" aria-label="Search all guides"><a href="index.html">Start here</a><a href="windows.html">Coming from Windows</a><a href="apps.html">Installing apps</a><a href="windows-programs.html">Using Windows programs</a><a href="gaming.html">Gaming guide</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="dsnakes.html">DSnakes on your PC</a><a href="safety.html">Safety and backups</a><a href="fix.html" class=on>Fix a problem</a><a href="commands.html">Command guide</a><a href="install.html">Install DsnakesOS</a></nav>
+<main><h1>Fix a problem</h1>
+<p>Start with <b>DSnakes Hello &gt; PC check-up</b>. It finds the most common causes. And try a restart: it really does solve a lot.</p>
+<h2 id="no-sound">No sound</h2>
+<ul>
+<li>Click the speaker near the clock and choose the right output. A monitor connected by HDMI often takes over.</li>
+<li>Settings &gt; System &gt; Sound: check that the volume isn't zero and the profile isn't Off.</li>
+<li>Still nothing? Type <code>systemctl --user restart pipewire wireplumber</code> in Konsole. That restarts only the sound.</li>
+</ul>
+<h2 id="no-wi-fi-or-internet">No Wi-Fi or internet</h2>
+<ul>
+<li>Click the network icon near the clock. Is Wi-Fi on, and Airplane mode off?</li>
+<li>No networks at all? Some laptops have a key or switch for Wi-Fi.</li>
+<li>Connected, but pages don't open? Turn off Settings &gt; Advanced &gt; Encrypted DNS and try again.</li>
+<li>No Wi-Fi hardware found: connect a cable, or share your phone's internet by USB, and install updates. Then restart.</li>
+</ul>
+<h2 id="the-screen-stays-black-after-an-update">The screen stays black after an update</h2>
+<ul>
+<li>Wait two minutes first.</li>
+<li>Restart, and choose an older or different kernel in the start menu of the PC, if it is listed there.</li>
+<li>Are there snapshots in that menu? Choose the newest one from before the update. Your own files stay as they are.</li>
+<li>With an NVIDIA card: press <b>Ctrl+Alt+F3</b>, sign in, and type <code>sudo chwd -a</code>. It installs the right driver again.</li>
+</ul>
+<h2 id="updates-fail">Updates fail</h2>
+<table><thead><tr><th>It says</th><th>What to do</th></tr></thead><tbody>
+<tr><td>unable to lock database</td><td>Settings &gt; Advanced &gt; Unlock updates</td></tr>
+<tr><td>invalid or corrupted package (PGP signature)</td><td>Settings &gt; Advanced &gt; Repair package keys</td></tr>
+<tr><td>failed retrieving file, or very slow</td><td>Settings &gt; Advanced &gt; Find the fastest download servers</td></tr>
+<tr><td>not enough free disk space</td><td>Settings &gt; Advanced &gt; Clean up</td></tr>
+<tr><td>exists in filesystem</td><td>Ask before you force anything: you could overwrite something you need</td></tr>
+</tbody></table>
+<h2 id="an-app-hangs">An app hangs</h2>
+<p>Press <b>Meta+Ctrl+Esc</b> and click its window. Or right-click Start &gt; Task Manager and end it there.</p>
+<h2 id="the-whole-pc-hangs">The whole PC hangs</h2>
+<ul>
+<li>Press <b>Ctrl+Alt+F3</b>. If you see a sign-in text, sign in and type <code>systemctl reboot</code>.</li>
+<li>Nothing happens? Hold the power button for ten seconds. Unsaved work is lost.</li>
+</ul>
+<h2 id="the-taskbar-or-desktop-is-gone-or-messy">The taskbar or desktop is gone or messy</h2>
+<ul>
+<li>Settings &gt; Personalise &gt; <b>Back to the DSnakes look</b> puts it back.</li>
+<li>No taskbar at all? Press <b>Alt+Space</b>, type <code>konsole</code>, and there <code>systemctl --user restart plasma-plasmashell</code>.</li>
+</ul>
+<h2 id="bluetooth-doesn-t-connect">Bluetooth doesn't connect</h2>
+<p>Remove the device in Settings &gt; System &gt; Bluetooth, put it in pairing mode again and add it. Headphones that were paired with a phone nearby often connect to that first.</p>
+<h2 id="the-clock-is-wrong-next-to-windows">The clock is wrong next to Windows</h2>
+<p>Windows and Linux store the time differently. Type <code>sudo timedatectl set-local-rtc 1</code> in Konsole to follow Windows.</p>
+<h2 id="ask-for-help">Ask for help</h2>
+<p>Tell people what you did, what you expected and what happened, with the exact message. This shows your system without personal details: <code>fastfetch</code>. This shows recent errors: <code>journalctl -b -p err</code>. Read through what you post, because logs can contain names of files and networks.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

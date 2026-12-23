@@ -1,0 +1,11 @@
+# Switched on by dsnakesos-account when you sign in, off when you sign out.
+[Unit]
+Description=Check for new DSnakes Network notifications
+
+[Timer]
+OnActiveSec=15s
+OnUnitInactiveSec=5min
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Help
+Name[nl]=Hulp
+Comment=Short guides: coming from Windows, apps, gaming, fixing problems
+Exec=xdg-open /usr/share/dsnakesos/help/index.html
+Icon=dsnakes-help
+Categories=Documentation;System;
+Keywords=help;guide;manual;windows;problem;hulp;uitleg;

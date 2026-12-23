@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Game Mode
+Name[nl]=Spelmodus
+Comment=Turn full speed without pop-ups on or off
+Comment[nl]=Volle snelheid zonder meldingen aan- of uitzetten
+Exec=dsnakesos-gamemode
+Icon=dsnakes-gamemode
+Categories=Game;System;
+Keywords=game;performance;fps;do not disturb;spel;
+X-KDE-Shortcuts=Meta+Shift+G

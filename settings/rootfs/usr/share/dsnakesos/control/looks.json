@@ -1,0 +1,137 @@
+{
+ "theme": [
+  {
+   "value": "dsnakes",
+   "name": "DSnakes",
+   "picture": "DsnakesOS"
+  },
+  {
+   "value": "gaming",
+   "name": "Gaming",
+   "picture": "DsnakesOS-Neon"
+  },
+  {
+   "value": "social",
+   "name": "Social",
+   "picture": "DsnakesOS-Ocean"
+  },
+  {
+   "value": "network",
+   "name": "Diamond",
+   "picture": "DsnakesOS-Diamond"
+  },
+  {
+   "value": "light",
+   "name": "Light",
+   "picture": "DsnakesOS-Light"
+  }
+ ],
+ "live": [
+  {
+   "value": "on",
+   "name": "Moving"
+  },
+  {
+   "value": "off",
+   "name": "Still"
+  }
+ ],
+ "wallpaper": [
+  {
+   "value": "DsnakesOS",
+   "name": "Ribbons"
+  },
+  {
+   "value": "DsnakesOS-Network",
+   "name": "Network"
+  },
+  {
+   "value": "DsnakesOS-Gaming",
+   "name": "Games"
+  },
+  {
+   "value": "DsnakesOS-Social",
+   "name": "Social"
+  },
+  {
+   "value": "DsnakesOS-Neon",
+   "name": "Neon"
+  },
+  {
+   "value": "DsnakesOS-Ocean",
+   "name": "Ocean"
+  },
+  {
+   "value": "DsnakesOS-Diamond",
+   "name": "Diamond"
+  },
+  {
+   "value": "DsnakesOS-Light",
+   "name": "Light"
+  }
+ ],
+ "accent": [
+  {
+   "value": "#4caf50",
+   "name": "DSnakes green"
+  },
+  {
+   "value": "#22c7a9",
+   "name": "Teal"
+  },
+  {
+   "value": "#3b82f6",
+   "name": "Blue"
+  },
+  {
+   "value": "#8b5cf6",
+   "name": "Purple"
+  },
+  {
+   "value": "#ec4899",
+   "name": "Pink"
+  },
+  {
+   "value": "#ef4444",
+   "name": "Red"
+  },
+  {
+   "value": "#f59e0b",
+   "name": "Amber"
+  }
+ ],
+ "taskbar": [
+  {
+   "value": "center",
+   "name": "Centred"
+  },
+  {
+   "value": "left",
+   "name": "Left"
+  }
+ ],
+ "size": [
+  {
+   "value": "small",
+   "name": "Small"
+  },
+  {
+   "value": "normal",
+   "name": "Normal"
+  },
+  {
+   "value": "large",
+   "name": "Large"
+  }
+ ],
+ "today": [
+  {
+   "value": "on",
+   "name": "Show"
+  },
+  {
+   "value": "off",
+   "name": "Hide"
+  }
+ ]
+}

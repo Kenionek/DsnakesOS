@@ -1,0 +1,8 @@
+{
+ "snake": "DSnake Classic", "tetris": "DSnakes Tetris", "2048": "DSnakes 2048", "pong": "DSnakes Pong",
+ "breakout": "Snake Breakout", "flappy": "Flappy Kenionek", "invaders": "Snake Invaders", "whack": "Whack-a-Snake",
+ "memory": "Memory Match", "runner": "Snake Runner", "reaction": "Reaction Strike", "numberdrop": "Number Drop",
+ "eggburst": "DSnakes Egg Burst", "crossing": "DSnake Crossing", "newsquiz": "Daily News Quiz",
+ "polypong": "DSnakes PolyPong (Beta)", "swarm": "DSnake Swarm (Beta)", "turf": "DSnake Turf (Beta)",
+ "arcade": "Multiplayer Arena (Beta)"
+}

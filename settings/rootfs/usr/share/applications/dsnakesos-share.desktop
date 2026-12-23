@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Share on DSnakes Social
+Exec=dsnakesos-share %f
+Icon=dsnakes-social
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;
+NoDisplay=true
+Categories=Network;

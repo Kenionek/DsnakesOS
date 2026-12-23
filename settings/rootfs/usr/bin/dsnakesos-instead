@@ -1,0 +1,97 @@
+#!/usr/bin/python3
+"""Find my Windows app: what to use here for a program you know from Windows.
+   dsnakesos-instead              the whole list, with search
+   dsnakesos-instead FILE.exe     this installer has a better answer here
+   dsnakesos-instead --known FILE exits 0 when it has
+   dsnakesos-instead --document FILE...  open an Office file, or offer an app that can"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+CONTROL = os.environ.get("DSNAKESOS_CONTROL", "/usr/share/dsnakesos/control")
+ONLYOFFICE = "org.onlyoffice.desktopeditors"
+
+
+def known():
+    with open(os.path.join(CONTROL, "known.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def match(path):
+    """The entry for an installer, by its file name. Programs that are already
+    installed in the Windows folder are left alone."""
+    name = os.path.basename(path).lower()
+    if "/drive_c/" in os.path.abspath(path):
+        return None
+    return next((k for k in known() if re.search(k["match"], name)), None)
+
+
+def open_document(files):
+    if shutil.which("libreoffice"):
+        command = ["libreoffice"]
+    elif shutil.which("flatpak") and subprocess.run(["flatpak", "info", ONLYOFFICE], capture_output=True, check=False).returncode == 0:
+        command = ["flatpak", "run", "--file-forwarding", ONLYOFFICE, "@@"]
+        files = [*files, "@@"]
+    else:
+        return False
+    subprocess.Popen([*command, *files], start_new_session=True)
+    return True
+
+
+args = sys.argv[1:]
+if args[:1] == ["--known"]:
+    sys.exit(0 if len(args) == 2 and match(args[1]) else 1)
+if args[:1] == ["--document"] and open_document([os.path.abspath(a) for a in args[1:]]):
+    sys.exit(0)
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import Property, Slot  # noqa: E402
+
+OFFICE = {"windows": "This needs an office app", "text": "LibreOffice opens and saves Word, Excel and PowerPoint files. It is free. Open the file again when it is installed.",
+          "get": "LibreOffice", "web": "https://www.office.com/"}
+
+
+class Instead(ui.Backend):
+    def __init__(self, path="", entry=None):
+        self._known, self._path, self._entry = known(), path, entry
+        extra = [{"name": k["windows"], "packages": [], **k["own"]} for k in self._known if "own" in k]
+        super().__init__([], [*ui.load("apps.json"), {"apps": extra}])
+        self._answers = [{**k, "get": k.get("get") or (k["windows"] if "own" in k else "")} for k in self._known]
+
+    entry = Property("QVariant", lambda s: next((a for a in s._answers if s._entry and a["windows"] == s._entry["windows"]), s._entry), constant=True)
+    answers = Property("QVariant", lambda s: s._answers, constant=True)
+    file = Property(str, lambda s: os.path.basename(s._path), constant=True)
+
+    @Slot(str)
+    def web(self, windows):
+        url = next((k["web"] for k in [*self._known, OFFICE] if k["windows"] == windows and "web" in k), None)
+        if url:
+            subprocess.Popen(["xdg-open", url], start_new_session=True)
+
+    @Slot(str)
+    def have(self, windows):
+        command = next((k["run"] for k in self._known if k["windows"] == windows and "run" in k), None)
+        if command:
+            self._start(command)
+
+    @Slot()
+    def store(self):
+        self._start(["plasma-discover"])
+
+    @Slot()
+    def anyway(self):
+        subprocess.Popen(["dsnakesos-wine-launch", "--anyway", self._path], start_new_session=True)
+
+
+def backend():
+    if args[:1] == ["--document"]:
+        return Instead("", OFFICE)
+    return Instead(os.path.abspath(args[0]), match(args[0])) if args else Instead()
+
+
+if __name__ == "__main__":
+    sys.exit(ui.show("dsnakesos-instead", "Instead.qml", "dsnakes-windows", backend))

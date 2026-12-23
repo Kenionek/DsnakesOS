@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# Turns the freshly installed CachyOS Calamares config into the DsnakesOS one.
+# calamares-online.sh reinstalls the installer from the repos every time it
+# starts, so this has to run right after that - patching the ISO isn't enough.
+# Every step checks its result: a changed upstream file must stop the installer
+# with a clear message, not quietly install a system without DsnakesOS on it.
+set -euo pipefail
+root="${1:-}" # tests point this at a copy of the files
+settings="$root/usr/share/calamares/settings_online.conf"
+
+die() { echo "dsnakesos-prepare-installer: $*" >&2; exit 1; }
+[ -f "$settings" ] || die "missing $settings"
+
+if ! grep -q 'shellprocess@dsnakesos' "$settings"; then
+    # Run after the desktop is installed and the user exists. Best is right
+    # before the start-up picture is chosen, as that picture is in our package.
+    anchor=""
+    for step in 'plymouthcfg' 'shellprocess@greetd' 'gucc@btrfs_snapshot' 'shellprocess@cleanup_calamares' 'umount'; do
+        if grep -qx "  - $step" "$settings"; then anchor="$step"; break; fi
+    done
+    [ -n "$anchor" ] || die "no known step to hook into"
+    sed -i -e "s|^  - $anchor\$|  - shellprocess@dsnakesos\n&|" \
+        -e 's|^instances:$|&\n\n- id:       dsnakesos\n  module:   shellprocess\n  config:   shellprocess_dsnakesos.conf|' \
+        -e 's|^branding:.*|branding: dsnakesos|' "$settings"
+fi
+[ "$(grep -c 'shellprocess@dsnakesos' "$settings")" = 1 ] || die "install step not added"
+grep -q 'config:   shellprocess_dsnakesos.conf' "$settings" || die "install step not defined"
+grep -qx 'branding: dsnakesos' "$settings" || die "branding not set"
+cp "$settings" "$root/usr/share/calamares/settings.conf"
+
+# The snake at start-up. With our step missing its place, plymouthcfg finds no
+# such theme and leaves the standard one: still a working start.
+if [ -f "$root/etc/calamares/modules/plymouthcfg.conf" ]; then
+    sed -i -e 's|^plymouth_theme:.*|plymouth_theme: dsnakesos|' -e '/^plymouth_theme_amdgpu:/d' "$root/etc/calamares/modules/plymouthcfg.conf"
+fi
+
+# Drivers: try again when a download fails, and go on without them if need be
+drivers="$root/usr/lib/calamares/modules/chwd/main.py"
+[ -f "$drivers" ] || die "missing $drivers"
+sed -i 's|\["arch-chroot", root_mount_point, "chwd", "--autoconfigure"\]|["dsnakesos-install-drivers", root_mount_point]|' "$drivers"
+grep -q dsnakesos-install-drivers "$drivers" || die "driver step not changed"
+
+# The start menu (Limine). The installer writes one empty entry by name and the
+# kernels go under the entry with the system's own name: with "CachyOS" there,
+# line 2, the default, is no kernel and the PC waits in the menu for ever.
+boot="$root/usr/lib/calamares/modules/bootloader/main.py"
+[ -f "$boot" ] || die "missing $boot"
+sed -i -e 's|/+CachyOS\\n|/+DsnakesOS\\n|' -e 's|# CachyOS Limine theme|# Limine theme from CachyOS|' "$boot"
+grep -q '/+DsnakesOS\\n' "$boot" || die "start menu entry not changed"
+grep -q 'default_entry: 2' "$boot" || die "the start menu's default changed"
+bootconf="$root/etc/calamares/modules/bootloader.conf"
+[ -f "$bootconf" ] || die "missing $bootconf"
+sed -i 's|^limineSplashLogo:.*|limineSplashLogo: "/usr/share/dsnakesos/boot/start-menu.png"|' "$bootconf"
+grep -q '^limineSplashLogo: "/usr/share/dsnakesos/' "$bootconf" || die "start menu picture not set"
+
+# DsnakesOS is one desktop: Windows Mode on Plasma. Offering the others would
+# install a system none of our settings apply to.
+cat > "$root/etc/calamares/modules/packagechooser_desktop.conf" <<'CONF'
+---
+mode: required
+method: netinstall-select
+labels:
+    step: "Desktop"
+default: KDE-Desktop
+items:
+    - id: KDE-Desktop
+      name: "DsnakesOS desktop"
+      description: "A familiar desktop with a taskbar, a Start menu and the DSnakes Network built in. Based on KDE Plasma."
+      screenshot: "/usr/share/wallpapers/DsnakesOS/contents/screenshot.jpg"
+CONF
+
+# Visible texts only; package names are lower case and stay untouched.
+for f in "$root"/etc/calamares/modules/{netinstall.yaml,shellprocess-before-online.conf,welcome_online.conf}; do
+    if [ -f "$f" ]; then sed -i -E '/^\s*-?\s*(name|description|title|label)[^:]*:/s/CachyOS/DsnakesOS/g' "$f"; fi
+done
+# The PC's own name, which people can still change
+sed -i -E '/^\s*template:/s/cachyos-/dsnakesos-/' "$root"/etc/calamares/modules/users*.conf
+# About twenty other desktops: DsnakesOS isn't made for them, and they hide the
+# choices that matter. Groups that are hidden or switched on always stay.
+if [ -f "$root/etc/calamares/modules/netinstall.yaml" ]; then
+    python3 - "$root/etc/calamares/modules/netinstall.yaml" <<'PY' || die "package list not understood"
+import re
+import sys
+
+KEEP = ("KDE-Desktop", "Printing-Support", "Support for HP", "Accessibility", "Apps for what you do", "Office")
+with open(sys.argv[1], encoding="utf-8") as f:
+    start, *groups = re.split(r"(?m)^(?=- )", f.read())
+
+
+def stays(group):
+    name = re.match(r'- \{?"?name"?: "?([^"\n]*)', group)[1]
+    return name.startswith(KEEP) or not (re.search(r"(?m)^  selected: false", group) and re.search(r"(?m)^  hidden: false", group))
+
+
+kept = [g for g in groups if stays(g)]
+if not any(g.startswith('- name: "KDE-Desktop"') for g in kept):
+    sys.exit("KDE-Desktop is not in it")
+with open(sys.argv[1], "w", encoding="utf-8") as f:
+    f.write(start + "".join(kept))
+PY
+fi
+# The app packs of DSnakes Hello, as far as they come from the normal sources.
+# Everything is off until someone ticks it, and an app that fails doesn't stop
+# the installation. JSON is valid YAML, so no YAML writer is needed.
+if [ -f "$root/etc/calamares/modules/netinstall.yaml" ] && ! grep -q '"Apps for what you do"' "$root/etc/calamares/modules/netinstall.yaml"; then
+    python3 - "${DSNAKESOS_CONTROL:-/usr/share/dsnakesos/control}" >> "$root/etc/calamares/modules/netinstall.yaml" <<'PY' || die "app packs not added"
+import json
+import sys
+
+
+def load(name):
+    with open(f"{sys.argv[1]}/{name}.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+data = load("packs")
+apps = {a["name"]: a for g in [*load("apps"), data] for a in g["apps"]}
+
+
+def group(title, text, names):
+    packages = {p: {"name": p, "description": f"{n}: {apps[n]['text']}"} for n in names for p in apps[n]["packages"]}
+    return {"name": title, "description": text, "selected": False, "critical": False, "expanded": False, "packages": list(packages.values())}
+
+
+groups = []
+for pack in data["packs"]:
+    for level in pack["levels"]:
+        title = pack["title"] + (f": {level['title'].lower()}" if level["title"] else "")
+        groups.append(group(title, level["text"] or pack["text"], [n for part in level["parts"] for n in part["apps"]]))
+print("\n- " + json.dumps({"name": "Apps for what you do", "description": "Optional. DSnakes Hello has the same packs with more apps, and you can add them there at any time.",
+                          "selected": False, "critical": False, "expanded": True, "subgroups": groups}, ensure_ascii=False))
+PY
+fi
+# An office app is the user's choice: large, and not everyone needs one.
+list="$root/etc/calamares/modules/netinstall.yaml"
+if [ -f "$list" ] && ! grep -q '^- name: "Office"' "$list"; then
+    cat >> "$list" <<'YAML'
+
+- name: "Office"
+  description: "LibreOffice, for Word, Excel and PowerPoint files. You can also add it later in DSnakes Hello."
+  hidden: false
+  selected: false
+  critical: false
+  packages:
+    - libreoffice-fresh
+YAML
+fi
+# Upstream downloads its package list with its own texts first; use the local one.
+if [ -f "$root/etc/calamares/modules/netinstall.conf" ]; then
+    sed -i '\|https://raw.githubusercontent.com/CachyOS/|d' "$root/etc/calamares/modules/netinstall.conf"
+    grep -q 'file:///etc/calamares/modules/netinstall.yaml' "$root/etc/calamares/modules/netinstall.conf" || die "no package list left"
+fi

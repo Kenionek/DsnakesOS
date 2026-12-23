@@ -1,0 +1,36 @@
+name: Release DsnakesOS packages
+
+# Started by hand, from main only: Actions tab > Release DsnakesOS packages >
+# Run workflow. The server picks the result up within the hour.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release-packages
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: docker run --rm -v "$PWD:/repo" archlinux:base-devel sh -c 'pacman -Sy --noconfirm --needed git && /repo/packaging/build-packages.sh'
+
+      - name: Sign
+        env:
+          PACKAGE_SIGNING_KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
+        run: docker run --rm -e PACKAGE_SIGNING_KEY -v "$PWD:/repo" archlinux:base-devel /repo/packaging/sign-repo.sh
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="packages-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" packaging/out/dsnakesos-repo.tar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$tag" --notes "DsnakesOS packages for the update server"

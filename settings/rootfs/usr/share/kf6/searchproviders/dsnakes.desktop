@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Service
+Name=DSnakes Search
+Icon=dsnakes
+Charset=
+Hidden=false
+Keys=dsnakes,ds
+Query=https://search.dsnakes.com/?q=\\{@}

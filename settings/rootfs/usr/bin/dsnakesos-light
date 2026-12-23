@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# A lighter desktop for slower PCs: no see-through blur, no animations, no
+# moving wallpaper, and file search only looks at names.   on|off|status
+set -euo pipefail
+apply() { busctl --user --quiet call org.kde.KWin /KWin org.kde.KWin reconfigure || true; }
+set_() { kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" "$4"; }
+clear_() { kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" --delete ''; }
+case "${1:-}" in
+    on)
+        set_ kwinrc Plugins blurEnabled false
+        set_ kwinrc Plugins contrastEnabled false
+        set_ kdeglobals KDE AnimationDurationFactor 0
+        set_ baloofilerc General "only basic indexing" true
+        if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/dsnakesos/moving-wallpaper" ]; then dsnakesos-look live off; fi
+        apply ;;
+    off)
+        clear_ kwinrc Plugins blurEnabled
+        clear_ kwinrc Plugins contrastEnabled
+        clear_ kdeglobals KDE AnimationDurationFactor
+        clear_ baloofilerc General "only basic indexing"
+        apply ;;
+    status) [ "$(kreadconfig6 --file kwinrc --group Plugins --key blurEnabled)" = false ] ;;
+    *) sed -n '2,3s/^# *//p' "$0" >&2; exit 2 ;;
+esac

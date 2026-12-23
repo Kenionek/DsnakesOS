@@ -1,0 +1,135 @@
+#!/usr/bin/python3
+"""DSnakes Timer: focus time, a kitchen timer, and turning the PC off later.
+Nothing keeps running in between: systemd waits, and starts us when it's time.
+   dsnakesos-timer                          the window
+   dsnakesos-timer set focus|alarm|off MINUTES
+   dsnakesos-timer stop focus|alarm|off"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+
+KINDS = ("focus", "alarm", "off")
+STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "dsnakesos-timers.json")
+WARNING = 60  # seconds to say no before the PC turns off
+
+
+def run(*command, **more):
+    return subprocess.run(command, capture_output=True, text=True, check=False, **more)
+
+
+def note(title, text, *more, **options):
+    return run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", *more, title, text, **options)
+
+
+def running():
+    """When each timer ends. One that was stopped or is over is left out."""
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            ends = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return {k: ends[k] for k in KINDS if isinstance(ends.get(k), (int, float)) and ends[k] > time.time()}
+
+
+def save(ends):
+    with open(STATE + ".new", "w", encoding="utf-8") as f:
+        json.dump(ends, f)
+    os.replace(STATE + ".new", STATE)
+
+
+def stop(kind):
+    for unit in (f"dsnakesos-timer-{kind}.timer", f"dsnakesos-timer-{kind}.service"):
+        run("systemctl", "--user", "stop", unit)
+    save({k: v for k, v in running().items() if k != kind})
+
+
+def begin(kind, minutes):
+    if kind not in KINDS or not 1 <= minutes <= 24 * 60:
+        return False
+    stop(kind)
+    unit = ["systemd-run", "--user", "--quiet", "--collect", f"--unit=dsnakesos-timer-{kind}"]
+    if kind == "focus":  # has to stay, because pop-ups come back when it ends
+        started = run(*unit, "dsnakesos-timer", "hold", str(minutes))
+    else:
+        wait = minutes * 60 - (WARNING if kind == "off" else 0)
+        started = run(*unit, f"--on-active={max(wait, 1)}s", "--timer-property=AccuracySec=1s", "dsnakesos-timer", "ring", kind)
+    if started.returncode == 0:
+        save({**running(), kind: time.time() + minutes * 60})
+    return started.returncode == 0
+
+
+def hold(minutes):
+    import dbus
+    note("Focus time", f"{minutes} minutes without pop-ups. Good luck!", "--expire-time=4000")
+    time.sleep(4)
+    try:
+        bus = dbus.SessionBus()
+        bus.get_object("org.freedesktop.Notifications", "/org/freedesktop/Notifications").Inhibit(
+            "dsnakesos-timer", "Focus time", dbus.Dictionary({}, signature="sv"), dbus_interface="org.freedesktop.Notifications")
+    except dbus.DBusException as e:
+        print(f"pop-ups stay on: {e.get_dbus_name()}", file=sys.stderr)
+    time.sleep(minutes * 60 - 4)
+    bus.close()  # pop-ups are back
+    time.sleep(1)
+    note("Focus time is over", "Well done. Time for a short break.", "--hint=string:sound-name:completion-success")
+
+
+def ring(kind):
+    if kind == "alarm":
+        note("Time's up", "Your timer has finished.", "--urgency=critical", "--hint=string:sound-name:message-attention")
+        return
+    ends = time.monotonic() + WARNING
+    try:
+        said = note("This PC turns off in one minute", "Save your work.", "--urgency=critical", "--action=stay=Keep it on", timeout=WARNING).stdout.strip()
+    except subprocess.TimeoutExpired:
+        said = ""
+    if said == "stay":
+        save({k: v for k, v in running().items() if k != "off"})
+        note("Staying on", "This PC won't turn off.")
+        return
+    time.sleep(max(0, ends - time.monotonic()))  # the message was closed: the minute still counts
+    # Asks apps to close properly, like the button in Start
+    if run("busctl", "--user", "call", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown", "logoutAndShutdown").returncode:
+        run("systemctl", "poweroff")
+
+
+def window():
+    import dsnakes_ui as ui
+    from PySide6.QtCore import QObject, Property, Signal, Slot
+
+    class Timers(QObject):
+        changed = Signal()
+        ends = Property("QVariant", lambda self: {k: v * 1000 for k, v in running().items()}, notify=changed)
+
+        @Slot(str, int)
+        def begin(self, kind, minutes):
+            begin(kind, minutes)
+            self.changed.emit()
+
+        @Slot(str)
+        def stop(self, kind):
+            stop(kind)
+            self.changed.emit()
+    return ui.show("dsnakesos-timer", "Timer.qml", "dsnakes-timer", Timers)
+
+
+def main(args):
+    if not args:
+        return window()
+    if len(args) == 3 and args[0] == "set" and args[2].isdigit():
+        return 0 if begin(args[1], int(args[2])) else "couldn't set that timer"
+    if len(args) == 2 and args[0] == "stop" and args[1] in KINDS:
+        return stop(args[1])
+    if len(args) == 2 and args[0] == "hold" and args[1].isdigit():
+        return hold(int(args[1]))
+    if len(args) == 2 and args[0] == "ring" and args[1] in ("alarm", "off"):
+        return ring(args[1])
+    return __doc__
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

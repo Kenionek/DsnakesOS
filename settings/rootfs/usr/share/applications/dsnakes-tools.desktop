@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Tools
+Comment=Handy online tools
+Exec=xdg-open https://tools.dsnakes.com/
+Icon=dsnakes-tools
+Categories=Utility;
+Keywords=dsnakes;tools;
+StartupNotify=true

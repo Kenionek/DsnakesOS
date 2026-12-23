@@ -1,0 +1,144 @@
+#!/usr/bin/python3
+"""Websites as apps: gives a website its own icon in Start and its own window.
+   dsnakesos-webapps              the window
+   dsnakesos-webapps open URL     what those icons start
+   dsnakesos-webapps add NAME URL, dsnakesos-webapps has URL    for DSnakes Hello"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+from urllib.parse import urlsplit
+
+APPS = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "applications")
+ICONS = os.path.join(os.path.dirname(APPS), "dsnakesos-webapps")
+BROWSERS = ("chromium", "brave", "google-chrome-stable", "vivaldi-stable", "microsoft-edge-stable")
+
+
+def address(text):
+    """A clean https address, or nothing."""
+    text = text.strip()
+    if re.search(r"[\s\x00-\x1f]", text):
+        return None
+    if "://" not in text:
+        text = "https://" + text
+    try:
+        parts = urlsplit(text)
+        host = parts.hostname or ""
+        if parts.port or parts.username:
+            return None
+    except ValueError:
+        return None
+    if parts.scheme != "https" or not re.fullmatch(r"(?:[a-z0-9-]+\.)+[a-z0-9-]{2,}", host) or re.search(r"[\s\"'\\`$%<>;|&]", parts.path):
+        return None
+    return f"https://{host}{parts.path or '/'}"
+
+
+def open_site(url):
+    url = address(url)
+    if not url:
+        return 2
+    browser = next((b for b in BROWSERS if shutil.which(b)), None)
+    subprocess.Popen([browser, f"--app={url}"] if browser else ["xdg-open", url], start_new_session=True)
+    return 0
+
+
+def file_of(url):
+    parts = urlsplit(url)
+    slug = re.sub(r"[^a-z0-9]+", "-", (parts.hostname + parts.path).lower()).strip("-")[:80]
+    return slug, os.path.join(APPS, f"dsnakes-web-{slug}.desktop")
+
+
+if sys.argv[1:2] == ["has"]:
+    wanted = address(sys.argv[2]) if len(sys.argv) == 3 else None
+    sys.exit(0 if wanted and os.path.exists(file_of(wanted)[1]) else 1)
+if sys.argv[1:2] == ["open"]:
+    sys.exit(open_site(sys.argv[2]) if len(sys.argv) == 3 else 2)
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QRectF, Qt, Property, Signal, Slot  # noqa: E402
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter  # noqa: E402
+
+# DSnakes sites have their own logo
+OWN = {"social.dsnakes.com": "dsnakes-social", "games.dsnakes.com": "dsnakes-games", "news.dsnakes.com": "dsnakes-news", "search.dsnakes.com": "dsnakes-search"}
+
+
+def draw_icon(name, path):
+    """A letter on a colour, so no website has to be asked for a picture."""
+    image = QImage(256, 256, QImage.Format.Format_ARGB32)
+    image.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor.fromHsv(sum(map(ord, name)) * 47 % 360, 150, 150))
+    painter.drawRoundedRect(QRectF(16, 16, 224, 224), 56, 56)
+    painter.setPen(QColor("white"))
+    font = QFont("Inter")
+    font.setPixelSize(130)
+    font.setWeight(QFont.Weight.DemiBold)
+    painter.setFont(font)
+    painter.drawText(QRectF(16, 16, 224, 224), Qt.AlignmentFlag.AlignCenter, name[:1].upper())
+    painter.end()
+    image.save(path)
+
+
+class Webapps(ui.Backend):
+    changed = Signal()
+
+    def __init__(self):
+        super().__init__([], ui.load("apps.json"))
+        self._ready = ui.load("webapps.json")
+
+    def _mine(self):
+        out = []
+        for file in sorted(os.listdir(APPS)) if os.path.isdir(APPS) else []:
+            if re.fullmatch(r"dsnakes-web-[a-z0-9-]+\.desktop", file):
+                text = ui.read(os.path.join(APPS, file))
+                out.append({"file": file, "name": "".join(re.findall(r"^Name=(.*)$", text, re.M)[:1]), "url": "".join(re.findall(r"^Exec=dsnakesos-webapps open (.*)$", text, re.M)[:1])})
+        return out
+
+    mine = Property("QVariant", _mine, notify=changed)
+    ready = Property("QVariant", lambda s: s._ready, constant=True)
+    ownWindow = Property(bool, lambda s: any(shutil.which(b) for b in BROWSERS), constant=True)
+
+    @Slot(str, str, result=bool)
+    def add(self, name, url):
+        url = address(url)
+        name = re.sub(r"[\x00-\x1f\\]", "", name).strip()[:40]
+        if not url or not name:
+            self.message.emit("Fill in a name and a web address, for example www.example.com")
+            return False
+        host = urlsplit(url).hostname
+        slug, file = file_of(url)
+        icon = OWN.get(host)
+        if not icon:
+            os.makedirs(ICONS, exist_ok=True)
+            icon = os.path.join(ICONS, slug + ".png")
+            draw_icon(name, icon)
+        os.makedirs(APPS, exist_ok=True)
+        with open(file, "w", encoding="utf-8") as f:
+            f.write(f"[Desktop Entry]\nType=Application\nName={name}\nComment={host}\nExec=dsnakesos-webapps open {url}\nIcon={icon}\nCategories=Network;\n")
+        self.changed.emit()
+        return True
+
+    @Slot(str)
+    def remove(self, file):
+        if file in [m["file"] for m in self._mine()]:
+            os.unlink(os.path.join(APPS, file))
+            icon = os.path.join(ICONS, file.removeprefix("dsnakes-web-").removesuffix(".desktop") + ".png")
+            if os.path.exists(icon):
+                os.unlink(icon)
+            self.changed.emit()
+
+    @Slot(str)
+    def openSite(self, url):
+        open_site(url)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["add"]:
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"  # only draws the icon
+        app = QGuiApplication(sys.argv[:1])
+        sys.exit(0 if len(sys.argv) == 4 and Webapps().add(*sys.argv[2:]) else 1)
+    sys.exit(ui.show("dsnakesos-webapps", "Webapps.qml", "internet-web-browser", Webapps))

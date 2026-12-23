@@ -1,0 +1,11 @@
+# Before the live image's start-up files are made (90-mkinitcpio-install)
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = dsnakesos-live
+
+[Action]
+Description = Choosing the DsnakesOS start-up animation...
+When = PostTransaction
+Exec = /usr/bin/sh -c 'printf "[Daemon]\nTheme=dsnakesos\nShowDelay=0\nUseSimpledrm=1\n" > /etc/plymouth/plymouthd.conf'

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Safety and backups - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Search all guides" aria-label="Search all guides"><a href="index.html">Start here</a><a href="windows.html">Coming from Windows</a><a href="apps.html">Installing apps</a><a href="windows-programs.html">Using Windows programs</a><a href="gaming.html">Gaming guide</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="dsnakes.html">DSnakes on your PC</a><a href="safety.html" class=on>Safety and backups</a><a href="fix.html">Fix a problem</a><a href="commands.html">Command guide</a><a href="install.html">Install DsnakesOS</a></nav>
+<main><h1>Safety and backups</h1>
+<h2 id="do-i-need-a-virus-scanner">Do I need a virus scanner?</h2>
+<p>Not for normal use. Install from the App store, keep the system updated, and be careful with what you download elsewhere. No system protects you from typing your password on a fake website.</p>
+<h2 id="five-habits-that-matter-most">Five habits that matter most</h2>
+<ul>
+<li><b>Install updates</b> every week or two.</li>
+<li><b>Use a password manager</b>, and a different password for every site. Bitwarden and KeePassXC are in DSnakes Hello &gt; Get apps.</li>
+<li><b>Turn on two-step login</b> for your mail and your DSnakes account.</li>
+<li><b>Make backups.</b> See below.</li>
+<li><b>Never paste a command you don't understand</b>, above all one with <code>sudo</code>. A website that asks you to open a terminal to "prove you are human" is always a scam.</li>
+</ul>
+<h2 id="a-password-window-appears">A password window appears</h2>
+<p>It should only appear after you did something: installing an app, or changing a system setting. If it comes out of nowhere, choose Cancel.</p>
+<h2 id="backups-and-snapshots-are-not-the-same">Backups and snapshots are not the same</h2>
+<table><thead><tr><th></th><th>Snapshot</th><th>Backup</th></tr></thead><tbody>
+<tr><td>Helps when</td><td>an update breaks the system</td><td>your disk breaks, or the PC is stolen</td></tr>
+<tr><td>Where</td><td>on the same disk</td><td>on another disk or online</td></tr>
+<tr><td>Your own files</td><td>not included</td><td>included</td></tr>
+</tbody></table>
+<p>You want both. Snapshots are in Settings &gt; Advanced, if you chose btrfs during installation. For backups, install Kup from Settings &gt; Updates and backup, plug in an external disk, and choose which folders to copy.</p>
+<h2 id="laptop-lost-or-stolen">Laptop lost or stolen?</h2>
+<p>A sign-in password doesn't stop someone who takes out the disk. Only <b>encryption</b> does, and you choose that while installing DsnakesOS. Don't lose that password: nobody can recover it, we can't either.</p>
+<h2 id="what-dsnakesos-sends">What DsnakesOS sends</h2>
+<ul>
+<li>DsnakesOS itself sends no statistics or reports.</li>
+<li>The Start menu and DSnakes Today get the game of the day and headlines from DSnakes. As with any website, the server sees your internet address.</li>
+<li>What you search with DSnakes Search goes to DSnakes Search. What you only type in the Start menu stays on your PC.</li>
+<li>If you sign in to a DSnakes account, the PC fetches your notifications every few minutes.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

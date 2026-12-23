@@ -1,0 +1,29 @@
+# DSnakes Browse for the DsnakesOS image. Version and checksum are those on
+# https://browse.dsnakes.com/download/
+pkgname=dsnakes-browse
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Web browser of the DSnakes Network: tiles, locked tab groups, sleeping tabs'
+arch=(x86_64)
+url='https://browse.dsnakes.com'
+license=('LicenseRef-DSnakes-Browse' 'MPL-2.0')
+depends=(alsa-lib dbus-glib ffmpeg gtk3 libpulse libxt mime-types nss ttf-font hicolor-icon-theme)
+optdepends=('hunspell-en_us: spell checking' 'xdg-desktop-portal: file dialogs on Wayland')
+provides=(www-browser)
+options=(!strip !emptydirs !debug)
+source=("$url/releases/dsnakes-browse-$pkgver-linux-x86_64.tar.zst")
+sha256sums=('44b4797c073755a21444a03126c3405318242159fcae4aa11b8fe5da67d973ad')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a dsnakes-browse "$pkgdir/opt/"
+  rm "$pkgdir/opt/dsnakes-browse/install.sh"
+  ln -s /opt/dsnakes-browse/dsnakes-browse "$pkgdir/usr/bin/dsnakes-browse"
+  install -Dm644 dsnakes-browse/dsnakes-browse.desktop -t "$pkgdir/usr/share/applications"
+  local s
+  for s in 16 32 48 64 128 256; do
+    install -Dm644 "dsnakes-browse/browser/chrome/icons/default/default$s.png" \
+      "$pkgdir/usr/share/icons/hicolor/${s}x$s/apps/dsnakes-browse.png"
+  done
+  install -Dm644 dsnakes-browse/LICENSE dsnakes-browse/THIRD_PARTY_NOTICES.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

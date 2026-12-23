@@ -1,0 +1,58 @@
+[
+ {
+  "id": "2026-12-23",
+  "title": "December 2026",
+  "items": [
+   [
+    "dsnakes-browse",
+    "DSnakes Browse",
+    "Our own browser: tiles, locked tab groups and sleeping tabs. An early version, next to Firefox."
+   ],
+   [
+    "package-x-generic",
+    "App packs",
+    "All apps for gamers, streamers, YouTubers, students or coders in one go."
+   ],
+   [
+    "dsnakes-windows",
+    "Find my Windows app",
+    "Type what you used on Windows and see what to use here."
+   ],
+   [
+    "folder-cloud",
+    "OneDrive and Google Drive",
+    "Your online files in the file manager. Connect them in Settings, Apps."
+   ],
+   [
+    "internet-web-browser",
+    "Websites as apps",
+    "Office, WhatsApp or DSnakes Social with their own icon and window."
+   ],
+   [
+    "dsnakes-timer",
+    "DSnakes Timer",
+    "Focus time without pop-ups, a timer, and turning the PC off later."
+   ],
+   [
+    "dsnakes-friends",
+    "DSnakes Friends",
+    "Messages, friend requests, who is on TeamSpeak and who is live."
+   ],
+   [
+    "dsnakes-games",
+    "Your Daily streak",
+    "See it in Start, and get a reminder in the evening before you lose it."
+   ],
+   [
+    "preferences-desktop-theme",
+    "Five themes",
+    "DSnakes, Gaming, Social, Diamond and Light, and a wallpaper that moves."
+   ],
+   [
+    "dsnakes-music",
+    "DSnakes Music",
+    "A player for the songs shared on DSnakes. Your media keys work too."
+   ]
+  ]
+ }
+]

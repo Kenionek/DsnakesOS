@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Find my Windows app
+Name[nl]=Mijn Windows-app vinden
+Comment=What to use here for a program you know from Windows
+Exec=dsnakesos-instead
+Icon=dsnakes-windows
+Categories=System;
+Keywords=dsnakes;windows;alternative;office;photoshop;
+StartupNotify=true

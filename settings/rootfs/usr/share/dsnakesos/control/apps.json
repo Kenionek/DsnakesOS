@@ -1,0 +1,332 @@
+[
+ {
+  "group": "Internet and chat",
+  "apps": [
+   {
+    "name": "TeamSpeak 6",
+    "text": "Voice chat for you and your team. A test version (beta)",
+    "icon": "com.teamspeak.TeamSpeak",
+    "packages": [],
+    "flatpaks": [
+     "com.teamspeak.TeamSpeak"
+    ]
+   },
+   {
+    "name": "Telegram",
+    "text": "Messages on all your devices",
+    "icon": "telegram",
+    "packages": [
+     "telegram-desktop"
+    ]
+   },
+   {
+    "name": "Signal",
+    "text": "Private messages and calls",
+    "icon": "signal-desktop",
+    "packages": [
+     "signal-desktop"
+    ]
+   },
+   {
+    "name": "Thunderbird",
+    "text": "Email and calendar, like Outlook",
+    "icon": "thunderbird",
+    "packages": [
+     "thunderbird"
+    ]
+   },
+   {
+    "name": "Chromium",
+    "text": "A second browser, the base of Chrome and Edge",
+    "icon": "chromium",
+    "packages": [
+     "chromium"
+    ]
+   },
+   {
+    "name": "qBittorrent",
+    "text": "Downloads torrents",
+    "icon": "qbittorrent",
+    "packages": [
+     "qbittorrent"
+    ]
+   },
+   {
+    "name": "LocalSend",
+    "text": "Send files to phones and PCs nearby, without internet",
+    "icon": "org.localsend.localsend_app",
+    "packages": [],
+    "flatpaks": [
+     "org.localsend.localsend_app"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "Work and school",
+  "apps": [
+   {
+    "name": "LibreOffice",
+    "text": "Opens and makes Word, Excel and PowerPoint files",
+    "icon": "libreoffice-startcenter",
+    "packages": [
+     "libreoffice-fresh"
+    ]
+   },
+   {
+    "name": "Obsidian",
+    "text": "Notes that link together, like OneNote",
+    "icon": "obsidian",
+    "packages": [
+     "obsidian"
+    ]
+   },
+   {
+    "name": "Bitwarden",
+    "text": "Password manager for all your devices",
+    "icon": "bitwarden",
+    "packages": [
+     "bitwarden"
+    ]
+   },
+   {
+    "name": "KeePassXC",
+    "text": "Password manager that stays on this PC",
+    "icon": "keepassxc",
+    "packages": [
+     "keepassxc"
+    ]
+   },
+   {
+    "name": "Xournal++",
+    "text": "Write by hand, and fill in PDFs",
+    "icon": "com.github.xournalpp.xournalpp",
+    "packages": [
+     "xournalpp"
+    ]
+   },
+   {
+    "name": "ONLYOFFICE",
+    "text": "Opens Word, Excel and PowerPoint files, and looks like them",
+    "icon": "org.onlyoffice.desktopeditors",
+    "packages": [],
+    "flatpaks": [
+     "org.onlyoffice.desktopeditors"
+    ]
+   },
+   {
+    "name": "Calibre",
+    "text": "Your e-books, also on an e-reader",
+    "icon": "calibre-gui",
+    "packages": [
+     "calibre"
+    ]
+   },
+   {
+    "name": "FileZilla",
+    "text": "Files on a server (FTP, SFTP)",
+    "icon": "filezilla",
+    "packages": [
+     "filezilla"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "Music, photo and video",
+  "apps": [
+   {
+    "name": "VLC",
+    "text": "Plays any video or music file",
+    "icon": "vlc",
+    "packages": [
+     "vlc",
+     "vlc-plugins-all"
+    ]
+   },
+   {
+    "name": "Spotify",
+    "text": "Music streaming",
+    "icon": "spotify-launcher",
+    "packages": [
+     "spotify-launcher"
+    ]
+   },
+   {
+    "name": "GIMP",
+    "text": "Photo editing, like Photoshop",
+    "icon": "gimp",
+    "packages": [
+     "gimp"
+    ]
+   },
+   {
+    "name": "Krita",
+    "text": "Drawing and painting",
+    "icon": "krita",
+    "packages": [
+     "krita"
+    ]
+   },
+   {
+    "name": "Inkscape",
+    "text": "Logos and drawings, like Illustrator",
+    "icon": "org.inkscape.Inkscape",
+    "packages": [
+     "inkscape"
+    ]
+   },
+   {
+    "name": "Kdenlive",
+    "text": "Video editing",
+    "icon": "kdenlive",
+    "packages": [
+     "kdenlive"
+    ]
+   },
+   {
+    "name": "OBS Studio",
+    "text": "Record your screen and stream",
+    "icon": "com.obsproject.Studio",
+    "packages": [
+     "obs-studio"
+    ]
+   },
+   {
+    "name": "Audacity",
+    "text": "Record and edit sound",
+    "icon": "audacity",
+    "packages": [
+     "audacity"
+    ]
+   },
+   {
+    "name": "Blender",
+    "text": "3D models and animation",
+    "icon": "blender",
+    "packages": [
+     "blender"
+    ]
+   },
+   {
+    "name": "Haruna",
+    "text": "A light video player",
+    "icon": "haruna",
+    "packages": [
+     "haruna"
+    ]
+   },
+   {
+    "name": "HandBrake",
+    "text": "Makes videos smaller or converts them",
+    "icon": "fr.handbrake.ghb",
+    "packages": [
+     "handbrake"
+    ]
+   },
+   {
+    "name": "Elisa",
+    "text": "A light player for your own music",
+    "icon": "elisa",
+    "packages": [
+     "elisa"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "Games",
+  "apps": [
+   {
+    "name": "Steam",
+    "text": "Your Steam library, with Windows games through Proton",
+    "icon": "steam",
+    "packages": [
+     "steam"
+    ]
+   },
+   {
+    "name": "Lutris",
+    "text": "Games from GOG, Epic, Battle.net and more",
+    "icon": "lutris",
+    "packages": [
+     "lutris"
+    ]
+   },
+   {
+    "name": "Prism Launcher",
+    "text": "Minecraft with mods",
+    "icon": "org.prismlauncher.PrismLauncher",
+    "packages": [
+     "prismlauncher"
+    ]
+   },
+   {
+    "name": "RetroArch",
+    "text": "Play classic consoles",
+    "icon": "com.libretro.RetroArch",
+    "packages": [
+     "retroarch"
+    ]
+   },
+   {
+    "name": "Heroic",
+    "text": "Your Epic, GOG and Amazon games",
+    "icon": "com.heroicgameslauncher.hgl",
+    "packages": [],
+    "flatpaks": [
+     "com.heroicgameslauncher.hgl"
+    ]
+   },
+   {
+    "name": "ProtonUp-Qt",
+    "text": "Newer Proton versions for games that won't start",
+    "icon": "net.davidotek.pupgui2",
+    "packages": [],
+    "flatpaks": [
+     "net.davidotek.pupgui2"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "Make software",
+  "apps": [
+   {
+    "name": "Code",
+    "text": "The open version of Visual Studio Code",
+    "icon": "com.visualstudio.code.oss",
+    "packages": [
+     "code"
+    ]
+   },
+   {
+    "name": "Git and GitHub",
+    "text": "Keep track of code",
+    "icon": "git",
+    "packages": [
+     "git",
+     "github-cli"
+    ]
+   },
+   {
+    "name": "Docker",
+    "text": "Run software in containers",
+    "icon": "docker",
+    "packages": [
+     "docker",
+     "docker-compose"
+    ]
+   },
+   {
+    "name": "Node.js",
+    "text": "JavaScript outside the browser",
+    "icon": "nodejs",
+    "packages": [
+     "nodejs",
+     "npm"
+    ]
+   }
+  ]
+ }
+]

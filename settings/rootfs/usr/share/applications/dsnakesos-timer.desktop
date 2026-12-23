@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Timer
+Comment=Focus time, a timer, and turn off the PC later
+Exec=dsnakesos-timer
+Icon=dsnakes-timer
+Categories=Utility;Clock;
+Keywords=focus;pomodoro;alarm;clock;countdown;shutdown;sleep;
+StartupNotify=true
+Actions=focus;off;stay;
+
+[Desktop Action focus]
+Name=Focus for 25 minutes
+Name[nl]=25 minuten focus
+Exec=dsnakesos-timer set focus 25
+
+[Desktop Action off]
+Name=Turn off in 1 hour
+Name[nl]=Uitzetten over 1 uur
+Exec=dsnakesos-timer set off 60
+
+[Desktop Action stay]
+Name=Keep the PC on
+Name[nl]=De pc aan laten
+Exec=dsnakesos-timer stop off

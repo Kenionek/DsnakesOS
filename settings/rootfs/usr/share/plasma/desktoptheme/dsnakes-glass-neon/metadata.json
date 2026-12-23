@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "DSnakes Network"
+            }
+        ],
+        "Description": "Frosted glass",
+        "Id": "dsnakes-glass-neon",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes Glass Neon",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

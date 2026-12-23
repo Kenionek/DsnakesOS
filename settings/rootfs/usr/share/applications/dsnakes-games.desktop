@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Games
+Comment=Play games, chase leaderboards and achievements
+Exec=xdg-open https://games.dsnakes.com/
+Icon=dsnakes-games
+Categories=Game;ArcadeGame;
+Keywords=dsnakes;games;arcade;
+StartupNotify=true
+Actions=daily;snake;tetris;quiz;
+
+[Desktop Action daily]
+Name=DSnakes Daily
+Name[nl]=DSnakes Daily
+Exec=xdg-open https://games.dsnakes.com/daily.html
+
+[Desktop Action snake]
+Name=DSnake Classic
+Name[nl]=DSnake Classic
+Exec=xdg-open https://games.dsnakes.com/snake.html
+
+[Desktop Action tetris]
+Name=DSnakes Tetris
+Name[nl]=DSnakes Tetris
+Exec=xdg-open https://games.dsnakes.com/tetris.html
+
+[Desktop Action quiz]
+Name=Daily News Quiz
+Name[nl]=Daily News Quiz
+Exec=xdg-open https://games.dsnakes.com/newsquiz.html

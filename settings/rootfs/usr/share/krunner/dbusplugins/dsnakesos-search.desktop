@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Service
+Name=DSnakes Search
+Comment=Search the web with DSnakes Search
+Icon=dsnakes-search
+X-KDE-ServiceTypes=Plasma/Runner
+X-KDE-PluginInfo-Author=DSnakes Network
+X-KDE-PluginInfo-Name=dsnakesos-search
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus2
+X-Plasma-DBusRunner-Service=com.dsnakes.os.Search
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true

@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "DSnakes Network" }],
+        "Category": "Application Launchers",
+        "Description": "The DsnakesOS Start menu: search, pinned apps and the DSnakes Network",
+        "Icon": "dsnakes",
+        "Id": "com.dsnakes.start",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes Start",
+        "Version": "1.0",
+        "Website": "https://dsnakes.com/"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

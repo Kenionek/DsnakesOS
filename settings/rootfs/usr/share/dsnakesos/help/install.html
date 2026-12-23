@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Install DsnakesOS - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Search all guides" aria-label="Search all guides"><a href="index.html">Start here</a><a href="windows.html">Coming from Windows</a><a href="apps.html">Installing apps</a><a href="windows-programs.html">Using Windows programs</a><a href="gaming.html">Gaming guide</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="dsnakes.html">DSnakes on your PC</a><a href="safety.html">Safety and backups</a><a href="fix.html">Fix a problem</a><a href="commands.html">Command guide</a><a href="install.html" class=on>Install DsnakesOS</a></nav>
+<main><h1>Install DsnakesOS</h1>
+<blockquote><b>DsnakesOS is still being tested.</b> Try it in a virtual machine or on a spare PC first, and make a backup before you install it on a PC with files you need.</blockquote>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A PC with a 64-bit Intel or AMD processor, 4 GB of memory (8 is better) and 40 GB of free space</li>
+<li>A USB stick of 8 GB or more. Everything on it is erased</li>
+<li>Internet during the installation</li>
+</ul>
+<h2 id="put-it-on-a-usb-stick">Put it on a USB stick</h2>
+<ul>
+<li>On Windows: use <b>Rufus</b> or <b>balenaEtcher</b>. Choose the ISO file, then the USB stick.</li>
+<li>On Linux: use <b>Impression</b> or <b>balenaEtcher</b>.</li>
+</ul>
+<h2 id="start-from-the-stick">Start from the stick</h2>
+<ul>
+<li>Turn the PC off, and on again while you keep tapping the key for the boot menu. That's often F12, F11, F9 or Esc.</li>
+<li>Choose the USB stick, then DsnakesOS.</li>
+<li>It doesn't start? Turn off <b>Secure Boot</b> in the BIOS settings.</li>
+</ul>
+<p>You can now look around. Nothing on the PC changes yet.</p>
+<h2 id="install">Install</h2>
+<ul>
+<li>Open <b>Install DsnakesOS</b> on the desktop.</li>
+<li>Choose your language, time zone and keyboard.</li>
+<li>Choose where to install. <b>Erase disk</b> removes everything on that disk, Windows and files included. <b>Install alongside</b> keeps Windows and shares the disk.</li>
+<li>Leave <b>btrfs</b> as the file system if you want snapshots.</li>
+<li>Tick <b>encrypt</b> on a laptop.</li>
+<li>On the page with packages, you can tick <b>Office</b> or a pack under <b>Apps for what you do</b>. You can also add them later in DSnakes Hello, which has more apps.</li>
+<li>Read the summary. After you choose Install, there is no way back.</li>
+</ul>
+<p>It takes 10 to 30 minutes, depending on your internet. Restart and take out the stick.</p>
+<h2 id="next-to-windows">Next to Windows</h2>
+<ul>
+<li>First, in Windows: make a backup, turn off Fast Startup, and save your BitLocker recovery key if you use BitLocker.</li>
+<li>After installing you choose between Windows and DsnakesOS each time the PC starts.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

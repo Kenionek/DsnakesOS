@@ -1,0 +1,35 @@
+{
+  "policies": {
+    "SearchEngines": {
+      "Default": "DSnakes Search",
+      "Add": [
+        {
+          "Name": "DSnakes Search",
+          "Description": "Search without ads or tracking",
+          "Alias": "ds",
+          "Method": "GET",
+          "URLTemplate": "https://search.dsnakes.com/?q={searchTerms}",
+          "IconURL": "https://dsnakes.com/favicon-32x32.png"
+        }
+      ]
+    },
+    "Homepage": { "URL": "https://search.dsnakes.com/", "Locked": false, "StartPage": "homepage" },
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "UserMessaging": { "SkipOnboarding": true, "WhatsNew": false, "FeatureRecommendations": false, "Locked": false },
+    "ShowHomeButton": true,
+    "DontCheckDefaultBrowser": true,
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "NoDefaultBookmarks": true,
+    "DisplayBookmarksToolbar": "always",
+    "Bookmarks": [
+      { "Title": "Search", "URL": "https://search.dsnakes.com/", "Placement": "toolbar" },
+      { "Title": "Social", "URL": "https://social.dsnakes.com/", "Placement": "toolbar" },
+      { "Title": "Games", "URL": "https://games.dsnakes.com/", "Placement": "toolbar" },
+      { "Title": "News", "URL": "https://news.dsnakes.com/", "Placement": "toolbar" },
+      { "Title": "Tools", "URL": "https://tools.dsnakes.com/", "Placement": "toolbar" },
+      { "Title": "Account", "URL": "https://account.dsnakes.com/", "Placement": "toolbar" }
+    ]
+  }
+}

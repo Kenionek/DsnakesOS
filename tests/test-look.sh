@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# dsnakesos-look remembers what you chose, the way Hello and the look sync read it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+for tool in busctl kwriteconfig6 kreadconfig6 plasma-apply-lookandfeel plasma-apply-wallpaperimage plasma-apply-colorscheme; do
+    printf '#!/bin/sh\nexit 0\n' > "$tmp/$tool"; chmod +x "$tmp/$tool"
+done
+export PATH="$tmp:$PATH" XDG_CONFIG_HOME="$tmp/config"
+look() { settings/rootfs/usr/bin/dsnakesos-look "$@"; }
+is() { python3 -c 'import json,sys; have=json.load(open(sys.argv[1])); want=json.loads(sys.argv[2]); assert have==want, have' "$XDG_CONFIG_HOME/dsnakesos/look.json" "$1"; }
+look accent '#3b82f6'; look theme gaming; is '{"theme":"gaming"}'  # a theme brings its own accent
+look accent '#ec4899'; look live on;      is '{"theme":"gaming","accent":"#ec4899","live":"on"}'
+look live off; look taskbar left;         is '{"theme":"gaming","accent":"#ec4899","live":"off","taskbar":"left"}'
+if look theme nonsense 2>/dev/null; then echo "took a theme that does not exist"; exit 1; fi
+is '{"theme":"gaming","accent":"#ec4899","live":"off","taskbar":"left"}'
+echo "look OK"

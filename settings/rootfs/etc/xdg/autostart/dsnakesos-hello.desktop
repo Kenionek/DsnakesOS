@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Hello
+Exec=dsnakesos-hello --first-run
+Icon=dsnakes
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

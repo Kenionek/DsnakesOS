@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "DSnakes Network"
+            }
+        ],
+        "Id": "DsnakesOS",
+        "License": "GPL-3.0-or-later",
+        "Name": "DsnakesOS"
+    }
+}

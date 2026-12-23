@@ -1,0 +1,72 @@
+#!/usr/bin/python3
+"""DSnakes Hello: set up a new PC and keep it healthy.
+   dsnakesos-hello [page | --first-run]
+Opens by itself the first time you sign in, after that from the Start menu.
+After an update with something new it shows one message, once."""
+import json
+import os
+import subprocess
+import sys
+
+CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "dsnakesos")
+SEEN = os.path.join(CONFIG, "seen-news")
+NEWS = os.path.join(os.environ.get("DSNAKESOS_CONTROL", "/usr/share/dsnakesos/control"), "whatsnew.json")
+
+
+def newest():
+    try:
+        with open(NEWS, encoding="utf-8") as f:
+            return json.load(f)[0]
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def seen():
+    try:
+        with open(SEEN, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def remember():
+    news = newest()
+    if news:
+        os.makedirs(CONFIG, exist_ok=True)
+        with open(SEEN, "w", encoding="utf-8") as f:
+            f.write(news["id"])
+
+
+page = sys.argv[1] if len(sys.argv) > 1 else "home"
+# This runs at every sign-in, so it decides before loading anything heavy
+if page == "--first-run":
+    if os.path.exists(os.path.join(CONFIG, "welcomed")):
+        news = newest()
+        if not news or news["id"] <= seen():
+            sys.exit(0)
+        remember()
+        try:
+            answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--icon=dsnakes", "--action=default=Show me", "DsnakesOS has something new",
+                                     ", ".join(i[1] for i in news["items"][:3])], capture_output=True, text=True, check=False, timeout=600).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            answer = ""
+        if answer != "default":
+            sys.exit(0)
+        page = "new"
+    else:
+        page = "home"
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+
+
+def backend():
+    b = ui.Backend(ui.load("pages.json"), ui.load("apps.json"), ui.load("looks.json"), ui.load("packs.json"))
+    b.news = ui.load("whatsnew.json")
+    if not os.path.exists(ui.GREETED) and not os.environ.get("DSNAKESOS_KEEP_GREETING"):
+        b.greets = False  # greeted now; the switch in the window turns it back on
+        remember()
+    return b
+
+
+sys.exit(ui.show("dsnakesos-hello", "Hello.qml", "dsnakes", backend, page=page))

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Opens a double-clicked .exe or .msi with Wine. When there is a better answer
+# for a well-known installer, that is shown first, unless told --anyway.
+if [ "$1" = --anyway ]; then
+    shift
+elif dsnakesos-instead --known "$1"; then
+    exec dsnakesos-instead "$1"
+fi
+file="$1"
+if ! command -v wine >/dev/null 2>&1; then
+    dsnakesos-windows ready # offers to install it
+    command -v wine >/dev/null 2>&1 || exit 1
+fi
+prefix="${WINEPREFIX:-$HOME/.wine}"
+if [ ! -f "$prefix/system.reg" ]; then
+    notify-send --app-name="Windows apps" --icon=dsnakes-windows "Preparing Windows support" \
+        "This takes a minute, only the first time."
+    wineboot --init >/dev/null 2>&1
+fi
+# Many Windows programs look for their files next to the .exe
+cd "$(dirname "$file")" || exit 1
+case "$file" in
+    *.[mM][sS][iI]) exec wine msiexec /i "$(basename "$file")" ;;
+    *) exec wine "./$(basename "$file")" ;;
+esac

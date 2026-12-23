@@ -1,0 +1,171 @@
+#!/usr/bin/python3
+"""DSnakes Friends: messages, friend requests and who is on TeamSpeak.
+   dsnakesos-friends [chats|friends|teamspeak|live]"""
+import re
+import subprocess
+import sys
+import threading
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_network as network  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, QTimer, Property, Signal, Slot  # noqa: E402
+
+
+class Friends(QObject):
+    changed = Signal()
+    message = Signal(str)
+    arrived = Signal(str, object)  # what, value; from a working thread
+
+    def __init__(self):
+        super().__init__()
+        self._have = {"chats": [], "friends": [], "requests": [], "teamspeak": None, "live": [], "messages": [], "signedIn": True, "problem": "", "busy": 0}
+        self._page, self._chat = "chats", 0
+        self.arrived.connect(self._set)
+        self._timer = QTimer(self)
+        self._timer.setInterval(5000)
+        self._timer.timeout.connect(self._tick)
+        self._ticks = 0
+
+    def _set(self, what, value):
+        if what == "busy":
+            value += self._have["busy"]
+        if what == "messages":
+            chat, value = value
+            if chat != self._chat:  # another conversation was opened meanwhile
+                return
+        if self._have[what] != value:
+            self._have[what] = value
+            self.changed.emit()
+
+    def _work(self, job, told=False):
+        """Runs in the background; says so when it goes wrong. `told`: as a
+        message, because you pressed something."""
+        def run():
+            self.arrived.emit("busy", 1)
+            try:
+                job()
+                self.arrived.emit("problem", "")
+                self.arrived.emit("signedIn", True)
+            except account.SignedOut:
+                self.arrived.emit("signedIn", False)
+            except account.ApiError as e:
+                text = "DSnakes doesn't let apps in yet. You can use Social in your browser." if e.status == 403 and str(e).startswith("The DSnakes server") else str(e)
+                if told:
+                    self.message.emit(text)
+                else:
+                    self.arrived.emit("problem", text)
+            finally:
+                self.arrived.emit("busy", -1)
+        threading.Thread(target=run, daemon=True).start()
+
+    def _get(self, *what):
+        self._work(lambda: [self.arrived.emit(w, getattr(network, w)()) for w in what])
+
+    @Slot(str)
+    def load(self, page):
+        self._page = page
+        self._get(*{"chats": ["chats"], "friends": ["requests", "friends"], "teamspeak": ["teamspeak"], "live": ["live"]}.get(page, ["chats"]))
+
+    @Slot(int)
+    def open(self, chat):
+        self._chat, self._have["messages"] = chat, []
+        self.changed.emit()
+        self._messages(chat, True)
+
+    @Slot()
+    def close(self):
+        self._chat = 0
+
+    def _messages(self, chat, read=False):
+        def job():
+            if not network.profile():
+                network.refresh_profile()  # tells which messages are yours
+            new = network.messages(chat)
+            fresh = new != self._have["messages"]
+            self.arrived.emit("messages", (chat, new))
+            if read or fresh:
+                network.mark_read(chat)
+        self._work(job)
+
+    @Slot(str)
+    def send(self, text):
+        chat = self._chat
+
+        def job():
+            network.send(chat, text)
+            self.arrived.emit("messages", (chat, network.messages(chat)))
+        self._work(job, told=True)
+
+    @Slot(int, bool)
+    def answer(self, request, yes):
+        def job():
+            network.answer(request, yes)
+            self.arrived.emit("requests", network.requests())
+            self.arrived.emit("friends", network.friends())
+        self._work(job, told=True)
+
+    # Looks for news only while you look at the window
+    @Slot(bool)
+    def watch(self, on):
+        if on:
+            self._timer.start()
+            if not self._have["signedIn"]:
+                self.load(self._page)
+        else:
+            self._timer.stop()
+
+    def _tick(self):
+        self._ticks += 1
+        if not self._have["signedIn"] or self._have["busy"] > 0:
+            return
+        if self._chat:
+            self._messages(self._chat)
+        elif self._ticks % (4 if self._page == "chats" else 12) == 0:
+            self.load(self._page)
+
+    @Slot()
+    def signIn(self):
+        subprocess.Popen(["dsnakesos-account"], start_new_session=True)
+
+    @Slot(str)
+    def site(self, name):
+        if name == "social":
+            subprocess.Popen(["xdg-open", "https://social.dsnakes.com/"], start_new_session=True)
+
+    @Slot(str)
+    def profile(self, username):
+        if re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", username):
+            subprocess.Popen(["xdg-open", f"https://social.dsnakes.com/@{username}"], start_new_session=True)
+
+    @Slot(str)
+    def watchLive(self, username):
+        if re.fullmatch(r"[A-Za-z0-9_-]{3,32}", username):
+            subprocess.Popen(["xdg-open", f"https://social.dsnakes.com/live/{username}"], start_new_session=True)
+
+    @Slot()
+    def join(self):
+        link = (self._have["teamspeak"] or {}).get("join")
+        if not link:
+            return
+        if ui.output("xdg-mime", "query", "default", "x-scheme-handler/ts3server"):
+            subprocess.Popen(["xdg-open", link], start_new_session=True)
+        else:
+            self.message.emit("TeamSpeak is not installed yet. DSnakes Hello opens now: tick TeamSpeak 6 under Get apps, then come back and press Join.")
+            subprocess.Popen(["dsnakesos-hello", "apps"], start_new_session=True)
+
+    chats = Property("QVariant", lambda s: s._have["chats"], notify=changed)
+    friends = Property("QVariant", lambda s: s._have["friends"], notify=changed)
+    requests = Property("QVariant", lambda s: s._have["requests"], notify=changed)
+    teamspeak = Property("QVariant", lambda s: s._have["teamspeak"], notify=changed)
+    live = Property("QVariant", lambda s: s._have["live"], notify=changed)
+    messages = Property("QVariant", lambda s: s._have["messages"], notify=changed)
+    signedIn = Property(bool, lambda s: s._have["signedIn"], notify=changed)
+    problem = Property(str, lambda s: s._have["problem"], notify=changed)
+    busy = Property(bool, lambda s: s._have["busy"] > 0, notify=changed)
+
+
+if __name__ == "__main__":
+    first = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("chats", "friends", "teamspeak", "live") else "chats"
+    sys.exit(ui.show("dsnakesos-friends", "Friends.qml", "dsnakes-social", Friends, page=first))

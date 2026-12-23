@@ -1,0 +1,25 @@
+{
+  "$comment": "Network green on dark green-black.",
+  "dark": {
+    "bg": "#0a0f0b",
+    "surface": "#121813",
+    "surface2": "#182019",
+    "surface3": "#1f2921",
+    "text": "#e7ece6",
+    "textDim": "#a2ac9d",
+    "accent": "#4caf50",
+    "accentStrong": "#81c784",
+    "border": "#263129"
+  },
+  "light": {
+    "bg": "#f6f7f4",
+    "surface": "#ffffff",
+    "surface2": "#eef1ec",
+    "surface3": "#e3e8e0",
+    "text": "#12160f",
+    "textDim": "#565f56",
+    "accent": "#388e3c",
+    "accentStrong": "#2e7d32",
+    "border": "#dce2d7"
+  }
+}

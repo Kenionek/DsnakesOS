@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=DSnakes
+Comment=Short glass notes and a snake
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

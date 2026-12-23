@@ -1,0 +1,27 @@
+# Builds the two DsnakesOS packages from ../../settings.
+#   dsnakesos-settings  everything an installed DsnakesOS PC needs
+#   dsnakesos-live      the installer integration, only on the USB image
+pkgbase=dsnakesos
+pkgname=(dsnakesos-settings dsnakesos-live)
+pkgver=0.2.0
+pkgrel=${DSNAKESOS_RELEASE:-1}
+arch=(any)
+url="https://dsnakes.com/"
+license=(GPL-3.0-or-later)
+options=(!strip !debug)
+
+package_dsnakesos-settings() {
+    pkgdesc="DsnakesOS desktop, DSnakes Network defaults and tools"
+    depends=(cachyos-kde-settings cachyos-hooks inter-font kdialog konsole pyside6 qt6-multimedia
+             qt6-multimedia-ffmpeg ocean-sound-theme libnotify libsecret
+             plasma-systemmonitor python python-dbus python-gobject rsync xdg-user-dirs xdg-utils)
+    optdepends=('firefox: web browser, set up with DSnakes Search'
+                'wine: run Windows apps')
+    cp -a --no-preserve=ownership "$startdir/../../settings/rootfs/." "$pkgdir/"
+}
+
+package_dsnakesos-live() {
+    pkgdesc="DsnakesOS installer integration for the live image"
+    depends=(dsnakesos-settings cachyos-calamares plymouth)
+    cp -a --no-preserve=ownership "$startdir/../../settings/live-rootfs/." "$pkgdir/"
+}

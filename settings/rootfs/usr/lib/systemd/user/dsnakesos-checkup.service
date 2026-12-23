@@ -1,0 +1,8 @@
+[Unit]
+Description=Weekly DSnakes PC check-up
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dsnakesos-checkup
+TimeoutStartSec=65min

@@ -1,0 +1,131 @@
+#!/usr/bin/python3
+"""Copies your files from a Windows disk in this PC, or on USB.
+The Windows disk is only read. Nothing here is overwritten: files go into a
+folder "From Windows" inside Documents, Pictures and so on."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+TITLE = "Move in from Windows"
+FOLDERS = {"Desktop": "DESKTOP", "Documents": "DOCUMENTS", "Downloads": "DOWNLOAD", "Music": "MUSIC", "Pictures": "PICTURES", "Videos": "VIDEOS"}
+NOT_PEOPLE = {"public", "default", "default user", "all users", "defaultapppool", "wdagutilityaccount"}
+SKIP = ["desktop.ini", "Thumbs.db", "~$*", "*.tmp"]
+
+
+def dialog(*args):
+    done = subprocess.run(["kdialog", "--icon", "dsnakes", "--title", TITLE, *args], stdout=subprocess.PIPE, text=True, check=False)
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def disks(devices):
+    """NTFS and BitLocker partitions in the answer of lsblk."""
+    ntfs, locked = [], []
+    for d in devices:
+        kids = d.get("children") or []
+        if d.get("fstype") == "ntfs":
+            ntfs.append(d)
+        elif d.get("fstype") == "BitLocker" and not kids:
+            locked.append(d)
+        more, more_locked = disks(kids)
+        ntfs, locked = ntfs + more, locked + more_locked
+    return ntfs, locked
+
+
+def people(root):
+    users = Path(root) / "Users"
+    try:
+        found = [p for p in users.iterdir() if p.is_dir() and not p.is_symlink() and p.name.lower() not in NOT_PEOPLE]
+    except OSError:
+        return []
+    return sorted((p for p in found if any((p / f).is_dir() for f in FOLDERS)), key=lambda p: p.name.lower())
+
+
+def folders(person):
+    """[(name, source)]. OneDrive often takes over Desktop, Documents and Pictures."""
+    out = []
+    for name in FOLDERS:
+        for source, label in ((person / name, name), (person / "OneDrive" / name, f"{name} (OneDrive)")):
+            if source.is_dir() and not source.is_symlink() and any(source.iterdir()):
+                out.append((name, label, source))
+    return out
+
+
+def size(source):
+    total = 0
+    for root, _dirs, files in os.walk(source, onerror=lambda _e: None):  # does not follow links
+        for f in files:
+            try:
+                total += os.lstat(os.path.join(root, f)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def copy(plan):
+    """Runs in a terminal, so you can see how far it is."""
+    problems = 0
+    for source, target in plan:
+        print(f"\n{source}\n  -> {target}", flush=True)
+        os.makedirs(target, exist_ok=True)
+        done = subprocess.run(["rsync", "-rt", "--no-links", "--ignore-existing", "--info=progress2", *[f"--exclude={s}" for s in SKIP],
+                               f"{source}/", f"{target}/"], check=False)
+        problems += done.returncode != 0
+    if problems:
+        print("\nDone, but some files could not be copied; they are listed above."
+              "\nFiles that are only in OneDrive, not on the disk, can be downloaded at onedrive.live.com.")
+    else:
+        print("\nDone. Look for the folder \"From Windows\" in Documents, Pictures and so on."
+              "\nCheck that everything is there before you remove anything from the Windows disk.")
+    return 1 if problems else 0
+
+
+def mounted(disk):
+    at = [m for m in disk.get("mountpoints") or [] if m]
+    if at:
+        return at[0]
+    done = subprocess.run(["udisksctl", "mount", "--block-device", disk["path"], "--options", "ro"], capture_output=True, text=True, check=False)
+    return done.stdout.strip().split(" at ", 1)[1].rstrip(".") if done.returncode == 0 and " at " in done.stdout else None
+
+
+def main():
+    listing = subprocess.run(["lsblk", "--json", "--output", "PATH,FSTYPE,LABEL,SIZE,MOUNTPOINTS"], capture_output=True, text=True, check=True)
+    ntfs, locked = disks(json.loads(listing.stdout)["blockdevices"])
+    found = [p for d in ntfs if (m := mounted(d)) for p in people(m)]
+    if not found:
+        if locked:
+            dialog("--sorry", "Your Windows disk is locked with BitLocker.\n\nOpen it once in Files (left side) with your recovery key, then try again. "
+                   "You find that key at account.microsoft.com/devices/recoverykey.")
+        else:
+            dialog("--sorry", "No Windows disk with files was found.\n\nIs it in another PC? Copy your folders to a USB stick or disk there, and open that here in Files.")
+        return 1
+    person = found[0]
+    if len(found) > 1:
+        choice = dialog("--menu", "Whose files do you want to copy?", *[x for i, p in enumerate(found) for x in (str(i), f"{p.name}  ({p})")])
+        if choice is None:
+            return 0
+        person = found[int(choice)]
+    available = folders(person)
+    if not available:
+        dialog("--sorry", f"The folders of {person.name} are empty.")
+        return 1
+    choice = dialog("--separate-output", "--checklist", f"What do you want to copy from {person.name}?\n\nThe Windows disk itself is not changed.",
+                    *[x for i, (_n, label, _s) in enumerate(available) for x in (str(i), label, "on")])
+    if not choice:
+        return 0
+    chosen = [available[int(i)] for i in choice.split()]
+    need, free = sum(size(s) for _n, _l, s in chosen), shutil.disk_usage(Path.home()).free
+    if need > free - 2 * 10**9:
+        dialog("--sorry", f"That is {need / 10**9:.0f} GB, and this disk has {free / 10**9:.0f} GB free. Choose fewer folders, or make space first.")
+        return 1
+    plan = []
+    for name, label, source in chosen:
+        here = subprocess.run(["xdg-user-dir", FOLDERS[name]], capture_output=True, text=True, check=False).stdout.strip() or str(Path.home() / name)
+        plan.append((str(source), os.path.join(here, "From Windows", "OneDrive" if "OneDrive" in label else "")))
+    os.execvp("konsole", ["konsole", "-p", f"tabtitle={TITLE}", "--hold", "-e", sys.argv[0], "--copy", json.dumps(plan)])
+
+
+if __name__ == "__main__":
+    sys.exit(copy(json.loads(sys.argv[2])) if sys.argv[1:2] == ["--copy"] else main())

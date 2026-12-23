@@ -1,0 +1,9 @@
+[Default Applications]
+x-scheme-handler/http=firefox.desktop;dsnakes-browse.desktop;
+x-scheme-handler/https=firefox.desktop;dsnakes-browse.desktop;
+text/html=firefox.desktop;dsnakes-browse.desktop;
+application/xhtml+xml=firefox.desktop;dsnakes-browse.desktop;
+application/vnd.microsoft.portable-executable=dsnakesos-wine.desktop
+application/x-msdownload=dsnakesos-wine.desktop
+application/x-ms-dos-executable=dsnakesos-wine.desktop
+application/x-msi=dsnakesos-wine.desktop

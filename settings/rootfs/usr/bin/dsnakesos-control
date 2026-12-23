@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""DSnakes Settings: simple first, everything else under Advanced.
+   dsnakesos-control [page]
+   dsnakesos-control --find WORDS
+The settings are plain data in /usr/share/dsnakesos/control/pages.json."""
+import sys
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+
+args = sys.argv[1:]
+find = " ".join(args[1:]) if args[:1] == ["--find"] else ""
+page = args[0] if args and not find else "home"
+sys.exit(ui.show("dsnakesos-control", "Control.qml", "dsnakes-settings", lambda: ui.Backend(ui.load("pages.json")), page=page, find=find))

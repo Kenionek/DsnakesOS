@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Music
+Comment=Listen to the music shared on DSnakes
+Exec=dsnakesos-music
+Icon=dsnakes-music
+Categories=AudioVideo;Audio;Player;
+Keywords=dsnakes;music;songs;radio;
+StartupNotify=true
+StartupWMClass=dsnakes-music

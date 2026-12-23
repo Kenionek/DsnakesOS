@@ -1,0 +1,40 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Social
+Comment=See what your friends are up to
+Exec=xdg-open https://social.dsnakes.com/
+Icon=dsnakes-social
+Categories=Network;InstantMessaging;
+Keywords=dsnakes;social;friends;chat;
+StartupNotify=true
+Actions=messages;friends;live;videos;tutorials;share;
+
+[Desktop Action messages]
+Name=Messages
+Name[nl]=Berichten
+Exec=dsnakesos-friends chats
+
+[Desktop Action friends]
+Name=Friends
+Name[nl]=Vrienden
+Exec=dsnakesos-friends friends
+
+[Desktop Action live]
+Name=Who is live
+Name[nl]=Wie is live
+Exec=dsnakesos-friends live
+
+[Desktop Action videos]
+Name=Videos
+Name[nl]=Video's
+Exec=xdg-open https://social.dsnakes.com/videos
+
+[Desktop Action tutorials]
+Name=Tutorials
+Name[nl]=Handleidingen
+Exec=xdg-open https://social.dsnakes.com/tutorials
+
+[Desktop Action share]
+Name=Share a screenshot
+Name[nl]=Een schermafbeelding delen
+Exec=dsnakesos-share --screenshot

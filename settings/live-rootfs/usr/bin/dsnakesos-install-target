@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Runs on the live system near the end of the installation; $1 is the new system.
+set -euo pipefail
+target="${1:?usage: dsnakesos-install-target ROOT}"
+if [ ! -d "$target/usr/bin" ] || [ "$(realpath "$target")" = / ]; then
+    echo "not an installed system: $target" >&2
+    exit 1
+fi
+shopt -s nullglob
+packages=(/usr/share/dsnakesos-live/packages/dsnakesos-settings-*.pkg.tar.zst)
+[ "${#packages[@]}" = 1 ] || { echo "expected one dsnakesos-settings package, found ${#packages[@]}" >&2; exit 1; }
+
+install -d "$target/var/cache/dsnakesos"
+browse=(/usr/share/dsnakesos-live/packages/dsnakes-browse-*.pkg.tar.zst)
+cp "${packages[0]}" "${browse[@]}" "$target/var/cache/dsnakesos/"
+trap 'rm -rf "$target/var/cache/dsnakesos"' EXIT
+# Must work: without this package it isn't DsnakesOS.
+chroot "$target" pacman -U --noconfirm --needed "/var/cache/dsnakesos/$(basename "${packages[0]}")"
+
+# Our browser. Firefox is there too, so a problem here doesn't stop anything.
+if [ "${#browse[@]}" = 1 ]; then
+    chroot "$target" pacman -U --noconfirm --needed "/var/cache/dsnakesos/$(basename "${browse[0]}")" || echo "not installed: dsnakes-browse" >&2
+fi
+
+# DsnakesOS updates. Only once our signing key ships in the package: pacman
+# refuses every update while one of its sources can't be read or trusted.
+if [ -s "$target/usr/share/pacman/keyrings/dsnakesos.gpg" ] && ! grep -q '^\[dsnakesos\]' "$target/etc/pacman.conf"; then
+    chroot "$target" pacman-key --populate dsnakesos
+    # shellcheck disable=SC2016 # pacman fills in $arch
+    printf '\n[dsnakesos]\nSigLevel = Required\nServer = https://os.dsnakes.com/repo/$arch\n' >> "$target/etc/pacman.conf"
+fi
+
+# The new user was made before our package, so still has CachyOS's welcome window.
+rm -f "$target"/home/*/.config/autostart/cachyos-hello.desktop "$target"/home/*/.config/ksplashrc
+# Same reason: give that user the DSnakes picture. Can be changed in Settings.
+for home in "$target"/home/*/; do
+    if [ ! -e "$home.face.icon" ]; then
+        cp "$target/etc/skel/.face.icon" "$home.face.icon"
+        chown --reference="$home" "$home.face.icon"
+    fi
+done
+
+# Windows programs work from the first start. Tried again on a slow mirror; if
+# it still fails the installation goes on, and opening an .exe offers it again.
+install_extra() {
+    for _ in 1 2 3; do
+        chroot "$target" pacman -S --noconfirm --needed "$@" && return 0
+        sleep 5
+    done
+    echo "not installed: $*" >&2
+}
+extras=(firefox discover flatpak gwenview kcalc kolourpaint okular spectacle filelight pacman-contrib lm_sensors)
+windows=(wine wine-mono wine-gecko winetricks)
+install_extra "${windows[@]}"
+install_extra "${extras[@]}"

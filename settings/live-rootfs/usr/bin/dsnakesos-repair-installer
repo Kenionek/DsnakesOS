@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# The installer comes from CachyOS, its partitioning library from Arch. Right
+# after Arch updates that library the installer can't start until CachyOS has
+# built it again. Until then this puts the matching version on the USB system.
+# It never touches the PC that is being installed.
+set -euo pipefail
+archive="https://archive.archlinux.org/packages/k/kpmcore"
+
+missing() {
+    local file
+    for file in /usr/bin/calamares /usr/lib/libcalamares*.so /usr/lib/calamares/modules/*/*.so; do
+        if [ -e "$file" ]; then ldd "$file" 2>/dev/null; fi
+    done | sed -n 's/^\s*\(\S*\) => not found.*/\1/p' | sort -u
+}
+
+lost="$(missing)"
+if grep -q '^libkpmcore' <<< "$lost"; then
+    library="$(grep -m1 '^libkpmcore' <<< "$lost")"
+    echo "The installer needs $library. Getting it."
+    # The newest one first; after that the older ones, newest first
+    pacman -S --noconfirm kpmcore > /dev/null || true
+    if grep -q '^libkpmcore' <<< "$(missing)"; then
+        # No betas (KDE numbers them .80 and up): this program divides disks
+        work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+        curl -fsS --retry 3 --max-time 60 "$archive/" | grep -oE 'kpmcore-[0-9][0-9.]*-[0-9.]+-x86_64\.pkg\.tar\.zst' | grep -vE -- '\.[89][0-9]-' | sort -Vur | head -n 12 > "$work/names"
+        while read -r name; do
+            curl -fsS --retry 3 --max-time 120 -o "$work/$name" "$archive/$name"
+            bsdtar -tf "$work/$name" > "$work/files"
+            if grep -qx "usr/lib/$library" "$work/files"; then
+                curl -fsS --retry 3 --max-time 60 -o "$work/$name.sig" "$archive/$name.sig"
+                pacman-key --verify "$work/$name.sig" "$work/$name" > /dev/null 2>&1 || { echo "wrong signature: $name" >&2; exit 1; }
+                # -dd: only the installer uses it here, and it asks for no version
+                pacman -Udd --noconfirm "$work/$name" > /dev/null
+                break
+            fi
+        done < "$work/names"
+    fi
+    lost="$(missing)"
+fi
+[ -z "$lost" ] || { echo "The installer can't start: it misses $(tr '\n' ' ' <<< "$lost")" >&2; exit 1; }

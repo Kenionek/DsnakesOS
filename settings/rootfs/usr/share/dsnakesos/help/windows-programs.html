@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Using Windows programs - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Search all guides" aria-label="Search all guides"><a href="index.html">Start here</a><a href="windows.html">Coming from Windows</a><a href="apps.html">Installing apps</a><a href="windows-programs.html" class=on>Using Windows programs</a><a href="gaming.html">Gaming guide</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="dsnakes.html">DSnakes on your PC</a><a href="safety.html">Safety and backups</a><a href="fix.html">Fix a problem</a><a href="commands.html">Command guide</a><a href="install.html">Install DsnakesOS</a></nav>
+<main><h1>Using Windows programs</h1>
+<p>Double-click an <code>.exe</code> or <code>.msi</code> file, as you would on Windows. The first time takes about a minute, because Windows support is being prepared. DsnakesOS uses <b>Wine</b> for this. It is not Windows, but it understands most Windows programs.</p>
+<h2 id="what-to-expect">What to expect</h2>
+<table><thead><tr><th>Kind of program</th><th>Chance that it works</th></tr></thead><tbody>
+<tr><td>Small tools and older programs</td><td>Very good</td></tr>
+<tr><td>Games on Steam</td><td>Good, use Steam instead of Wine</td></tr>
+<tr><td>Large programs, such as Photoshop</td><td>Mixed, depends on the version</td></tr>
+<tr><td>Newest Microsoft Office</td><td>Poor. Use Office on the web, or LibreOffice</td></tr>
+<tr><td>Programs with their own driver, such as VPN and RGB tools</td><td>Usually not</td></tr>
+<tr><td>Games with strict anti-cheat</td><td>Usually not</td></tr>
+<tr><td>Virus scanners and system cleaners</td><td>No, and you don't need them</td></tr>
+</tbody></table>
+<h2 id="it-doesn-t-start">It doesn't start</h2>
+<ul>
+<li>Look the program up in the Wine database: Settings &gt; Windows apps &gt; Will my program work?</li>
+<li>Does it mention .NET, Visual C++ or DirectX? Add it in Settings &gt; Windows apps &gt; Extra parts.</li>
+<li>Try another Windows version in Settings &gt; Windows apps &gt; Windows version and graphics.</li>
+<li>See what it says: right-click the folder &gt; Open Terminal Here, then type <code>wine NAME.exe</code>.</li>
+<li>Text or windows too small? Raise the dpi in the Graphics tab of the same settings window.</li>
+</ul>
+<h2 id="when-nothing-helps">When nothing helps</h2>
+<p><b>WinBoat</b> runs a real Windows in a window. You'll find it in Settings &gt; Windows apps &gt; A real Windows inside a window. It needs about 32 GB of space, a reasonably fast PC and your own Windows licence. Games with anti-cheat don't work there either.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>Your Windows programs live in a hidden folder in your home folder. Settings &gt; Windows apps &gt; Your C: drive opens it.</li>
+<li>Windows programs can reach your own files. A Windows virus could damage those, so only open programs you trust.</li>
+<li>Everything broken? Settings &gt; Windows apps &gt; Start over puts it back to new.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

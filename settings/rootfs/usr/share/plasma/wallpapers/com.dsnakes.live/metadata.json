@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "DSnakes Network" }],
+        "Description": "Ribbons of light that move slowly. They stand still when you can't see them, on battery and in Game Mode.",
+        "Icon": "dsnakes",
+        "Id": "com.dsnakes.live",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes Live",
+        "Version": "1.0",
+        "Website": "https://dsnakes.com"
+    },
+    "KPackageStructure": "Plasma/Wallpaper",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

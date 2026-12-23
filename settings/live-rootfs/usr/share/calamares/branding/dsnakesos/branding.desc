@@ -1,0 +1,30 @@
+# Look of the installer. Same keys as cachyos-calamares' own branding.desc.
+---
+componentName:  dsnakesos
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:    true
+windowExpanding:    normal
+windowSize: 1100px,620px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         DsnakesOS
+    shortProductName:    DsnakesOS
+    version:
+    shortVersion:
+    versionedName:       DsnakesOS
+    shortVersionedName:  DsnakesOS
+    bootloaderEntryName: DsnakesOS
+    productUrl:          https://dsnakes.com/
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+style:
+   SidebarBackground:        "#121813"
+   SidebarText:              "#E7ECE6"
+   SidebarTextCurrent:       "#08140A"
+   SidebarBackgroundCurrent: "#4CAF50"
+slideshow:               "show.qml"
+slideshowAPI: 2

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Coming from Windows - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Search all guides" aria-label="Search all guides"><a href="index.html">Start here</a><a href="windows.html" class=on>Coming from Windows</a><a href="apps.html">Installing apps</a><a href="windows-programs.html">Using Windows programs</a><a href="gaming.html">Gaming guide</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="dsnakes.html">DSnakes on your PC</a><a href="safety.html">Safety and backups</a><a href="fix.html">Fix a problem</a><a href="commands.html">Command guide</a><a href="install.html">Install DsnakesOS</a></nav>
+<main><h1>Coming from Windows</h1>
+<p>Most things are where you expect them: Start in the taskbar, open windows next to it, the clock on the right. This page is for the rest.</p>
+<h2 id="where-is-it-now">Where is it now?</h2>
+<table><thead><tr><th>On Windows</th><th>On DsnakesOS</th></tr></thead><tbody>
+<tr><td>Start menu</td><td>The DSnakes button, or the Windows key. Start typing to search</td></tr>
+<tr><td>Settings and Control Panel</td><td><b>Settings</b></td></tr>
+<tr><td>File Explorer</td><td><b>Dolphin</b>, the folder in the taskbar</td></tr>
+<tr><td>Task Manager</td><td>Right-click Start &gt; Task Manager</td></tr>
+<tr><td>Disk Management</td><td>Right-click Start &gt; Disk Management</td></tr>
+<tr><td>Device Manager</td><td>Settings &gt; Advanced &gt; Device information</td></tr>
+<tr><td>Microsoft Store</td><td><b>Discover</b>, the App store</td></tr>
+<tr><td>Windows Update</td><td>Settings &gt; Updates and backup</td></tr>
+<tr><td>Notepad</td><td><b>Kate</b></td></tr>
+<tr><td>Snipping Tool</td><td><b>Spectacle</b>, or the Print Screen key</td></tr>
+<tr><td>Command Prompt and PowerShell</td><td><b>Konsole</b>, see the <a href="commands.html">command guide</a></td></tr>
+<tr><td>Phone Link</td><td>Settings &gt; System &gt; Phone link</td></tr>
+<tr><td>System Restore</td><td>Settings &gt; Advanced &gt; Snapshots</td></tr>
+</tbody></table>
+<h2 id="files-and-drives">Files and drives</h2>
+<ul>
+<li>There is no <code>C:</code> drive. Everything you make goes in your own folder, with Documents, Downloads and Pictures as you know them.</li>
+<li>USB sticks and other disks appear in the left side of Dolphin.</li>
+<li>Your old Windows disk can be opened there too. If it opens read-only, Windows was not fully shut down: start Windows once, then hold Shift while you click Shut down.</li>
+<li>Capital letters count: <code>Photo.jpg</code> and <code>photo.jpg</code> are two different files.</li>
+<li>Files whose name starts with a dot are hidden. <b>Ctrl+H</b> shows them.</li>
+</ul>
+<h2 id="bring-your-files-along">Bring your files along</h2>
+<p>Is your Windows disk still in this PC, or on USB? Open Settings &gt; Windows apps &gt; <b>Move in from Windows</b>. It copies Documents, Pictures and the rest into a folder named From Windows, and doesn't change the Windows disk.</p>
+<h2 id="installing-programs">Installing programs</h2>
+<p>Don't look for a download page first. Open the <b>App store</b>, or DSnakes Hello &gt; Get apps. Apps from there update together with the system. More in <a href="apps.html">Installing apps</a>.</p>
+<h2 id="things-that-are-simply-different">Things that are simply different</h2>
+<ul>
+<li><b>Your password is asked</b> when something changes the system, like the "Do you want to allow this?" window on Windows. If it appears when you did nothing, choose Cancel.</li>
+<li><b>Updates wait for you.</b> The PC never restarts by itself.</li>
+<li><b>Drivers are already there.</b> They come with the system and update with it. Printers usually only need to be plugged in.</li>
+<li><b>No virus scanner is needed</b> for normal use, as long as you install from the App store. See <a href="safety.html">Safety and backups</a>.</li>
+</ul>
+<h2 id="good-replacements">Good replacements</h2>
+<p>The full list, with buttons to install: <b>Find my Windows app</b> in Start. When you double-click the Windows installer of a well-known app, DsnakesOS shows the better choice first.</p>
+<table><thead><tr><th>You used</th><th>Try</th></tr></thead><tbody>
+<tr><td>Microsoft Office</td><td>LibreOffice, or Office on the web</td></tr>
+<tr><td>Outlook</td><td>Thunderbird</td></tr>
+<tr><td>Photoshop</td><td>GIMP or Krita</td></tr>
+<tr><td>Illustrator</td><td>Inkscape</td></tr>
+<tr><td>Premiere</td><td>Kdenlive</td></tr>
+<tr><td>Paint</td><td>KolourPaint</td></tr>
+<tr><td>WinRAR and 7-Zip</td><td>Ark, already installed</td></tr>
+<tr><td>MSI Afterburner</td><td>MangoHud, in Settings &gt; Gaming</td></tr>
+</tbody></table>
+<p>TeamSpeak, Spotify, Steam, OBS, VLC and Telegram are available here too.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

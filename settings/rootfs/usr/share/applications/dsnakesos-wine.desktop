@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Run Windows app
+Comment=Open this Windows program with Wine
+Exec=dsnakesos-wine-launch %f
+Icon=dsnakes-windows
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-ms-dos-executable;application/x-msi;

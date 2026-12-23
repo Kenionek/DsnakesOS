@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Exec=plasma-systemmonitor
+Icon=utilities-system-monitor
+X-KDE-Shortcuts=Ctrl+Shift+Esc

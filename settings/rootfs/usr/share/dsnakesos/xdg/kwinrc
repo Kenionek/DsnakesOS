@@ -1,0 +1,7 @@
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+
+[Effect-blur]
+BlurStrength=11
+NoiseStrength=2

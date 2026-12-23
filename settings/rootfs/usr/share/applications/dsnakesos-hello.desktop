@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Hello
+Comment=Set up your PC: look, apps, gaming, Windows apps and check-up
+Comment[nl]=Stel je pc in: uiterlijk, apps, gaming, Windows-apps en controle
+Exec=dsnakesos-hello
+Icon=dsnakes
+Categories=System;
+Keywords=welcome;hello;setup;gaming;apps;check;welkom;

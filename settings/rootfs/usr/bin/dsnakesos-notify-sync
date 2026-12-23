@@ -1,0 +1,106 @@
+#!/usr/bin/python3
+"""Shows new DSnakes Network notifications on the desktop. Started by a timer
+that only runs while a DSnakes account is signed in.
+   dsnakesos-notify-sync reminder on|off|status    the evening reminder of your Daily streak"""
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from urllib.parse import urlsplit
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_network as network  # noqa: E402
+
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
+                     "dsnakesos", "last-notification")
+MAX_SHOWN = 3
+CLICK_SECONDS = 60
+
+
+def safe_url(url):
+    """Only ever open DSnakes pages, whatever the notification says."""
+    try:
+        parts = urlsplit(url or "")
+        host = parts.hostname or ""
+    except ValueError:
+        return None
+    if parts.scheme == "https" and (host == "dsnakes.com" or host.endswith(".dsnakes.com")):
+        return url
+    return None
+
+
+def show(title, body, url):
+    # "--" so text starting with a dash can't be read as an option
+    command = ["notify-send", "--app-name=DSnakes Network", "--icon=dsnakes"]
+    if url:
+        command += ["--action=default=Open", f"--expire-time={CLICK_SECONDS * 1000}"]
+    return subprocess.Popen([*command, "--", title, body], stdout=subprocess.PIPE, text=True), url
+
+
+def load_last():
+    try:
+        with open(STATE) as f:
+            return int(json.load(f))
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def main():
+    for job in (network.refresh_profile, network.sync):  # neither may stand in the way of the other
+        try:
+            job()
+        except (account.SignedOut, account.ApiError, KeyError, ValueError, TypeError) as e:
+            print(f"{job.__name__}: {e or 'signed out'}", file=sys.stderr)
+    reminder = network.streak_reminder(datetime.now().astimezone(), network.profile())
+    try:
+        items = account.get("/notifications").get("notifications") or []
+    except (account.SignedOut, account.ApiError):
+        return 0  # signed out or offline; the next run tries again
+
+    newest = max((int(i["id"]) for i in items), default=0)
+    last = load_last()
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w") as f:
+        json.dump(max(newest, last or 0), f)
+    if last is None and not reminder:
+        return 0  # first run after signing in: don't replay old notifications
+
+    new = [i for i in items if last is not None and int(i["id"]) > last and not i.get("is_read")]
+    if len(new) > MAX_SHOWN:
+        shown = [show("DSnakes Network", f"You have {len(new)} new notifications.", "https://social.dsnakes.com/")]
+    else:
+        shown = [show(i.get("title") or "DSnakes Network", i.get("body") or "", safe_url(i.get("url")))
+                 for i in reversed(new)]
+
+    if reminder:
+        shown.append(show("Keep your streak", reminder, "https://games.dsnakes.com/daily.html"))
+
+    deadline = time.monotonic() + CLICK_SECONDS
+    for process, url in shown:
+        try:
+            out, _ = process.communicate(timeout=max(0.1, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            process.kill()
+            continue
+        if url and out.strip() == "default":
+            subprocess.run(["xdg-open", url], check=False)
+    return 0
+
+
+def reminder_switch(want):
+    if want == "status":
+        return 1 if os.path.exists(network.NO_REMINDER) else 0
+    if want == "off":
+        account._write_private(network.NO_REMINDER, "")
+    elif os.path.exists(network.NO_REMINDER):
+        os.unlink(network.NO_REMINDER)
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "reminder" and sys.argv[2] in ("on", "off", "status"):
+        sys.exit(reminder_switch(sys.argv[2]))
+    sys.exit(main())

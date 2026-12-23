@@ -1,0 +1,2 @@
+#!/bin/sh
+exec konsole -p tabtitle="Starting the installer" -e /usr/local/bin/calamares-online.sh

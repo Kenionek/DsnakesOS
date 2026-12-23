@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install DsnakesOS
+Comment=Install DsnakesOS on this PC (needs internet)
+Exec=dsnakesos-install
+Icon=dsnakes
+Categories=System;

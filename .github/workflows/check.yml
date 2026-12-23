@@ -1,0 +1,44 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit, so a hijacked tag can't change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -y -q shellcheck desktop-file-utils python3-dbus python3-gi python3-yaml dbus rsync
+      - run: tests/test-files.sh
+      - run: /usr/bin/python3 tests/test_account.py
+      - run: RUNNER_PYTHON=/usr/bin/python3 tests/test-runner.sh
+      - run: python3 tests/test-move-in.py && python3 tests/test-timer.py
+      - run: tests/test-overlay.sh
+      - run: pip install -q pyside6-essentials pyyaml && sudo apt-get install -y -q libegl1 && python3 tests/test-widget.py && python3 tests/test-start.py && python3 tests/test-control.py && python3 tests/test-apps.py && python3 tests/test-network.py && python3 tests/test-report.py && python3 tests/test-switch.py && tests/test-look.sh
+      # In a minute here, instead of after half an hour of building an image.
+      - name: Does every app we offer exist?
+        run: |
+          { grep -ohP '^(extras|windows)=\(\K[^)]+' settings/live-rootfs/usr/bin/dsnakesos-install-target; python3 packaging/offered.py; } | tr ' ' '\n' | sed '/^$/d' | sort -u > offered
+          docker run --rm -i archlinux:base sh -c 'printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/x86_64/cachyos\n" >> /etc/pacman.conf; pacman -Sy > /dev/null; xargs pacman -Si > /dev/null' < offered
+          for app in $(python3 -c 'import json; print(*[f for g in json.load(open("settings/rootfs/usr/share/dsnakesos/control/apps.json")) for a in g["apps"] for f in a.get("flatpaks", [])], *[f for a in json.load(open("settings/rootfs/usr/share/dsnakesos/control/packs.json"))["apps"] for f in a.get("flatpaks", [])], *[f for k in json.load(open("settings/rootfs/usr/share/dsnakesos/control/known.json")) if "own" in k for f in k["own"]["flatpaks"]])'); do
+            curl -sSf -m 20 -o /dev/null "https://flathub.org/api/v2/appstream/$app" && echo "flathub: $app" || { echo "::error::not on Flathub: $app"; missing=1; }
+          done
+          [ -z "${missing:-}" ]
+
+  # Our installer is CachyOS's; a library update at Arch can stop it overnight.
+  installer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/repo:ro" archlinux:base-devel /repo/tests/test-installer-start.sh

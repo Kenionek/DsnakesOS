@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes News
+Comment=World news from many sources, in your language
+Exec=xdg-open https://news.dsnakes.com/
+Icon=dsnakes-news
+Categories=Network;News;
+Keywords=dsnakes;news;
+StartupNotify=true

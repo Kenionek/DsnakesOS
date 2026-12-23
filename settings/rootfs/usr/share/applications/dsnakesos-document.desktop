@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Open with an office app
+Comment=Opens Office files, or offers an app that can
+Exec=dsnakesos-instead --document %F
+Icon=x-office-document
+NoDisplay=true
+InitialPreference=1
+MimeType=application/msword;application/vnd.ms-excel;application/vnd.ms-powerpoint;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;application/vnd.oasis.opendocument.presentation;

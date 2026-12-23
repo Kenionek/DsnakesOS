@@ -1,0 +1,356 @@
+[
+ {
+  "windows": "Microsoft Office: Word, Excel, PowerPoint",
+  "match": "office.?setup|officesetup|setupprod|o365",
+  "text": "LibreOffice opens and saves Office files. Very fancy layouts can shift a little. Microsoft's own Office works in the browser.",
+  "get": "LibreOffice",
+  "web": "https://www.office.com/"
+ },
+ {
+  "windows": "Adobe Photoshop",
+  "match": "photoshop|creative_cloud",
+  "text": "The Windows version doesn't work well here. Krita and GIMP do the same kind of work, and Photoshop itself has a web version.",
+  "get": "GIMP",
+  "web": "https://photoshop.adobe.com/"
+ },
+ {
+  "windows": "Steam",
+  "match": "^steamsetup",
+  "text": "The Linux version is the one you want: it runs Windows games by itself.",
+  "get": "Steam"
+ },
+ {
+  "windows": "Google Chrome",
+  "match": "chrome_?setup|googlechrome",
+  "text": "The same browser, made by Google for Linux.",
+  "own": {
+   "flatpaks": [
+    "com.google.Chrome"
+   ]
+  }
+ },
+ {
+  "windows": "OneDrive",
+  "match": "onedrivesetup",
+  "text": "Put it in your file manager: Settings > Apps > OneDrive.",
+  "run": [
+   "dsnakesos-control",
+   "--find",
+   "OneDrive"
+  ]
+ },
+ {
+  "windows": "Brave",
+  "match": "bravebrowsersetup|brave.*setup",
+  "text": "The same browser is made for Linux too.",
+  "own": {
+   "flatpaks": [
+    "com.brave.Browser"
+   ]
+  }
+ },
+ {
+  "windows": "Mozilla Firefox",
+  "match": "firefox.*(setup|installer)",
+  "text": "Firefox is already on this PC.",
+  "run": [
+   "firefox"
+  ]
+ },
+ {
+  "windows": "Microsoft Edge",
+  "match": "microsoftedge.*setup",
+  "text": "Firefox is ready to use. Chromium is the closest to Edge.",
+  "get": "Chromium"
+ },
+ {
+  "windows": "Zoom",
+  "match": "zoom.*(installer|setup)",
+  "text": "The same app is made for Linux too.",
+  "own": {
+   "flatpaks": [
+    "us.zoom.Zoom"
+   ]
+  }
+ },
+ {
+  "windows": "Microsoft Teams",
+  "match": "(ms)?teams.*(setup|installer)|teamssetup",
+  "text": "Microsoft stopped its Linux app. Teams works in the browser.",
+  "web": "https://teams.microsoft.com/"
+ },
+ {
+  "windows": "WhatsApp",
+  "match": "whatsapp.*(setup|installer)",
+  "text": "Works in the browser, linked to your phone.",
+  "web": "https://web.whatsapp.com/"
+ },
+ {
+  "windows": "Telegram",
+  "match": "tsetup|telegram.*setup",
+  "text": "The same app is made for Linux too.",
+  "get": "Telegram"
+ },
+ {
+  "windows": "Signal",
+  "match": "signal-desktop-win",
+  "text": "The same app is made for Linux too.",
+  "get": "Signal"
+ },
+ {
+  "windows": "TeamSpeak",
+  "match": "teamspeak",
+  "text": "TeamSpeak 6 is made for Linux too.",
+  "get": "TeamSpeak 6"
+ },
+ {
+  "windows": "Outlook",
+  "match": "outlook.*(setup|installer)",
+  "text": "Thunderbird does mail and calendar. Outlook itself works in the browser.",
+  "get": "Thunderbird",
+  "web": "https://outlook.live.com/"
+ },
+ {
+  "windows": "Thunderbird",
+  "match": "thunderbird.*setup",
+  "text": "The same app is made for Linux too.",
+  "get": "Thunderbird"
+ },
+ {
+  "windows": "qBittorrent",
+  "match": "qbittorrent.*setup",
+  "text": "The same app is made for Linux too.",
+  "get": "qBittorrent"
+ },
+ {
+  "windows": "FileZilla",
+  "match": "filezilla.*(setup|win)",
+  "text": "The same app is made for Linux too.",
+  "get": "FileZilla"
+ },
+ {
+  "windows": "Google Drive",
+  "match": "googledrivesetup",
+  "text": "Put it in your file manager: Settings > Apps > Google Drive.",
+  "run": [
+   "dsnakesos-control",
+   "--find",
+   "Google Drive"
+  ]
+ },
+ {
+  "windows": "Dropbox",
+  "match": "dropbox.*installer",
+  "text": "The same app is made for Linux too.",
+  "own": {
+   "flatpaks": [
+    "com.dropbox.Client"
+   ]
+  }
+ },
+ {
+  "windows": "OneNote",
+  "match": "onenote",
+  "text": "Works in the browser. Obsidian is a good note app of its own.",
+  "get": "Obsidian",
+  "web": "https://www.onenote.com/"
+ },
+ {
+  "windows": "Obsidian",
+  "match": "^obsidian",
+  "text": "The same app is made for Linux too.",
+  "get": "Obsidian"
+ },
+ {
+  "windows": "Adobe Acrobat Reader",
+  "match": "acrordr|reader.*install|adobereader",
+  "text": "Okular reads PDFs, fills in forms and adds notes. It is already on this PC.",
+  "run": [
+   "okular"
+  ]
+ },
+ {
+  "windows": "Bitwarden",
+  "match": "^bitwarden",
+  "text": "The same app is made for Linux too.",
+  "get": "Bitwarden"
+ },
+ {
+  "windows": "KeePass",
+  "match": "^keepass",
+  "text": "KeePassXC opens the same password files.",
+  "get": "KeePassXC"
+ },
+ {
+  "windows": "Notepad and Notepad++",
+  "match": "^npp\\.",
+  "text": "Kate does the same: many files in tabs, and colours for code. It is already on this PC.",
+  "run": [
+   "kate"
+  ]
+ },
+ {
+  "windows": "Visual Studio Code",
+  "match": "vscode.*setup|vscodeusersetup",
+  "text": "The same editor, without Microsoft's additions.",
+  "get": "Code"
+ },
+ {
+  "windows": "WinRAR and 7-Zip",
+  "match": "^winrar|^7z\\d|^rar",
+  "text": "Ark opens zip, 7z and rar. It is already on this PC: just double-click the file.",
+  "run": [
+   "ark"
+  ]
+ },
+ {
+  "windows": "Adobe Illustrator",
+  "match": "illustrator",
+  "text": "The Windows version doesn't work well here. Inkscape does the same kind of work.",
+  "get": "Inkscape"
+ },
+ {
+  "windows": "Adobe Premiere",
+  "match": "premiere",
+  "text": "The Windows version doesn't work here. Kdenlive does the same kind of work.",
+  "get": "Kdenlive"
+ },
+ {
+  "windows": "Paint and Paint.NET",
+  "match": "^paint\\.net",
+  "text": "KolourPaint works like Paint and is already on this PC. Krita can do much more.",
+  "run": [
+   "kolourpaint"
+  ],
+  "get": "Krita"
+ },
+ {
+  "windows": "Canva",
+  "match": "canva.*setup",
+  "text": "Works fully in the browser.",
+  "web": "https://www.canva.com/"
+ },
+ {
+  "windows": "Spotify",
+  "match": "spotify.*setup",
+  "text": "The same app is made for Linux too.",
+  "get": "Spotify"
+ },
+ {
+  "windows": "iTunes and Apple Music",
+  "match": "itunes.*setup",
+  "text": "Apple Music works in the browser. iTunes for backing up an iPhone doesn't work here.",
+  "web": "https://music.apple.com/"
+ },
+ {
+  "windows": "VLC",
+  "match": "^vlc-",
+  "text": "The same app is made for Linux too.",
+  "get": "VLC"
+ },
+ {
+  "windows": "OBS Studio",
+  "match": "^obs-studio",
+  "text": "The same app is made for Linux too.",
+  "get": "OBS Studio"
+ },
+ {
+  "windows": "Audacity",
+  "match": "^audacity",
+  "text": "The same app is made for Linux too.",
+  "get": "Audacity"
+ },
+ {
+  "windows": "Blender",
+  "match": "^blender",
+  "text": "The same app is made for Linux too.",
+  "get": "Blender"
+ },
+ {
+  "windows": "GIMP",
+  "match": "^gimp",
+  "text": "The same app is made for Linux too.",
+  "get": "GIMP"
+ },
+ {
+  "windows": "HandBrake",
+  "match": "^handbrake",
+  "text": "The same app is made for Linux too.",
+  "get": "HandBrake"
+ },
+ {
+  "windows": "Epic Games, GOG and Amazon Games",
+  "match": "epic.*installer|epicinstaller|gog_galaxy|amazongames",
+  "text": "Heroic opens your Epic, GOG and Amazon games.",
+  "get": "Heroic"
+ },
+ {
+  "windows": "Battle.net",
+  "match": "battle\\.net-setup",
+  "text": "Works through Lutris, which sets it up for you.",
+  "get": "Lutris"
+ },
+ {
+  "windows": "Minecraft",
+  "match": "minecraftinstaller",
+  "text": "Prism Launcher plays Minecraft: Java Edition with your own account.",
+  "get": "Prism Launcher"
+ },
+ {
+  "windows": "MSI Afterburner",
+  "match": "afterburner",
+  "text": "Show frames per second with MangoHud: Settings > Gaming.",
+  "run": [
+   "dsnakesos-control",
+   "games"
+  ]
+ },
+ {
+  "windows": "GeForce Experience and NVIDIA drivers",
+  "match": "geforce|nvidia_app|\\d+\\.\\d+-desktop-win",
+  "text": "Not needed. Drivers come with the system and update with it.",
+  "run": [
+   "dsnakesos-control",
+   "--find",
+   "graphics driver"
+  ]
+ },
+ {
+  "windows": "AMD Software and drivers",
+  "match": "amd-software|adrenalin",
+  "text": "Not needed. Drivers come with the system and update with it.",
+  "run": [
+   "dsnakesos-control",
+   "--find",
+   "graphics driver"
+  ]
+ },
+ {
+  "windows": "Fortnite",
+  "match": "fortnite",
+  "text": "Doesn't work on any Linux system: its anti-cheat blocks it. Keep Windows on a second disk for this one.",
+  "no": true,
+  "web": "https://areweanticheatyet.com/"
+ },
+ {
+  "windows": "Valorant",
+  "match": "valorant",
+  "text": "Doesn't work on any Linux system: its anti-cheat blocks it. Keep Windows on a second disk for this one.",
+  "no": true,
+  "web": "https://areweanticheatyet.com/"
+ },
+ {
+  "windows": "League of Legends",
+  "match": "league.of.legends",
+  "text": "Doesn't work on any Linux system: its anti-cheat blocks it. Keep Windows on a second disk for this one.",
+  "no": true,
+  "web": "https://areweanticheatyet.com/"
+ },
+ {
+  "windows": "Call of Duty, Battlefield, Rainbow Six Siege, GTA Online",
+  "match": "^$",
+  "text": "The newest ones block Linux with their anti-cheat. Look up the exact game, because this changes.",
+  "no": true,
+  "web": "https://areweanticheatyet.com/"
+ }
+]

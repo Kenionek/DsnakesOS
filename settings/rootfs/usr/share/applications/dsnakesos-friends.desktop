@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Friends
+Name[nl]=DSnakes Vrienden
+Comment=Messages, friends and TeamSpeak
+Exec=dsnakesos-friends
+Icon=dsnakes-friends
+Categories=Network;InstantMessaging;
+Keywords=dsnakes;chat;messages;friends;teamspeak;
+StartupNotify=true
+Actions=friends;teamspeak;live;
+
+[Desktop Action friends]
+Name=Friends
+Name[nl]=Vrienden
+Exec=dsnakesos-friends friends
+
+[Desktop Action teamspeak]
+Name=TeamSpeak
+Name[nl]=TeamSpeak
+Exec=dsnakesos-friends teamspeak
+
+[Desktop Action live]
+Name=Who is live
+Name[nl]=Wie is live
+Exec=dsnakesos-friends live

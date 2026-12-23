@@ -1,0 +1,13 @@
+[Unit]
+Description=%i as a folder
+Documentation=file:///usr/share/dsnakesos/help/apps.html
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/rclone mount %i: %h/%i --vfs-cache-mode full --vfs-cache-max-size 5G --dir-cache-time 5m
+# Without internet at sign-in it keeps trying, slowly
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

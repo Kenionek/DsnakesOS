@@ -1,0 +1,15 @@
+# Named zz- so it runs after CachyOS's own os-release/branding hooks.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = lsb-release
+Target = cachyos-hooks
+Target = cachyos-hello
+Target = dsnakesos-settings
+
+[Action]
+Description = Applying DsnakesOS system identity...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/dsnakesos-branding

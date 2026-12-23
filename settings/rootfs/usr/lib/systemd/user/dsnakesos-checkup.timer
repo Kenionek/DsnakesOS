@@ -1,0 +1,8 @@
+# On for everyone. Settings > Updates and backup > Weekly check-up turns it off.
+[Unit]
+Description=Weekly DSnakes PC check-up
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=15min

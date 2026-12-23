@@ -1,0 +1,10 @@
+{
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/dsnakesos/xdg/fastfetch/logo.txt",
+    "color": { "1": "green", "2": "cyan", "3": "yellow", "4": "red" }
+  },
+  "display": { "color": "green" },
+  "modules": ["title", "separator", "os", "kernel", "uptime", "de", "cpu", "gpu", "memory", "disk", "break",
+    { "type": "custom", "format": "dsnakes.com | social | games | news | search" }]
+}

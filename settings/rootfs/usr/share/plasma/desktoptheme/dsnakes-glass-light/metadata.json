@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "DSnakes Network"
+            }
+        ],
+        "Description": "Frosted glass",
+        "Id": "dsnakes-glass-light",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes Glass Light",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

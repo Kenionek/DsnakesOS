@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [
+            { "Name": "DsnakesOS", "Email": "" }
+        ],
+        "Category": "",
+        "Description": "Bottom taskbar, Start-style Kickoff, and system tray laid out to match Windows — the default shell for DsnakesOS.",
+        "Icon": "preferences-desktop-theme-globalthemes",
+        "Id": "org.dsnakes.windowsmode",
+        "License": "GPL-3.0-or-later",
+        "Name": "DsnakesOS Windows Mode",
+        "Version": "0.2",
+        "Website": "https://dsnakes.com"
+    },
+    "KPackageStructure": "Plasma/LookAndFeel"
+}

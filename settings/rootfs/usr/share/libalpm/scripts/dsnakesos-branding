@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Names the system DsnakesOS. ID stays as CachyOS sets it on purpose: hardware
+# setup (chwd) and other upstream tools look at ID to know what they run on.
+set -eu
+root="${DSNAKESOS_ROOT:-}"
+
+set_key() { # file key value
+    [ -f "$1" ] || return 0
+    if grep -q "^$2=" "$1"; then
+        sed -i "s|^$2=.*|$2=$3|" "$1"
+    else
+        printf '%s=%s\n' "$2" "$3" >> "$1"
+    fi
+}
+
+os="$root/etc/os-release"
+set_key "$os" NAME '"DsnakesOS"'
+set_key "$os" PRETTY_NAME '"DsnakesOS"'
+set_key "$os" ANSI_COLOR '"38;2;76;175;80"'
+set_key "$os" HOME_URL '"https://dsnakes.com/"'
+set_key "$os" LOGO dsnakes
+set_key "$root/etc/lsb-release" DISTRIB_DESCRIPTION '"DsnakesOS"'
+for f in "$root/etc/issue" "$root/usr/share/factory/etc/issue"; do
+    [ ! -f "$f" ] || sed -i -E 's/(CachyOS|Arch) Linux/DsnakesOS/g' "$f"
+done
+
+# CachyOS starts its own welcome window from every new user's startup folder,
+# where no system default can switch it off. Ours takes its place; the app
+# itself stays in the Start menu.
+rm -f "$root/etc/skel/.config/autostart/cachyos-hello.desktop"
+# The same for its picture between signing in and the desktop
+rm -f "$root/etc/skel/.config/ksplashrc"

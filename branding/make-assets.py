@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Generates every DsnakesOS picture from the network's own logos in source/.
+Needs Pillow and numpy. Run it after changing a logo or colour and commit the result."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from make_themes import RIBBONS
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = Path(__file__).parent
+SRC = HERE / "source"
+ROOT = HERE.parent / "settings/rootfs/usr/share"
+LIVE = HERE.parent / "settings/live-rootfs/usr/share/calamares/branding/dsnakesos"
+BOOT = HERE / "boot"
+DARK = (8, 13, 9)
+
+
+def logo(name, height):
+    im = Image.open(SRC / name).convert("RGBA")
+    im = im.crop(im.getbbox())
+    return im.resize((round(im.width * height / im.height), height), Image.LANCZOS)
+
+
+def tile(name, box, size=1024):
+    """App icon: the snake, cropped, on a rounded dark tile."""
+    im = Image.open(SRC / name).convert("RGBA")
+    w, h = im.size
+    art = im.crop(tuple(round(v * s) for v, s in zip(box, (w, h, w, h))))
+    art = art.resize((round(art.width * size * 0.92 / art.height), round(size * 0.92)), Image.LANCZOS)
+    y = np.linspace(0, 1, size)[:, None, None]
+    grad = np.broadcast_to(np.array((40, 82, 45)) * (1 - y) + np.array((13, 24, 15)) * y, (size, size, 3))
+    out = Image.fromarray(grad.astype("uint8")).convert("RGBA")
+    out.alpha_composite(art, (max(0, (size - art.width) // 2), size - art.height)
+                        if art.width <= size else (0, size - art.height))
+    mask = Image.new("L", (size, size))
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), size * 0.235, fill=255)
+    out.putalpha(mask)
+    return out
+
+
+def symbol(kind, top, bottom, size=1024):
+    """App icon: one plain symbol per app, readable at taskbar size."""
+    y = np.linspace(0, 1, size)[:, None, None]
+    grad = np.broadcast_to(np.array(top) * (1 - y) + np.array(bottom) * y, (size, size, 3))
+    out = Image.fromarray(grad.astype("uint8")).convert("RGBA")
+    g = Image.new("L", (size, size))  # drawn on a 0..100 grid
+    d = ImageDraw.Draw(g)
+    k = size / 100
+
+    def box(*v):
+        return [n * k for n in v]
+
+    if kind == "social":
+        d.rounded_rectangle(box(18, 22, 82, 66), 14 * k, fill=255)
+        d.polygon(box(32, 62, 54, 62, 32, 82), fill=255)
+        for x in (36, 50, 64):
+            d.ellipse(box(x - 5, 39, x + 5, 49), fill=0)
+    elif kind == "games":
+        d.rounded_rectangle(box(12, 32, 88, 70), 19 * k, fill=255)
+        d.rounded_rectangle(box(23, 47, 45, 54), 2 * k, fill=0)
+        d.rounded_rectangle(box(30.5, 39.5, 37.5, 61.5), 2 * k, fill=0)
+        d.ellipse(box(58, 50, 67, 59), fill=0)
+        d.ellipse(box(69, 41, 78, 50), fill=0)
+    elif kind == "news":
+        d.rounded_rectangle(box(20, 18, 80, 82), 6 * k, fill=255)
+        d.rectangle(box(28, 27, 72, 36), fill=0)
+        d.rectangle(box(28, 44, 47, 62), fill=0)
+        for y0 in (44, 51, 58):
+            d.rectangle(box(53, y0, 72, y0 + 3.5), fill=0)
+        for y0 in (67, 73.5):
+            d.rectangle(box(28, y0, 72, y0 + 3.5), fill=0)
+    elif kind == "search":
+        d.ellipse(box(18, 18, 66, 66), fill=255)
+        d.ellipse(box(28, 28, 56, 56), fill=0)
+        d.line(box(60, 60, 78, 78), fill=255, width=round(12 * k))
+        d.ellipse(box(72, 72, 84, 84), fill=255)
+    elif kind == "tools":
+        for n, x in enumerate((28, 50, 72)):
+            d.rounded_rectangle(box(x - 3, 18, x + 3, 82), 3 * k, fill=255)
+            cy = (36, 62, 44)[n]
+            d.ellipse(box(x - 11, cy - 11, x + 11, cy + 11), fill=255)
+            d.ellipse(box(x - 5, cy - 5, x + 5, cy + 5), fill=0)
+    elif kind == "music":
+        d.ellipse(box(20, 62, 42, 80), fill=255)
+        d.ellipse(box(56, 55, 78, 73), fill=255)
+        d.rectangle(box(35, 25, 42, 71), fill=255)
+        d.rectangle(box(71, 18, 78, 64), fill=255)
+        d.polygon(box(35, 25, 78, 16, 78, 30, 35, 39), fill=255)
+    elif kind == "window":
+        d.rounded_rectangle(box(16, 22, 84, 78), 9 * k, fill=255)
+        d.rounded_rectangle(box(23, 38, 77, 71), 4 * k, fill=0)
+        for x in (24, 32, 40):
+            d.ellipse(box(x, 27.5, x + 5, 32.5), fill=0)
+        d.polygon(box(44, 45, 60, 54.5, 44, 64), fill=255)
+    elif kind == "settings":
+        for n in range(8):
+            a = np.pi * n / 4
+            ring = [(50 + r * np.cos(a + o), 50 + r * np.sin(a + o)) for r, o in ((26, -0.27), (36, -0.17), (36, 0.17), (26, 0.27))]
+            d.polygon([(x * k, y0 * k) for x, y0 in ring], fill=255)
+        d.ellipse(box(23, 23, 77, 77), fill=255)
+        d.ellipse(box(39, 39, 61, 61), fill=0)
+    elif kind == "help":
+        d.arc(box(32, 17, 68, 53), 180, 400, fill=255, width=round(10 * k))
+        d.line(box(62.5, 43, 50, 56), fill=255, width=round(10 * k))
+        d.ellipse(box(27.5 + 4.5, 30, 42, 40), fill=255)
+        d.ellipse(box(45, 51, 55, 61), fill=255)
+        d.ellipse(box(43.5, 69, 56.5, 82), fill=255)
+    elif kind == "timer":
+        d.rectangle(box(44, 8, 56, 18), fill=255)
+        d.ellipse(box(18, 20, 82, 84), fill=255)
+        d.ellipse(box(26, 28, 74, 76), fill=0)
+        d.pieslice(box(31, 33, 69, 71), 270, 30, fill=255)
+    elif kind == "friends":
+        d.ellipse(box(55, 26, 77, 48), fill=255)
+        d.pieslice(box(46, 53, 88, 101), 180, 360, fill=255)
+        d.ellipse(box(22, 20, 50, 48), fill=0)
+        d.ellipse(box(24, 22, 48, 46), fill=255)
+        d.pieslice(box(7, 49, 65, 111), 180, 360, fill=0)
+        d.pieslice(box(11, 53, 61, 107), 180, 360, fill=255)
+    elif kind == "bolt":
+        d.polygon(box(57, 14, 25, 55, 46, 55, 41, 86, 75, 43, 53, 43), fill=255)
+    out.paste((255, 255, 255, 255), (0, 0), g)
+    mask = Image.new("L", (size, size))
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), size * 0.235, fill=255)
+    out.putalpha(mask)
+    return out
+
+
+def wallpaper(folder, title, art, *look):
+    out = ROOT / "wallpapers" / folder / "contents/images"
+    out.mkdir(parents=True, exist_ok=True)
+    wall = backdrop(3840, 2160, *look)
+    if art:
+        place(wall, art, 3840 * 0.5, 2160 * 0.44)
+    wall = wall.convert("RGB")
+    wall.save(out / "3840x2160.jpg", quality=86, optimize=True)
+    wall.resize((500, 281), Image.LANCZOS).save(out.parent / "screenshot.jpg", quality=88)
+    (out.parent.parent / "metadata.json").write_text(json.dumps({"KPlugin": {
+        "Authors": [{"Name": "DSnakes Network"}], "Id": folder, "License": "GPL-3.0-or-later", "Name": title}}, indent=4) + "\n")
+
+
+def backdrop(w, h, ground=(7, 12, 10), colours=None):
+    """Soft green ribbons of light, coiling over a near-black ground."""
+    k = 2  # drawn at half size: it is all smooth, and four times faster
+    hh, ww = h // k, w // k
+    yy, xx = np.mgrid[0:hh, 0:ww].astype("float32")
+    x, y = xx / ww, yy / hh
+    img = np.stack([np.full_like(x, c) for c in ground], -1) + (1 - y)[..., None] * np.array((3, 7, 5))
+    ribbons = [  # height, swing, bends, phase, width, colour, strength
+        (0.98, 0.20, 1.15, 0.2, 0.34, (10, 74, 44), 0.90),
+        (0.84, 0.22, 1.30, 1.1, 0.22, (18, 120, 66), 0.80),
+        (0.72, 0.20, 1.45, 1.9, 0.15, (46, 170, 88), 0.75),
+        (0.62, 0.17, 1.60, 2.6, 0.10, (96, 214, 124), 0.62),
+        (0.55, 0.15, 1.75, 3.2, 0.06, (178, 246, 190), 0.42)]
+    for n, (base, swing, bends, phase, width, colour, power) in enumerate(ribbons):
+        colour = colours[n] if colours else colour
+        t = x * bends * np.pi + phase
+        mid = base + swing * np.sin(t) + 0.05 * np.sin(2.3 * t + phase)
+        body = width * (0.65 + 0.35 * np.sin(t * 0.7 + 1))
+        d = (y - mid) / body
+        # sharp lit upper edge, long soft fade below: reads as a folded sheet
+        light = np.where(d < 0, np.exp(-(d / 0.06) ** 2), np.exp(-np.abs(d) * 1.9))
+        light = (light * power * (0.35 + 0.65 * np.sin(np.pi * np.clip(x * 0.9 + 0.08, 0, 1))))[..., None]
+        img = img * (1 - light * 0.85) + np.array(colour) * light
+    out = Image.fromarray(np.clip(img, 0, 255).astype("uint8")).resize((w, h), Image.BICUBIC)
+    grain = np.random.default_rng(4).normal(0, 1.1, (h, w, 1))  # no banding
+    return Image.fromarray(np.clip(np.asarray(out) + grain, 0, 255).astype("uint8")).convert("RGBA")
+
+
+def place(bg, art, cx, cy):
+    x, y = round(cx - art.width / 2), round(cy - art.height / 2)
+    shadow = Image.new("RGBA", bg.size)
+    shadow.paste((0, 0, 0, 150), (x, y + art.height // 40), art)
+    bg.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(art.height / 30)))
+    bg.alpha_composite(art, (x, y))
+    return bg
+
+
+def main():
+    snake = tile("mascot.png", (0.24, 0.0, 0.81, 0.565))
+    # Social and Games have their own logos; the other apps one clean symbol.
+    icons = {"dsnakes": snake,
+             "dsnakes-social": logo("logo-social.png", 512),
+             "dsnakes-games": logo("mascot.png", 900),
+             "dsnakes-news": symbol("news", (64, 156, 255), (38, 116, 224)),
+             "dsnakes-search": symbol("search", (52, 199, 123), (24, 158, 92)),
+             "dsnakes-tools": symbol("tools", (142, 150, 160), (100, 108, 120)),
+             "dsnakes-music": symbol("music", (255, 107, 129), (232, 66, 98)),
+             "dsnakes-windows": symbol("window", (45, 191, 214), (20, 140, 186)),
+             "dsnakes-settings": symbol("settings", (110, 122, 138), (70, 80, 95)),
+             "dsnakes-help": symbol("help", (255, 179, 64), (240, 138, 36)),
+             "dsnakes-timer": symbol("timer", (98, 126, 234), (62, 80, 190)),
+             "dsnakes-friends": symbol("friends", (72, 190, 92), (34, 140, 62)),
+             "dsnakes-gamemode": symbol("bolt", (150, 110, 255), (108, 70, 226))}
+    for name, art in icons.items():
+        side = max(art.size)
+        square = Image.new("RGBA", (side, side))
+        square.alpha_composite(art, ((side - art.width) // 2, (side - art.height) // 2))
+        for size in (32, 48, 64, 128, 256):
+            d = ROOT / f"icons/hicolor/{size}x{size}/apps"
+            d.mkdir(parents=True, exist_ok=True)
+            square.resize((size, size), Image.LANCZOS).save(d / f"{name}.png", optimize=True)
+
+    if "--icons" in sys.argv:
+        return
+    wallpaper("DsnakesOS", "DsnakesOS", None)
+    wallpaper("DsnakesOS-Gaming", "DSnakes Gaming", logo("mascot.png", 760))
+    wallpaper("DsnakesOS-Network", "DSnakes Network", logo("logo-network.png", 760))
+    wallpaper("DsnakesOS-Social", "DSnakes Social", logo("logo-social.png", 760))
+
+    for name, folder, title in (("neon", "DsnakesOS-Neon", "DSnakes Neon"), ("ocean", "DsnakesOS-Ocean", "DSnakes Ocean"),
+                                ("ice", "DsnakesOS-Diamond", "DSnakes Diamond"), ("light", "DsnakesOS-Light", "DSnakes Light")):
+        wallpaper(folder, title, None, *RIBBONS[name])
+
+    # Account pictures: the default one, and a few to pick in System Settings
+    avatars = ROOT / "plasma/avatars"
+    avatars.mkdir(parents=True, exist_ok=True)
+    for name, art in {"DSnakes": snake, "DSnakes Social": icons["dsnakes-social"], "DSnakes Gamer": icons["dsnakes-games"]}.items():
+        if art is snake:
+            pic = Image.new("RGBA", snake.size, DARK + (255,))
+            pic.alpha_composite(snake)
+            pic = pic.resize((512, 512), Image.LANCZOS)
+        else:
+            pic = place(backdrop(512, 512), art.resize((round(art.width * 420 / art.height), 420), Image.LANCZOS), 256, 256)
+        pic.convert("RGB").save(avatars / f"{name}.png", optimize=True)
+
+    widget = ROOT / "plasma/plasmoids/com.dsnakes.today/contents/images"
+    widget.mkdir(parents=True, exist_ok=True)
+    logo("mascot.png", 160).save(widget / "games.png", optimize=True)
+
+    logo("logo-network.png", 400).save(LIVE / "logo.png", optimize=True)
+    icons["dsnakes"].resize((128, 128), Image.LANCZOS).save(LIVE / "icon.png", optimize=True)
+    place(backdrop(900, 300), logo("logo-network.png", 250), 450, 148).convert("RGB").save(LIVE / "welcome.png", optimize=True)
+
+    BOOT.mkdir(exist_ok=True)
+    # The menu text is drawn on top, starting at the left
+    place(backdrop(1920, 1080), logo("logo-network.png", 420), 1920 * 0.74, 1080 * 0.6).convert("RGB").save(BOOT / "splash.png", optimize=True)
+
+
+if __name__ == "__main__":
+    main()

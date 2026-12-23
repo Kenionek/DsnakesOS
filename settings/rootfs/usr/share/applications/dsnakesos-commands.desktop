@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Command guide
+Name[nl]=Uitleg van opdrachten
+Comment=The most used commands, and what they do
+Exec=xdg-open /usr/share/dsnakesos/help/commands.html
+Icon=dsnakes-help
+Categories=Documentation;System;
+Keywords=terminal;commands;linux;help;cmd;powershell;

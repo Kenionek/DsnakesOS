@@ -1,0 +1,75 @@
+name: Build DsnakesOS ISO
+
+# Started by hand: Actions tab > Build DsnakesOS ISO > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Make a release of the image when every test passed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: write # only for the last step
+    steps:
+      # Actions are pinned to a commit, so a hijacked tag can't change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The runner's preinstalled toolchains leave too little room for an image.
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Build
+        run: docker run --rm --privileged -v "$PWD:/repo" archlinux:base-devel /repo/packaging/build-iso.sh
+
+      - name: Boot it in a virtual machine
+        run: |
+          sudo rm -rf packaging/profile
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 qemu-system-gui qemu-utils ovmf tesseract-ocr imagemagick
+          sudo python3 tests/boot-test.py packaging/out/iso/*.iso boot-test
+          sudo chmod -R a+rX boot-test
+
+      # From an empty disk to an updated, restarted system: tests/install-test.py
+      - name: Install it in a virtual machine
+        if: success() || failure()
+        run: |
+          sudo python3 tests/install-test.py packaging/out/iso/*.iso install-test
+          sudo chmod -R a+rX install-test
+
+      - name: Upload screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 2
+          name: boot-test
+          path: |
+            boot-test/
+            install-test/
+          if-no-files-found: ignore
+
+      # A file in a release can be 2 GB at most, so the image goes in parts:
+      # cat dsnakesos-*.iso.part* > dsnakesos.iso, then compare the SHA-256.
+      - name: Release
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packaging/out/iso
+          sudo chown -R "$USER" .
+          iso="$(ls ./*.iso)"
+          split -b 1900M -d -a 1 "$iso" "$iso.part"
+          tag="image-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" ./*.part* ./*.sha256 ./*-packages.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "DsnakesOS $tag (alpha)" --notes "Alpha. Try it in a virtual machine or on a spare PC. Installing it can erase the disk you choose."

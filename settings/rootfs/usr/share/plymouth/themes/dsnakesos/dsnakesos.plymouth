@@ -1,0 +1,64 @@
+[Plymouth Theme]
+Name=DsnakesOS
+Description=The snake around the diamond
+ModuleName=two-step
+
+[two-step]
+Font=Inter 12
+TitleFont=Inter 26
+ImageDir=/usr/share/plymouth/themes/dsnakesos
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.72
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.2
+HorizontalAlignment=.5
+VerticalAlignment=.46
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.94
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x070c0a
+BackgroundEndColor=0x070c0a
+ProgressBarBackgroundColor=0x26312b
+ProgressBarForegroundColor=0x4caf50
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading DsnakesOS...
+SubTitle=Do not turn off your computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading firmware...
+SubTitle=Do not turn off your computer
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Resetting DsnakesOS...
+SubTitle=Do not turn off your computer

@@ -1,0 +1,1470 @@
+{
+ "packs": [
+  {
+   "id": "gamers",
+   "title": "Gamers",
+   "text": "Launchers, performance and voice chat",
+   "icon": "input-gaming",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Your games",
+       "text": "",
+       "apps": [
+        "Steam",
+        "Heroic",
+        "Lutris"
+       ],
+       "recommended": [
+        "Steam",
+        "Heroic",
+        "Lutris"
+       ]
+      },
+      {
+       "title": "Windows games from elsewhere",
+       "text": "",
+       "apps": [
+        "Bottles",
+        "ProtonUp-Qt"
+       ],
+       "recommended": [
+        "Bottles",
+        "ProtonUp-Qt"
+       ]
+      },
+      {
+       "title": "Performance",
+       "text": "",
+       "apps": [
+        "MangoHud and GOverlay",
+        "Gamescope"
+       ],
+       "recommended": [
+        "MangoHud and GOverlay",
+        "Gamescope"
+       ]
+      },
+      {
+       "title": "Talk with your team",
+       "text": "",
+       "apps": [
+        "TeamSpeak 6"
+       ],
+       "recommended": [
+        "TeamSpeak 6"
+       ]
+      },
+      {
+       "title": "More",
+       "text": "",
+       "apps": [
+        "Prism Launcher",
+        "RetroArch",
+        "Dolphin emulator",
+        "OBS Studio"
+       ],
+       "recommended": [
+        "Prism Launcher"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "streamers",
+   "title": "Streamers",
+   "text": "From your first stream to several sites at once",
+   "icon": "camera-web",
+   "levels": [
+    {
+     "title": "Starting out",
+     "text": "Everything for a first good stream.",
+     "parts": [
+      {
+       "title": "Stream",
+       "text": "",
+       "apps": [
+        "OBS Studio"
+       ],
+       "recommended": [
+        "OBS Studio"
+       ]
+      },
+      {
+       "title": "Where to",
+       "text": "",
+       "apps": [
+        "DSnakes Social"
+       ],
+       "recommended": [
+        "DSnakes Social"
+       ]
+      },
+      {
+       "title": "Alerts",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "StreamElements",
+        "Streamlabs alerts"
+       ],
+       "recommended": [
+        "StreamElements"
+       ]
+      },
+      {
+       "title": "A better microphone",
+       "text": "",
+       "apps": [
+        "Easy Effects"
+       ],
+       "recommended": [
+        "Easy Effects"
+       ]
+      },
+      {
+       "title": "Talk with others",
+       "text": "",
+       "apps": [
+        "TeamSpeak 6"
+       ],
+       "recommended": [
+        "TeamSpeak 6"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Growing",
+     "text": "For regular streams with a busy chat, clips and your own style.",
+     "parts": [
+      {
+       "title": "Stream",
+       "text": "",
+       "apps": [
+        "OBS Studio"
+       ],
+       "recommended": [
+        "OBS Studio"
+       ]
+      },
+      {
+       "title": "Where to",
+       "text": "",
+       "apps": [
+        "DSnakes Social"
+       ],
+       "recommended": [
+        "DSnakes Social"
+       ]
+      },
+      {
+       "title": "Chat",
+       "text": "",
+       "apps": [
+        "Chatterino"
+       ],
+       "recommended": [
+        "Chatterino"
+       ]
+      },
+      {
+       "title": "Alerts",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "StreamElements",
+        "Streamlabs alerts"
+       ],
+       "recommended": [
+        "StreamElements"
+       ]
+      },
+      {
+       "title": "Sound",
+       "text": "",
+       "apps": [
+        "Easy Effects",
+        "qpwgraph"
+       ],
+       "recommended": [
+        "Easy Effects",
+        "qpwgraph"
+       ]
+      },
+      {
+       "title": "Overlays and pictures",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "GIMP",
+        "Krita",
+        "Inkscape",
+        "Canva"
+       ],
+       "recommended": [
+        "GIMP"
+       ]
+      },
+      {
+       "title": "Clips",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Kdenlive",
+        "Shotcut"
+       ],
+       "recommended": [
+        "Kdenlive"
+       ]
+      },
+      {
+       "title": "Talk with guests",
+       "text": "",
+       "apps": [
+        "TeamSpeak 6"
+       ],
+       "recommended": [
+        "TeamSpeak 6"
+       ]
+      },
+      {
+       "title": "More",
+       "text": "",
+       "apps": [
+        "Streamlink"
+       ],
+       "recommended": [
+        "Streamlink"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Several websites",
+     "text": "One stream, live on Twitch, YouTube, DSnakes Social and more at the same time.",
+     "parts": [
+      {
+       "title": "Send it to several sites",
+       "text": "OBS sends a stream to each site from your PC, so it needs fast upload. Restream and StreamYard send it on for you.",
+       "apps": [
+        "OBS with multistream",
+        "Restream",
+        "StreamYard"
+       ],
+       "recommended": [
+        "OBS with multistream"
+       ]
+      },
+      {
+       "title": "Where to",
+       "text": "",
+       "apps": [
+        "DSnakes Social"
+       ],
+       "recommended": [
+        "DSnakes Social"
+       ]
+      },
+      {
+       "title": "Chat",
+       "text": "",
+       "apps": [
+        "Chatterino"
+       ],
+       "recommended": [
+        "Chatterino"
+       ]
+      },
+      {
+       "title": "Alerts",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "StreamElements",
+        "Streamlabs alerts"
+       ],
+       "recommended": [
+        "StreamElements"
+       ]
+      },
+      {
+       "title": "Sound",
+       "text": "",
+       "apps": [
+        "Easy Effects",
+        "qpwgraph"
+       ],
+       "recommended": [
+        "Easy Effects",
+        "qpwgraph"
+       ]
+      },
+      {
+       "title": "Clips",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Kdenlive",
+        "Shotcut"
+       ],
+       "recommended": [
+        "Kdenlive"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "youtubers",
+   "title": "YouTubers",
+   "text": "Record, edit, thumbnails and upload",
+   "icon": "camera-video",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Record",
+       "text": "",
+       "apps": [
+        "OBS Studio"
+       ],
+       "recommended": [
+        "OBS Studio"
+       ]
+      },
+      {
+       "title": "Edit",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Kdenlive",
+        "Shotcut",
+        "OpenShot"
+       ],
+       "recommended": [
+        "Kdenlive"
+       ]
+      },
+      {
+       "title": "Sound",
+       "text": "",
+       "apps": [
+        "Audacity",
+        "Easy Effects"
+       ],
+       "recommended": [
+        "Audacity",
+        "Easy Effects"
+       ]
+      },
+      {
+       "title": "Thumbnails",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "GIMP",
+        "Krita",
+        "Canva"
+       ],
+       "recommended": [
+        "GIMP"
+       ]
+      },
+      {
+       "title": "Subtitles",
+       "text": "",
+       "apps": [
+        "Subtitle Composer"
+       ],
+       "recommended": [
+        "Subtitle Composer"
+       ]
+      },
+      {
+       "title": "Make files smaller",
+       "text": "",
+       "apps": [
+        "HandBrake"
+       ],
+       "recommended": [
+        "HandBrake"
+       ]
+      },
+      {
+       "title": "Upload",
+       "text": "",
+       "apps": [
+        "YouTube Studio",
+        "DSnakes Social"
+       ],
+       "recommended": [
+        "YouTube Studio",
+        "DSnakes Social"
+       ]
+      },
+      {
+       "title": "Extra",
+       "text": "",
+       "apps": [
+        "Blender",
+        "Upscayl",
+        "MediaInfo"
+       ],
+       "recommended": [
+        "Blender"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "students",
+   "title": "Students",
+   "text": "Writing, notes, sources and lessons",
+   "icon": "applications-education",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Write and calculate",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "LibreOffice",
+        "ONLYOFFICE",
+        "Microsoft Office on the web",
+        "Google Docs"
+       ],
+       "recommended": [
+        "LibreOffice"
+       ]
+      },
+      {
+       "title": "Notes",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Obsidian",
+        "Joplin"
+       ],
+       "recommended": [
+        "Obsidian"
+       ]
+      },
+      {
+       "title": "Write on PDFs",
+       "text": "",
+       "apps": [
+        "Xournal++"
+       ],
+       "recommended": [
+        "Xournal++"
+       ]
+      },
+      {
+       "title": "Sources",
+       "text": "",
+       "apps": [
+        "Zotero"
+       ],
+       "recommended": [
+        "Zotero"
+       ]
+      },
+      {
+       "title": "Learn by heart",
+       "text": "",
+       "apps": [
+        "Anki"
+       ],
+       "recommended": [
+        "Anki"
+       ]
+      },
+      {
+       "title": "Maths",
+       "text": "",
+       "apps": [
+        "Qalculate",
+        "GeoGebra"
+       ],
+       "recommended": [
+        "Qalculate",
+        "GeoGebra"
+       ]
+      },
+      {
+       "title": "Lessons online",
+       "text": "",
+       "apps": [
+        "Zoom for classes",
+        "Microsoft Teams"
+       ],
+       "recommended": [
+        "Zoom for classes"
+       ]
+      },
+      {
+       "title": "Mail and books",
+       "text": "",
+       "apps": [
+        "Thunderbird",
+        "Calibre"
+       ],
+       "recommended": [
+        "Thunderbird"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vibecoders",
+   "title": "Vibe coders",
+   "text": "Tell an AI what you want, and build it together",
+   "icon": "applications-development",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "AI that builds",
+       "text": "Works in the terminal and needs an account.",
+       "apps": [
+        "Codex"
+       ],
+       "recommended": [
+        "Codex"
+       ]
+      },
+      {
+       "title": "See and change the code",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Code",
+        "Zed"
+       ],
+       "recommended": [
+        "Code"
+       ]
+      },
+      {
+       "title": "Ask and plan",
+       "text": "Works in the browser and needs an account.",
+       "apps": [
+        "ChatGPT"
+       ],
+       "recommended": [
+        "ChatGPT"
+       ]
+      },
+      {
+       "title": "Keep it safe and share it",
+       "text": "",
+       "apps": [
+        "Git and GitHub",
+        "GitHub"
+       ],
+       "recommended": [
+        "Git and GitHub",
+        "GitHub"
+       ]
+      },
+      {
+       "title": "What most projects need",
+       "text": "",
+       "apps": [
+        "Node.js",
+        "Python tools"
+       ],
+       "recommended": [
+        "Node.js",
+        "Python tools"
+       ]
+      },
+      {
+       "title": "More",
+       "text": "",
+       "apps": [
+        "Docker",
+        "Ollama"
+       ],
+       "recommended": [
+        "Docker"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "programmers",
+   "title": "Programmers",
+   "text": "Editors, languages, databases and containers",
+   "icon": "utilities-terminal",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Editor",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Code",
+        "Zed",
+        "Neovim"
+       ],
+       "recommended": [
+        "Code"
+       ]
+      },
+      {
+       "title": "Full workshops",
+       "text": "One per language. Take the one you use.",
+       "apps": [
+        "PyCharm",
+        "IntelliJ IDEA"
+       ],
+       "recommended": [
+        "PyCharm"
+       ]
+      },
+      {
+       "title": "Languages",
+       "text": "",
+       "apps": [
+        "Node.js",
+        "Python tools",
+        "C and C++ tools",
+        "Rust",
+        "Go",
+        "Java"
+       ],
+       "recommended": [
+        "Node.js",
+        "Python tools",
+        "C and C++ tools"
+       ]
+      },
+      {
+       "title": "Versions",
+       "text": "",
+       "apps": [
+        "Git and GitHub",
+        "Meld"
+       ],
+       "recommended": [
+        "Git and GitHub",
+        "Meld"
+       ]
+      },
+      {
+       "title": "Containers",
+       "text": "",
+       "apps": [
+        "Docker"
+       ],
+       "recommended": [
+        "Docker"
+       ]
+      },
+      {
+       "title": "Databases and APIs",
+       "text": "",
+       "apps": [
+        "DBeaver",
+        "Bruno"
+       ],
+       "recommended": [
+        "DBeaver",
+        "Bruno"
+       ]
+      },
+      {
+       "title": "Servers",
+       "text": "",
+       "apps": [
+        "FileZilla"
+       ],
+       "recommended": [
+        "FileZilla"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gamemakers",
+   "title": "Game makers",
+   "text": "Make your own game, from idea to sound",
+   "icon": "applications-games",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Engine",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Godot",
+        "Unity Hub"
+       ],
+       "recommended": [
+        "Godot"
+       ]
+      },
+      {
+       "title": "3D",
+       "text": "",
+       "apps": [
+        "Blender"
+       ],
+       "recommended": [
+        "Blender"
+       ]
+      },
+      {
+       "title": "Drawing",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "Krita",
+        "GIMP"
+       ],
+       "recommended": [
+        "Krita"
+       ]
+      },
+      {
+       "title": "Maps",
+       "text": "",
+       "apps": [
+        "Tiled"
+       ],
+       "recommended": [
+        "Tiled"
+       ]
+      },
+      {
+       "title": "Sound and music",
+       "text": "",
+       "apps": [
+        "Audacity",
+        "LMMS"
+       ],
+       "recommended": [
+        "Audacity",
+        "LMMS"
+       ]
+      },
+      {
+       "title": "Code",
+       "text": "",
+       "apps": [
+        "Code",
+        "Git and GitHub"
+       ],
+       "recommended": [
+        "Code",
+        "Git and GitHub"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "title": "Music makers",
+   "text": "Beats, recording and sheet music",
+   "icon": "audio-x-generic",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Make songs",
+       "text": "LMMS is for beats and electronic music, Ardour for recording instruments and voices.",
+       "apps": [
+        "LMMS",
+        "Ardour"
+       ],
+       "recommended": [
+        "LMMS"
+       ]
+      },
+      {
+       "title": "Record a voice",
+       "text": "",
+       "apps": [
+        "Audacity"
+       ],
+       "recommended": [
+        "Audacity"
+       ]
+      },
+      {
+       "title": "Drums",
+       "text": "",
+       "apps": [
+        "Hydrogen"
+       ],
+       "recommended": [
+        "Hydrogen"
+       ]
+      },
+      {
+       "title": "Sheet music",
+       "text": "",
+       "apps": [
+        "MuseScore"
+       ],
+       "recommended": [
+        "MuseScore"
+       ]
+      },
+      {
+       "title": "Sound of your PC",
+       "text": "",
+       "apps": [
+        "Easy Effects",
+        "qpwgraph"
+       ],
+       "recommended": [
+        "Easy Effects",
+        "qpwgraph"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "artists",
+   "title": "Artists and photographers",
+   "text": "Drawing, photos and print",
+   "icon": "applications-graphics",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Draw and paint",
+       "text": "",
+       "apps": [
+        "Krita"
+       ],
+       "recommended": [
+        "Krita"
+       ]
+      },
+      {
+       "title": "Edit photos",
+       "text": "",
+       "apps": [
+        "GIMP"
+       ],
+       "recommended": [
+        "GIMP"
+       ]
+      },
+      {
+       "title": "Raw photos",
+       "text": "",
+       "apps": [
+        "darktable"
+       ],
+       "recommended": [
+        "darktable"
+       ]
+      },
+      {
+       "title": "Sort photos",
+       "text": "",
+       "apps": [
+        "digiKam"
+       ],
+       "recommended": [
+        "digiKam"
+       ]
+      },
+      {
+       "title": "Logos",
+       "text": "",
+       "apps": [
+        "Inkscape"
+       ],
+       "recommended": [
+        "Inkscape"
+       ]
+      },
+      {
+       "title": "3D",
+       "text": "",
+       "apps": [
+        "Blender"
+       ],
+       "recommended": [
+        "Blender"
+       ]
+      },
+      {
+       "title": "Flyers and books",
+       "text": "",
+       "apps": [
+        "Scribus"
+       ],
+       "recommended": [
+        "Scribus"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "everyday",
+   "title": "Home and office",
+   "text": "Mail, documents, music and passwords",
+   "icon": "user-home",
+   "levels": [
+    {
+     "title": "",
+     "text": "",
+     "parts": [
+      {
+       "title": "Documents",
+       "text": "These do the same. The first is a good choice for most people.",
+       "apps": [
+        "LibreOffice",
+        "ONLYOFFICE"
+       ],
+       "recommended": [
+        "LibreOffice"
+       ]
+      },
+      {
+       "title": "Mail",
+       "text": "",
+       "apps": [
+        "Thunderbird"
+       ],
+       "recommended": [
+        "Thunderbird"
+       ]
+      },
+      {
+       "title": "Passwords",
+       "text": "Bitwarden works on all your devices. KeePassXC keeps everything on this PC.",
+       "apps": [
+        "Bitwarden",
+        "KeePassXC"
+       ],
+       "recommended": [
+        "Bitwarden"
+       ]
+      },
+      {
+       "title": "Music and video",
+       "text": "",
+       "apps": [
+        "Spotify",
+        "VLC"
+       ],
+       "recommended": [
+        "Spotify",
+        "VLC"
+       ]
+      },
+      {
+       "title": "Chat",
+       "text": "",
+       "apps": [
+        "Signal",
+        "Telegram"
+       ],
+       "recommended": [
+        "Signal"
+       ]
+      },
+      {
+       "title": "Files to your phone",
+       "text": "",
+       "apps": [
+        "LocalSend"
+       ],
+       "recommended": [
+        "LocalSend"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "apps": [
+  {
+   "name": "OBS with multistream",
+   "text": "OBS Studio with an add-on that streams to several sites at once",
+   "icon": "com.obsproject.Studio",
+   "packages": [],
+   "flatpaks": [
+    "com.obsproject.Studio",
+    "com.obsproject.Studio.Plugin.AitumMultistream"
+   ]
+  },
+  {
+   "name": "Restream",
+   "text": "Sends one stream to several sites, through their service. Has a free plan",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://restream.io/"
+  },
+  {
+   "name": "StreamYard",
+   "text": "Stream with guests, all in the browser. Has a free plan",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://streamyard.com/"
+  },
+  {
+   "name": "StreamElements",
+   "text": "Alerts, overlays and a chat bot for your stream",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://streamelements.com/"
+  },
+  {
+   "name": "Streamlabs alerts",
+   "text": "Alerts and donations, added to OBS as a browser source",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://streamlabs.com/"
+  },
+  {
+   "name": "Chatterino",
+   "text": "Twitch chat in its own window, made for busy chats",
+   "icon": "com.chatterino.chatterino",
+   "packages": [],
+   "flatpaks": [
+    "com.chatterino.chatterino"
+   ]
+  },
+  {
+   "name": "DSnakes Social",
+   "text": "Go live there too: put the server and key from your Go Live page in OBS",
+   "icon": "dsnakes-social",
+   "packages": [],
+   "web": "https://social.dsnakes.com/"
+  },
+  {
+   "name": "Easy Effects",
+   "text": "A better sounding microphone: noise removal, compressor and equaliser",
+   "icon": "com.github.wwmm.easyeffects",
+   "packages": [
+    "easyeffects"
+   ]
+  },
+  {
+   "name": "qpwgraph",
+   "text": "Connect any sound to any app, for example music that viewers don't hear",
+   "icon": "org.rncbc.qpwgraph",
+   "packages": [
+    "qpwgraph"
+   ]
+  },
+  {
+   "name": "Streamlink",
+   "text": "Watch streams in VLC, and save them. Works in the terminal",
+   "icon": "utilities-terminal",
+   "packages": [
+    "streamlink"
+   ]
+  },
+  {
+   "name": "Shotcut",
+   "text": "Video editor that is easy to learn",
+   "icon": "org.shotcut.Shotcut",
+   "packages": [
+    "shotcut"
+   ]
+  },
+  {
+   "name": "OpenShot",
+   "text": "The simplest video editor, for quick cuts",
+   "icon": "org.openshot.OpenShot",
+   "packages": [],
+   "flatpaks": [
+    "org.openshot.OpenShot"
+   ]
+  },
+  {
+   "name": "Subtitle Composer",
+   "text": "Makes subtitles and gets their timing right",
+   "icon": "subtitlecomposer",
+   "packages": [
+    "subtitlecomposer"
+   ]
+  },
+  {
+   "name": "Upscayl",
+   "text": "Makes small pictures larger and sharper",
+   "icon": "org.upscayl.Upscayl",
+   "packages": [],
+   "flatpaks": [
+    "org.upscayl.Upscayl"
+   ]
+  },
+  {
+   "name": "YouTube Studio",
+   "text": "Upload, titles and statistics of your channel",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://studio.youtube.com/"
+  },
+  {
+   "name": "Canva",
+   "text": "Thumbnails and posters from templates",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://www.canva.com/"
+  },
+  {
+   "name": "MediaInfo",
+   "text": "Shows what is inside a video file",
+   "icon": "mediainfo",
+   "packages": [
+    "mediainfo-gui"
+   ]
+  },
+  {
+   "name": "MangoHud and GOverlay",
+   "text": "Frames per second and temperatures while you play",
+   "icon": "goverlay",
+   "packages": [
+    "mangohud",
+    "goverlay"
+   ]
+  },
+  {
+   "name": "Gamescope",
+   "text": "Makes games sharper or smoother, from Valve",
+   "icon": "applications-games",
+   "packages": [
+    "gamescope"
+   ]
+  },
+  {
+   "name": "Bottles",
+   "text": "A separate box for each Windows game or program",
+   "icon": "com.usebottles.bottles",
+   "packages": [],
+   "flatpaks": [
+    "com.usebottles.bottles"
+   ]
+  },
+  {
+   "name": "Dolphin emulator",
+   "text": "Plays GameCube and Wii games you own",
+   "icon": "dolphin-emu",
+   "packages": [
+    "dolphin-emu"
+   ]
+  },
+  {
+   "name": "Zotero",
+   "text": "Collects your sources and writes the reference list",
+   "icon": "org.zotero.Zotero",
+   "packages": [],
+   "flatpaks": [
+    "org.zotero.Zotero"
+   ]
+  },
+  {
+   "name": "Anki",
+   "text": "Flash cards that come back just before you forget them",
+   "icon": "net.ankiweb.Anki",
+   "packages": [],
+   "flatpaks": [
+    "net.ankiweb.Anki"
+   ]
+  },
+  {
+   "name": "GeoGebra",
+   "text": "Graphs, geometry and algebra",
+   "icon": "org.geogebra.GeoGebra",
+   "packages": [],
+   "flatpaks": [
+    "org.geogebra.GeoGebra"
+   ]
+  },
+  {
+   "name": "Qalculate",
+   "text": "A calculator that also does units and equations",
+   "icon": "qalculate-qt",
+   "packages": [
+    "qalculate-qt"
+   ]
+  },
+  {
+   "name": "Joplin",
+   "text": "Notes in notebooks, on all your devices",
+   "icon": "net.cozic.joplin_desktop",
+   "packages": [],
+   "flatpaks": [
+    "net.cozic.joplin_desktop"
+   ]
+  },
+  {
+   "name": "Zoom for classes",
+   "text": "Online lessons and meetings",
+   "icon": "us.zoom.Zoom",
+   "packages": [],
+   "flatpaks": [
+    "us.zoom.Zoom"
+   ]
+  },
+  {
+   "name": "Microsoft Teams",
+   "text": "Works in the browser, with your school account",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://teams.microsoft.com/"
+  },
+  {
+   "name": "Microsoft Office on the web",
+   "text": "Word, Excel and PowerPoint in the browser",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://www.office.com/"
+  },
+  {
+   "name": "Google Docs",
+   "text": "Write together with others",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://docs.google.com/"
+  },
+  {
+   "name": "Zed",
+   "text": "A very fast editor with AI built in",
+   "icon": "zed",
+   "packages": [
+    "zed"
+   ]
+  },
+  {
+   "name": "Codex",
+   "text": "OpenAI's coding helper for the terminal. Needs an account",
+   "icon": "utilities-terminal",
+   "packages": [
+    "openai-codex"
+   ]
+  },
+  {
+   "name": "Ollama",
+   "text": "Runs AI models on your own PC. Large downloads, and a strong graphics card helps",
+   "icon": "utilities-terminal",
+   "packages": [
+    "ollama"
+   ]
+  },
+  {
+   "name": "ChatGPT",
+   "text": "Ask, plan and make things in the browser",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://chatgpt.com/"
+  },
+  {
+   "name": "GitHub",
+   "text": "Keeps your projects safe, and shows every change",
+   "icon": "internet-web-browser",
+   "packages": [],
+   "web": "https://github.com/"
+  },
+  {
+   "name": "Python tools",
+   "text": "Python with pip, and uv for fast setups",
+   "icon": "text-x-python",
+   "packages": [
+    "python-pip",
+    "uv"
+   ]
+  },
+  {
+   "name": "Neovim",
+   "text": "The editor for people who love the keyboard",
+   "icon": "nvim",
+   "packages": [
+    "neovim"
+   ]
+  },
+  {
+   "name": "DBeaver",
+   "text": "Look into almost any database",
+   "icon": "dbeaver",
+   "packages": [
+    "dbeaver"
+   ]
+  },
+  {
+   "name": "Bruno",
+   "text": "Try out web APIs",
+   "icon": "com.usebruno.Bruno",
+   "packages": [],
+   "flatpaks": [
+    "com.usebruno.Bruno"
+   ]
+  },
+  {
+   "name": "C and C++ tools",
+   "text": "Compilers, CMake and a debugger",
+   "icon": "text-x-c++src",
+   "packages": [
+    "base-devel",
+    "cmake",
+    "gdb"
+   ]
+  },
+  {
+   "name": "Rust",
+   "text": "The Rust language and its tools",
+   "icon": "text-rust",
+   "packages": [
+    "rustup"
+   ]
+  },
+  {
+   "name": "Go",
+   "text": "The Go language",
+   "icon": "text-x-go",
+   "packages": [
+    "go"
+   ]
+  },
+  {
+   "name": "Java",
+   "text": "The Java development kit",
+   "icon": "text-x-java",
+   "packages": [
+    "jdk-openjdk"
+   ]
+  },
+  {
+   "name": "PyCharm",
+   "text": "A full workshop for Python",
+   "icon": "com.jetbrains.PyCharm-Community",
+   "packages": [],
+   "flatpaks": [
+    "com.jetbrains.PyCharm-Community"
+   ]
+  },
+  {
+   "name": "IntelliJ IDEA",
+   "text": "A full workshop for Java and Kotlin",
+   "icon": "com.jetbrains.IntelliJ-IDEA-Community",
+   "packages": [],
+   "flatpaks": [
+    "com.jetbrains.IntelliJ-IDEA-Community"
+   ]
+  },
+  {
+   "name": "Meld",
+   "text": "Shows the difference between two files",
+   "icon": "org.gnome.Meld",
+   "packages": [
+    "meld"
+   ]
+  },
+  {
+   "name": "Godot",
+   "text": "Make your own 2D and 3D games. Free, and easy to start with",
+   "icon": "godot",
+   "packages": [
+    "godot"
+   ]
+  },
+  {
+   "name": "Unity Hub",
+   "text": "Installs the Unity game engine",
+   "icon": "com.unity.UnityHub",
+   "packages": [],
+   "flatpaks": [
+    "com.unity.UnityHub"
+   ]
+  },
+  {
+   "name": "Tiled",
+   "text": "Draws maps for 2D games",
+   "icon": "tiled",
+   "packages": [
+    "tiled"
+   ]
+  },
+  {
+   "name": "LMMS",
+   "text": "Make beats and songs",
+   "icon": "lmms",
+   "packages": [
+    "lmms"
+   ]
+  },
+  {
+   "name": "Ardour",
+   "text": "A full studio for recording and mixing",
+   "icon": "ardour",
+   "packages": [
+    "ardour"
+   ]
+  },
+  {
+   "name": "MuseScore",
+   "text": "Write and print sheet music",
+   "icon": "mscore",
+   "packages": [
+    "musescore"
+   ]
+  },
+  {
+   "name": "Hydrogen",
+   "text": "A drum machine",
+   "icon": "org.hydrogenmusic.Hydrogen",
+   "packages": [
+    "hydrogen"
+   ]
+  },
+  {
+   "name": "darktable",
+   "text": "Develops raw photos, like Lightroom",
+   "icon": "darktable",
+   "packages": [
+    "darktable"
+   ]
+  },
+  {
+   "name": "digiKam",
+   "text": "Sorts a large photo collection",
+   "icon": "digikam",
+   "packages": [
+    "digikam"
+   ]
+  },
+  {
+   "name": "Scribus",
+   "text": "Magazines, flyers and books",
+   "icon": "scribus",
+   "packages": [
+    "scribus"
+   ]
+  }
+ ]
+}

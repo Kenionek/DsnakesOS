@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Websites as apps
+Name[nl]=Websites als apps
+Comment=Give a website its own icon and window
+Exec=dsnakesos-webapps
+Icon=internet-web-browser
+Categories=Network;
+Keywords=dsnakes;web;app;office;whatsapp;
+StartupNotify=true

@@ -1,0 +1,74 @@
+#!/usr/bin/python3
+"""Share a picture on DSnakes Social.   dsnakesos-share PICTURE | --screenshot"""
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_network as network  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, QUrl, Property, Signal, Slot  # noqa: E402
+
+
+class Share(QObject):
+    changed = Signal()
+    ended = Signal(str, bool)
+
+    def __init__(self, path):
+        super().__init__()
+        self._path, self._state, self._busy, self._done = path, "", False, False
+        self.ended.connect(self._ended)
+
+    def _ended(self, state, done):
+        self._state, self._done, self._busy = state, done, False
+        self.changed.emit()
+
+    @Slot(str, str)
+    def share(self, text, audience):
+        if self._busy or self._done or len(text) > 5000:
+            return
+        self._busy = True
+        self.changed.emit()
+
+        def work():
+            try:
+                asked = network.share(self._path, text, audience)
+                self.ended.emit("Shared!" if asked else "Shared with your friends. New accounts can post to everyone after their first day.", True)
+            except account.SignedOut:
+                subprocess.Popen(["dsnakesos-account"], start_new_session=True)
+                self.ended.emit("Sign in to your DSnakes account first, then press Share again.", False)
+            except account.ApiError as e:
+                self.ended.emit("DSnakes doesn't let apps in yet, so this was not shared." if e.status == 403 and str(e).startswith("The DSnakes server") else str(e), False)
+        threading.Thread(target=work, daemon=True).start()
+
+    @Slot()
+    def site(self):
+        subprocess.Popen(["xdg-open", "https://social.dsnakes.com/"], start_new_session=True)
+
+    picture = Property(QUrl, lambda s: QUrl.fromLocalFile(s._path), constant=True)
+    state = Property(str, lambda s: s._state, notify=changed)
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    done = Property(bool, lambda s: s._done, notify=changed)
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    if sys.argv[1] != "--screenshot":
+        path = os.path.abspath(sys.argv[1])
+        if not os.path.isfile(path):
+            sys.exit(f"no such file: {path}")
+        return ui.show("dsnakesos-share", "Share.qml", "dsnakes-social", lambda: Share(path))
+    with tempfile.TemporaryDirectory(dir=os.environ.get("XDG_RUNTIME_DIR")) as folder:
+        path = os.path.join(folder, "screenshot.png")
+        subprocess.run(["spectacle", "--background", "--nonotify", "--region", "--output", path], check=False)
+        if not os.path.exists(path):
+            return 0  # changed your mind
+        return ui.show("dsnakesos-share", "Share.qml", "dsnakes-social", lambda: Share(path))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

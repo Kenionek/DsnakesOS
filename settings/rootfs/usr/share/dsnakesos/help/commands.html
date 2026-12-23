@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Command guide - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Search all guides" aria-label="Search all guides"><a href="index.html">Start here</a><a href="windows.html">Coming from Windows</a><a href="apps.html">Installing apps</a><a href="windows-programs.html">Using Windows programs</a><a href="gaming.html">Gaming guide</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="dsnakes.html">DSnakes on your PC</a><a href="safety.html">Safety and backups</a><a href="fix.html">Fix a problem</a><a href="commands.html" class=on>Command guide</a><a href="install.html">Install DsnakesOS</a></nav>
+<main><h1>Command guide</h1>
+<p>You never need the terminal for everyday use: <b>Settings</b> and the <b>App store</b> do it all with clicks. But it is quick once you know a few commands.</p>
+<p>Open it with <b>Start &gt; Konsole</b>. Type a command, press <b>Enter</b>. Capital letters matter: <code>Documents</code> and <code>documents</code> are two different folders. Paste with <b>Ctrl+Shift+V</b>, copy with <b>Ctrl+Shift+C</b>, stop something that is running with <b>Ctrl+C</b>.</p>
+<p>Words in CAPITALS below are examples: put your own file or app name there.</p>
+<blockquote><b>About <code>sudo</code>:</b> it runs one command as administrator and asks for your password (nothing appears while you type it). Only use it with commands you understand or trust.</blockquote>
+<h2 id="coming-from-windows">Coming from Windows</h2>
+<table><thead><tr><th>On Windows</th><th>Here</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>dir</code></td><td><code>ls</code></td><td>Lists what is in the folder</td></tr>
+<tr><td><code>cls</code></td><td><code>clear</code></td><td>Empties the screen</td></tr>
+<tr><td><code>copy</code></td><td><code>cp</code></td><td>Copies</td></tr>
+<tr><td><code>move</code>, <code>ren</code></td><td><code>mv</code></td><td>Moves or renames</td></tr>
+<tr><td><code>del</code></td><td><code>rm</code></td><td>Deletes, without a recycle bin</td></tr>
+<tr><td><code>type</code></td><td><code>cat</code></td><td>Shows a text file</td></tr>
+<tr><td><code>ipconfig</code></td><td><code>ip address</code></td><td>Shows your network addresses</td></tr>
+<tr><td><code>tasklist</code></td><td><code>ps aux</code></td><td>Lists running programs</td></tr>
+<tr><td><code>taskkill /IM APP.exe</code></td><td><code>pkill APP</code></td><td>Closes a program</td></tr>
+<tr><td><code>sfc /scannow</code></td><td>Settings &gt; Advanced &gt; Check system files</td><td>Checks system files</td></tr>
+<tr><td><code>winget install APP</code></td><td><code>sudo pacman -S APP</code></td><td>Installs an app</td></tr>
+</tbody></table>
+<h2 id="finding-your-way">Finding your way</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>Shows which folder you are in</td></tr>
+<tr><td><code>ls</code></td><td>Lists files and folders here</td></tr>
+<tr><td><code>ls -la</code></td><td>The same with hidden files, size, date and owner, one per line</td></tr>
+<tr><td><code>cd Downloads</code></td><td>Goes into the folder Downloads</td></tr>
+<tr><td><code>cd ..</code></td><td>Goes up one folder</td></tr>
+<tr><td><code>cd</code></td><td>Goes back to your own home folder</td></tr>
+<tr><td><code>xdg-open .</code></td><td>Opens this folder in the file manager</td></tr>
+</tbody></table>
+<h2 id="files-and-folders">Files and folders</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>mkdir NEWFOLDER</code></td><td>Makes a folder</td></tr>
+<tr><td><code>cp FILE COPY</code></td><td>Copies a file. If COPY already exists it is overwritten without asking</td></tr>
+<tr><td><code>cp -r FOLDER COPY</code></td><td>Copies a folder with everything in it</td></tr>
+<tr><td><code>mv OLD NEW</code></td><td>Renames OLD to NEW, or moves it when NEW is a folder</td></tr>
+<tr><td><code>rm FILE</code></td><td>Deletes a file at once. <b>It does not go to the bin and can't be undone</b></td></tr>
+<tr><td><code>rm -r FOLDER</code></td><td>Deletes a folder and everything in it, just as final</td></tr>
+<tr><td><code>kioclient move FILE trash:/</code></td><td>Puts a file in the bin instead, so you can get it back</td></tr>
+<tr><td><code>cat FILE</code></td><td>Prints a text file on the screen</td></tr>
+<tr><td><code>less FILE</code></td><td>Shows a long text file page by page. Space is next page, <code>q</code> is quit</td></tr>
+<tr><td><code>nano FILE</code></td><td>Edits a text file. Ctrl+O saves, Ctrl+X closes</td></tr>
+<tr><td><code>find . -name "*.pdf"</code></td><td>Finds all PDF files in this folder and the folders below it</td></tr>
+<tr><td><code>grep -r "WORD" .</code></td><td>Finds every line containing WORD in the files here and below</td></tr>
+<tr><td><code>du -sh *</code></td><td>Shows how large each file and folder here is</td></tr>
+<tr><td><code>tar -xf FILE.tar.gz</code></td><td>Unpacks an archive here</td></tr>
+<tr><td><code>unzip FILE.zip</code></td><td>Unpacks a zip file here</td></tr>
+</tbody></table>
+<h2 id="apps-and-updates">Apps and updates</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>sudo pacman -Syu</code></td><td>Updates everything: gets the newest list of packages, shows what will change, and installs it after you agree</td></tr>
+<tr><td><code>sudo pacman -S APP</code></td><td>Installs APP and what it needs</td></tr>
+<tr><td><code>sudo pacman -Rns APP</code></td><td>Removes APP, its system settings, and parts nothing else uses</td></tr>
+<tr><td><code>pacman -Ss WORD</code></td><td>Searches apps you can install</td></tr>
+<tr><td><code>pacman -Qs WORD</code></td><td>Searches apps you already have</td></tr>
+<tr><td><code>pacman -Qi APP</code></td><td>Shows version, size and description of an installed app</td></tr>
+<tr><td><code>flatpak install flathub APP</code></td><td>Installs an app from Flathub, separate from the system</td></tr>
+<tr><td><code>flatpak update</code></td><td>Updates the Flathub apps</td></tr>
+<tr><td><code>paru -S APP</code></td><td>Installs from the AUR, a collection made by users. Nobody checks these for you: only install what you trust</td></tr>
+</tbody></table>
+<p>Never use <code>pacman -Sy APP</code>. It installs something new against an old system, which can break things. Use <code>sudo pacman -Syu APP</code>.</p>
+<h2 id="windows-programs">Windows programs</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>wine PROGRAM.exe</code></td><td>Runs a Windows program and shows its messages, handy when it won't start</td></tr>
+<tr><td><code>wine msiexec /i SETUP.msi</code></td><td>Installs an .msi file</td></tr>
+<tr><td><code>winecfg</code></td><td>Opens the Windows settings for these programs</td></tr>
+<tr><td><code>wine uninstaller</code></td><td>Opens the list of installed Windows programs, to remove one</td></tr>
+<tr><td><code>winetricks</code></td><td>Adds extra parts, such as .NET or fonts</td></tr>
+<tr><td><code>wineserver -k</code></td><td>Closes all Windows programs at once</td></tr>
+</tbody></table>
+<h2 id="what-is-my-pc-doing">What is my PC doing?</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>fastfetch</code></td><td>Shows your system at a glance</td></tr>
+<tr><td><code>free -h</code></td><td>Shows used and free memory. "available" is what apps can still use</td></tr>
+<tr><td><code>df -h</code></td><td>Shows how full each disk is</td></tr>
+<tr><td><code>lsblk</code></td><td>Lists disks and partitions</td></tr>
+<tr><td><code>top</code></td><td>Live list of programs by processor use. <code>q</code> closes it</td></tr>
+<tr><td><code>ps aux | grep APP</code></td><td>Shows whether APP is running, with its number (PID)</td></tr>
+<tr><td><code>kill PID</code></td><td>Asks the program with that number to close</td></tr>
+<tr><td><code>kill -9 PID</code></td><td>Stops it immediately. Unsaved work is lost</td></tr>
+<tr><td><code>uname -r</code></td><td>Shows the kernel version</td></tr>
+<tr><td><code>sensors</code></td><td>Shows temperatures and fan speeds</td></tr>
+</tbody></table>
+<h2 id="network">Network</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>ip address</code></td><td>Shows your network cards and addresses</td></tr>
+<tr><td><code>ping -c 4 dsnakes.com</code></td><td>Sends 4 small messages and shows how long the answers take</td></tr>
+<tr><td><code>nmcli device wifi list</code></td><td>Lists Wi-Fi networks nearby</td></tr>
+<tr><td><code>curl -O LINK</code></td><td>Downloads the file behind a link into this folder</td></tr>
+<tr><td><code>ssh NAME@COMPUTER</code></td><td>Opens a terminal on another computer</td></tr>
+</tbody></table>
+<h2 id="services-and-problems">Services and problems</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>systemctl status NAME</code></td><td>Shows whether a background service runs, with its last messages</td></tr>
+<tr><td><code>sudo systemctl restart NAME</code></td><td>Stops the service and starts it again</td></tr>
+<tr><td><code>sudo systemctl enable --now NAME</code></td><td>Starts it now, and every time the PC starts</td></tr>
+<tr><td><code>sudo systemctl disable --now NAME</code></td><td>Stops it now, and no longer starts it by itself</td></tr>
+<tr><td><code>systemctl --failed</code></td><td>Lists what did not start</td></tr>
+<tr><td><code>journalctl -b -p warning</code></td><td>Shows warnings and errors since the PC started. <code>q</code> closes it</td></tr>
+<tr><td><code>systemctl reboot</code></td><td>Restarts the PC</td></tr>
+<tr><td><code>systemctl poweroff</code></td><td>Turns the PC off</td></tr>
+</tbody></table>
+<h2 id="permissions">Permissions</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>chmod +x FILE</code></td><td>Allows a file to run as a program</td></tr>
+<tr><td><code>sudo chown $USER FILE</code></td><td>Makes you the owner of a file</td></tr>
+<tr><td><code>passwd</code></td><td>Changes your password</td></tr>
+</tbody></table>
+<h2 id="getting-help">Getting help</h2>
+<table><thead><tr><th>Command</th><th>What it does exactly</th></tr></thead><tbody>
+<tr><td><code>man COMMAND</code></td><td>Opens the full manual of a command. <code>q</code> closes it</td></tr>
+<tr><td><code>COMMAND --help</code></td><td>A short list of its options</td></tr>
+<tr><td><code>history</code></td><td>Shows the commands you typed before</td></tr>
+</tbody></table>
+<p>The <b>Up</b> key brings back your last command, and <b>Tab</b> finishes a name you started typing.</p>
+<h2 id="never-run-these">Never run these</h2>
+<p>If a website or a "helpful" stranger tells you to type one of these, don't:</p>
+<ul>
+<li><code>sudo rm -rf /</code> or <code>rm -rf ~</code> deletes the whole system, or all your files</li>
+<li><code>curl LINK | sudo bash</code> runs a stranger's script as administrator, unseen</li>
+<li><code>dd ... of=/dev/sda</code> overwrites an entire disk</li>
+<li><code>chmod -R 777 /</code> removes all protection from your system</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

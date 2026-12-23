@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Search
+Comment=Search the web without ads or tracking
+Exec=xdg-open https://search.dsnakes.com/
+Icon=dsnakes-search
+Categories=Network;WebBrowser;
+Keywords=dsnakes;search;web;
+StartupNotify=true

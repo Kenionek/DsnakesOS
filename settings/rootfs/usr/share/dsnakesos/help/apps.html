@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Installing apps - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Search all guides" aria-label="Search all guides"><a href="index.html">Start here</a><a href="windows.html">Coming from Windows</a><a href="apps.html" class=on>Installing apps</a><a href="windows-programs.html">Using Windows programs</a><a href="gaming.html">Gaming guide</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="dsnakes.html">DSnakes on your PC</a><a href="safety.html">Safety and backups</a><a href="fix.html">Fix a problem</a><a href="commands.html">Command guide</a><a href="install.html">Install DsnakesOS</a></nav>
+<main><h1>Installing apps</h1>
+<h2 id="the-easy-ways">The easy ways</h2>
+<ul>
+<li><b>DSnakes Hello &gt; App packs</b>: everything for gamers, streamers, YouTubers, students, coders and more. Take all of it, or only what you like.</li>
+<li><b>DSnakes Hello &gt; Get apps</b>: tick popular apps and install them all at once.</li>
+<li><b>Find my Windows app</b> (in Start): type what you used on Windows and see what to use here.</li>
+<li><b>App store</b> (Discover): search for anything else, read reviews, and remove apps again.</li>
+</ul>
+<p>Both keep your apps up to date together with the system.</p>
+<h2 id="the-app-isn-t-there">The app isn't there</h2>
+<p>Try these in order. Higher in the list is safer.</p>
+<ul>
+<li>Search the App store for another name. Some apps have a slightly different one here.</li>
+<li>Use the website. Many programs, such as Microsoft Office and Canva, work fully in the browser. <b>Websites as apps</b> in Start gives a site its own icon and window.</li>
+<li>Does the maker offer an <b>AppImage</b>? Download it, right-click &gt; Properties &gt; Permissions, and allow it to run. Then double-click it.</li>
+<li>Is there only a Windows version? See <a href="windows-programs.html">Using Windows programs</a>.</li>
+<li>Look in the <b>AUR</b>, a large collection made by users. Type <code>paru NAME</code> in Konsole. Nobody checks these for you, so only install what others clearly use.</li>
+</ul>
+<h2 id="which-file-to-download">Which file to download</h2>
+<table><thead><tr><th>The website offers</th><th>Can I use it?</th></tr></thead><tbody>
+<tr><td>Flatpak or Flathub</td><td>Yes, it opens in the App store</td></tr>
+<tr><td>AppImage</td><td>Yes, allow it to run first</td></tr>
+<tr><td><code>.exe</code> or <code>.msi</code></td><td>Often, through Windows support</td></tr>
+<tr><td><code>.deb</code> or <code>.rpm</code></td><td>No, those are for Ubuntu and Fedora. Look in the App store or AUR</td></tr>
+<tr><td><code>.tar.gz</code></td><td>Sometimes. Unpack it and read the file named README</td></tr>
+</tbody></table>
+<h2 id="onedrive-and-google-drive">OneDrive and Google Drive</h2>
+<p>Open Settings &gt; Apps, and choose <b>Connect</b> at OneDrive or Google Drive. You sign in on Microsoft's or Google's own page. After that your files are in a folder in the file manager.</p>
+<ul>
+<li>A file is downloaded when you open it, so you need internet.</li>
+<li>The key to your drive is kept in your own folder on this PC. Use <b>Disconnect a cloud drive</b> before you give the PC away.</li>
+</ul>
+<h2 id="removing-an-app">Removing an app</h2>
+<p>Open the App store &gt; Installed, and choose Remove. Windows programs are removed in Settings &gt; Windows apps.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

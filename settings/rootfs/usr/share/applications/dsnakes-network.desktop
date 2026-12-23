@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Network
+Comment=The home of the DSnakes Network
+Exec=xdg-open https://dsnakes.com/
+Icon=dsnakes
+Categories=Network;
+Keywords=dsnakes;home;
+StartupNotify=true

@@ -1,0 +1,69 @@
+# Changelog
+
+Tracks what actually changed between DsnakesOS ISO builds — kernel, package
+list, and shell customizations — so someone reinstalling or upgrading can see
+what's different before they do it. Follows the spirit of
+[Keep a Changelog](https://keepachangelog.com/); dates are UTC.
+
+There is no public release yet.
+
+## Unreleased (0.2.0)
+
+- **Fixed: DsnakesOS now survives installation.** Before, only the live USB was customised and an installed PC was plain CachyOS.
+- **Fixed:** the Windows Mode desktop was never applied (wrong setting name), `.exe` files didn't open with Wine (outdated file type), and .NET support was switched off in new Wine setups.
+- DSnakes Social, Games and News on the taskbar; Search, Tools and Music in the Start menu.
+- **DSnakes Start menu**, laid out like Windows 11: search on top, pinned apps, all apps, today on DSnakes, power at the bottom. Right-click Start for Task Manager, Disk Management and the terminal. KDE's own menu is still there: right-click Start > Show Alternatives.
+- **Settings**: everyday settings under names Windows users know, one search box, and about 140 items. Pages for privacy, accessibility, updates and backup, and an Advanced page with kernels, drivers, disks, firewall, encrypted DNS, services, scheduled tasks, logs and repair tools.
+- **Windows apps** page and tool: install, remove, extra parts, reset. Wine is now retried during installation and offered again if it's missing.
+- **Command guide** (`docs/guide/commands.md`, also in the Start menu): the most used commands, what each does, and their Windows equivalents.
+- **DSnakes Today** on the desktop: game of the day and the latest DSnakes News, in six languages.
+- DSnakes lock screen, and the snake greets you in the terminal.
+- Start menu search offers DSnakes Search below your apps and files.
+- Firefox starts with DSnakes Search, home page and bookmarks.
+- Optional DSnakes account (with two-step login) and clickable desktop notifications.
+- **DSnakes Hello**, our own welcome app instead of CachyOS Hello: choose your look, tick apps and install them in one go, gaming, Windows apps, and a PC check-up that finds common problems. It opens the first time you sign in.
+- **Move in from Windows** copies your files from a Windows disk without changing it.
+- **Game Mode** (Meta+Shift+G): full speed, no pop-ups, no screen lock.
+- Type the name of a DSnakes game in Start to play it.
+- A weekly check-up that only speaks up when something needs attention.
+- TeamSpeak 6 in Get apps, from Flathub.
+- **Help pages** that work offline, with one search box: coming from Windows, apps, Windows programs, gaming, shortcuts, safety, fixing problems, commands and installing.
+- Windows shortcuts Meta+I (Settings) and Ctrl+Shift+Esc (Task Manager).
+- **DSnakes Glass**: a flat, frosted taskbar, menus and terminal with round corners, centred taskbar icons and the Inter font.
+- Social and Games use their own logos; every other app has one clean symbol. DSnakes profile pictures and four wallpapers.
+- Real DSnakes logos, new wallpaper, app icons, colours, login screen, installer and boot menu.
+- The image is packed with zstd: faster to build and to use.
+- Builds boot the image in a virtual machine and save screenshots.
+
+### Fixed (December 23, 2026)
+- An installed PC waited in the start menu for ever: the installer made an empty "CachyOS" entry, so the default was no kernel. The menu has the DSnakes picture now.
+- A driver that can't be downloaded no longer stops the installation.
+
+### Added (December 23, 2026)
+- The taskbar clock is a 24-hour clock with day/month/year, in every language.
+- DSnakes Browse 0.1.0 (a build from before its release) next to Firefox, on the taskbar and in Start.
+- App packs in Hello and in the installer.
+- Every image is now installed on an empty disk in a virtual machine before we trust it.
+- Start-up animation (a snake around the diamond) on the USB image and installed PCs, and the same while signing in.
+- DSnakes sounds.
+- Five themes: DSnakes, Gaming, Social, Diamond and Light. Our own windows, Start and DSnakes Today follow them.
+- Moving wallpaper that stands still on battery and behind windows that fill the screen. Off by default.
+- DSnakes Music, with media keys. A hidden Snake game.
+- With a DSnakes account: level and XP in Start, DSnakes Friends (messages, requests, TeamSpeak with Join), and sharing pictures or a screenshot (Meta+Alt+S).
+- "The same look on every PC".
+- An About page in DSnakes Hello: DSnakes, DsnakesOS, and thanks to CachyOS, KDE and Wine.
+- DSnakes Timer: focus time without pop-ups, a timer, and turning the PC off later. Nothing runs while it waits.
+- Lighter desktop: one switch for slower PCs. The check-up suggests it on PCs with little memory.
+- Type a Windows name in Start ("Notepad", "Control Panel") and it shows what does that here.
+- Calculator, Paint-like drawing, photos and PDF reader are installed from the start. More apps in Get apps: LocalSend, ONLYOFFICE, Heroic, ProtonUp-Qt, Haruna, Elisa, HandBrake, Calibre, FileZilla.
+- Signed update source for DsnakesOS itself, ready to be switched on.
+
+### Fixed
+- The installer did not start: Arch had a newer partitioning library than CachyOS's installer was built for. The USB now gets the matching one.
+- Ctrl+Shift+Esc did not open the Task Manager: the program was missing from the USB image.
+- "Your look" in DSnakes Hello shows what is active now.
+- The installer step now runs before the start-up files are made, so they include our start-up animation.
+
+## 0.1.0 (August 2026, test build only)
+
+- First image that built: CachyOS desktop with early DsnakesOS files on top.

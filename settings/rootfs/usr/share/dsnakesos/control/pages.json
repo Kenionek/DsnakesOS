@@ -1,0 +1,1841 @@
+[
+ {
+  "id": "home",
+  "title": "Home",
+  "icon": "go-home",
+  "text": "What most people look for first.",
+  "items": [
+   {
+    "title": "Display",
+    "text": "Screen size, resolution, refresh rate and extra monitors",
+    "icon": "preferences-desktop-display",
+    "kcm": "kcm_kscreen",
+    "words": "monitor screen resolution brightness"
+   },
+   {
+    "title": "Sound",
+    "text": "Speakers, microphone and volume",
+    "icon": "preferences-desktop-sound",
+    "kcm": "kcm_pulseaudio",
+    "words": "audio volume microphone headset"
+   },
+   {
+    "title": "Wi-Fi and internet",
+    "text": "Connect to a network, VPN and cable",
+    "icon": "preferences-system-network",
+    "kcm": "kcm_networkmanagement",
+    "words": "wifi wlan vpn ethernet"
+   },
+   {
+    "title": "Bluetooth",
+    "text": "Connect headphones, controllers and phones",
+    "icon": "preferences-system-bluetooth",
+    "kcm": "kcm_bluetooth",
+    "words": "headset controller"
+   },
+   {
+    "title": "Wallpaper",
+    "text": "Choose another background, DSnakes or your own",
+    "icon": "preferences-desktop-wallpaper",
+    "kcm": "kcm_wallpaper",
+    "words": "background picture"
+   },
+   {
+    "title": "Updates and apps",
+    "text": "Update everything, and find new apps",
+    "icon": "system-software-update",
+    "run": [
+     "plasma-discover",
+     "--mode",
+     "update"
+    ],
+    "button": "Open",
+    "words": "update upgrade store install"
+   },
+   {
+    "title": "Windows apps",
+    "text": "Install and manage programs made for Windows",
+    "icon": "dsnakes-windows",
+    "run": [
+     "dsnakesos-control",
+     "windows"
+    ],
+    "button": "Open",
+    "words": "exe msi wine"
+   }
+  ]
+ },
+ {
+  "id": "system",
+  "title": "System",
+  "icon": "computer",
+  "text": "Screen, power and the PC itself.",
+  "items": [
+   {
+    "title": "Display",
+    "text": "Screen size, resolution, refresh rate and extra monitors",
+    "icon": "preferences-desktop-display",
+    "kcm": "kcm_kscreen",
+    "words": ""
+   },
+   {
+    "title": "Night light",
+    "text": "Warmer colours in the evening, easier on your eyes",
+    "icon": "redshift-status-on",
+    "kcm": "kcm_nightlight",
+    "words": "blue light"
+   },
+   {
+    "title": "Notifications",
+    "text": "Which apps may interrupt you, and do not disturb",
+    "icon": "preferences-desktop-notification-bell",
+    "kcm": "kcm_notifications",
+    "words": "focus"
+   },
+   {
+    "title": "Power and battery",
+    "text": "When the screen turns off and the PC sleeps",
+    "icon": "preferences-system-power-management",
+    "kcm": "kcm_powerdevilprofilesconfig",
+    "words": "sleep battery energy"
+   },
+   {
+    "title": "Lighter desktop",
+    "text": "For slower PCs: no blur, no animations and no moving wallpaper",
+    "icon": "speedometer",
+    "check": [
+     "dsnakesos-light",
+     "status"
+    ],
+    "on": [
+     "dsnakesos-light",
+     "on"
+    ],
+    "off": [
+     "dsnakesos-light",
+     "off"
+    ],
+    "words": "slow fast speed performance lag memory old laptop"
+   },
+   {
+    "title": "Mouse",
+    "text": "Speed, buttons and scrolling",
+    "icon": "preferences-desktop-mouse",
+    "kcm": "kcm_mouse",
+    "words": "pointer cursor"
+   },
+   {
+    "title": "Touchpad",
+    "text": "Tapping, gestures and scrolling",
+    "icon": "preferences-desktop-touchpad",
+    "kcm": "kcm_touchpad",
+    "words": "laptop"
+   },
+   {
+    "title": "Keyboard",
+    "text": "Layout, languages and repeat speed",
+    "icon": "preferences-desktop-keyboard",
+    "kcm": "kcm_keyboard",
+    "words": "typing layout"
+   },
+   {
+    "title": "Shortcuts",
+    "text": "Which keys do what, for every app",
+    "icon": "preferences-desktop-keyboard-shortcut",
+    "kcm": "kcm_keys",
+    "words": "hotkey keybinding"
+   },
+   {
+    "title": "On-screen keyboard",
+    "text": "For touch screens",
+    "icon": "input-keyboard-virtual",
+    "kcm": "kcm_virtualkeyboard",
+    "words": "touch tablet"
+   },
+   {
+    "title": "Touch screen",
+    "text": "Gestures from the edges of the screen",
+    "icon": "preferences-desktop-touchscreen",
+    "kcm": "kcm_kwintouchscreen",
+    "words": "touch"
+   },
+   {
+    "title": "Drawing tablet",
+    "text": "Pen pressure, buttons and area",
+    "icon": "preferences-desktop-tablet",
+    "kcm": "kcm_tablet",
+    "words": "wacom pen"
+   },
+   {
+    "title": "Printers",
+    "text": "Add and manage printers",
+    "icon": "preferences-devices-printer",
+    "kcm": "kcm_printer_manager",
+    "words": "print scan"
+   },
+   {
+    "title": "Phone link",
+    "text": "Share files, notifications and the clipboard with your phone (KDE Connect)",
+    "icon": "kdeconnect",
+    "run": [
+     "kdeconnect-app"
+    ],
+    "button": "Open",
+    "words": "android iphone phone"
+   },
+   {
+    "title": "Windows and desktops",
+    "text": "How windows move, snap and get focus",
+    "icon": "preferences-system-windows",
+    "kcm": "kcm_kwinoptions",
+    "words": "window title bar snap"
+   },
+   {
+    "title": "Virtual desktops",
+    "text": "Several desktops to spread your windows over",
+    "icon": "preferences-desktop-virtual",
+    "kcm": "kcm_kwin_virtualdesktops",
+    "words": "workspace"
+   },
+   {
+    "title": "Alt+Tab",
+    "text": "How switching between windows looks",
+    "icon": "preferences-system-tabbox",
+    "kcm": "kcm_kwin_taskswitching",
+    "words": "switch"
+   },
+   {
+    "title": "Screen edges and corners",
+    "text": "What happens when you push the mouse into a corner",
+    "icon": "preferences-desktop-gestures-screenedges",
+    "kcm": "kcm_kwinscreenedges",
+    "words": "hot corner"
+   },
+   {
+    "title": "File search",
+    "text": "Which folders are searched from the Start menu",
+    "icon": "baloo",
+    "kcm": "kcm_baloofile",
+    "words": "index"
+   },
+   {
+    "title": "Date and time",
+    "text": "Clock, time zone and automatic time",
+    "icon": "preferences-system-time",
+    "kcm": "kcm_clock",
+    "words": "timezone"
+   },
+   {
+    "title": "Language and region",
+    "text": "Language, dates, numbers and currency",
+    "icon": "preferences-desktop-locale",
+    "kcm": "kcm_regionandlang",
+    "words": "translate"
+   },
+   {
+    "title": "About this PC",
+    "text": "Processor, memory, graphics and version",
+    "icon": "hwinfo",
+    "kcm": "kcm_about-distro",
+    "words": "specs version hardware"
+   }
+  ]
+ },
+ {
+  "id": "look",
+  "title": "Personalise",
+  "icon": "preferences-desktop-theme",
+  "text": "Make it yours.",
+  "items": [
+   {
+    "title": "Wallpaper",
+    "text": "DSnakes wallpapers or your own picture",
+    "icon": "preferences-desktop-wallpaper",
+    "kcm": "kcm_wallpaper",
+    "words": "background"
+   },
+   {
+    "title": "Quick look switcher",
+    "text": "Themes, wallpaper, accent colour and taskbar in one place",
+    "icon": "dsnakes",
+    "run": [
+     "dsnakesos-hello",
+     "look"
+    ],
+    "button": "Open",
+    "words": "taskbar left centre size small large accent theme neon gaming light dark live moving wallpaper"
+   },
+   {
+    "title": "Colours",
+    "text": "Light, dark and accent colour",
+    "icon": "preferences-desktop-color",
+    "kcm": "kcm_colors",
+    "words": "dark mode light accent"
+   },
+   {
+    "title": "Complete themes",
+    "text": "Change the whole look at once",
+    "icon": "preferences-desktop-theme-global",
+    "kcm": "kcm_lookandfeel",
+    "words": "theme"
+   },
+   {
+    "title": "Taskbar and menu style",
+    "text": "DSnakes Glass and other styles",
+    "icon": "preferences-desktop-plasma-theme",
+    "kcm": "kcm_desktoptheme",
+    "words": "glass transparent"
+   },
+   {
+    "title": "Fonts",
+    "text": "Letter type and size",
+    "icon": "preferences-desktop-font",
+    "kcm": "kcm_fonts",
+    "words": "text size"
+   },
+   {
+    "title": "Icons",
+    "text": "Another set of icons",
+    "icon": "preferences-desktop-icons",
+    "kcm": "kcm_icons",
+    "words": ""
+   },
+   {
+    "title": "Mouse pointer",
+    "text": "Pointer look and size",
+    "icon": "preferences-cursors",
+    "kcm": "kcm_cursortheme",
+    "words": "cursor"
+   },
+   {
+    "title": "Animations and effects",
+    "text": "Speed of animations, blur, and extras such as wobbly windows",
+    "icon": "preferences-desktop-effects",
+    "kcm": "kcm_kwin_effects",
+    "words": "blur wobbly transparency"
+   },
+   {
+    "title": "Window borders",
+    "text": "Title bar and window buttons",
+    "icon": "preferences-desktop-theme-windowdecorations",
+    "kcm": "kcm_kwindecoration",
+    "words": "minimise close button"
+   },
+   {
+    "title": "Sounds",
+    "text": "Sounds for messages and events",
+    "icon": "preferences-desktop-sound",
+    "kcm": "kcm_soundtheme",
+    "words": "mute bell"
+   },
+   {
+    "title": "Start-up screen",
+    "text": "The picture while you sign in",
+    "icon": "preferences-system-splash",
+    "kcm": "kcm_splashscreen",
+    "words": "splash"
+   },
+   {
+    "title": "Sign-in screen",
+    "text": "The screen where you choose your user",
+    "icon": "preferences-system-login",
+    "kcm": "kcm_plasmalogin",
+    "words": "login"
+   },
+   {
+    "title": "Lock screen",
+    "text": "Picture and when the PC locks",
+    "icon": "preferences-desktop-user-password",
+    "kcm": "kcm_screenlocker",
+    "words": "password"
+   },
+   {
+    "title": "Back to the DSnakes look",
+    "text": "Restores the DSnakes taskbar, colours and Start menu. Your files stay; widgets you added are removed",
+    "icon": "edit-undo",
+    "terminal": "plasma-apply-lookandfeel -a org.dsnakes.windowsmode --resetLayout",
+    "button": "Restore",
+    "words": "reset default broken taskbar",
+    "ask": "Put the taskbar, colours and desktop back to how DsnakesOS came? Widgets and panels you added will be removed. Your files and apps are not touched."
+   }
+  ]
+ },
+ {
+  "id": "apps",
+  "title": "Apps",
+  "icon": "preferences-desktop-default-applications",
+  "text": "Get apps and choose what opens what.",
+  "items": [
+   {
+    "title": "App store",
+    "text": "Find, install and remove apps",
+    "icon": "plasmadiscover",
+    "run": [
+     "plasma-discover"
+    ],
+    "button": "Open",
+    "words": "install uninstall remove software"
+   },
+   {
+    "title": "Find my Windows app",
+    "text": "Type what you used on Windows and see what to use here",
+    "icon": "dsnakes-windows",
+    "run": [
+     "dsnakesos-instead"
+    ],
+    "button": "Open",
+    "words": "alternative replacement office photoshop word excel"
+   },
+   {
+    "title": "Websites as apps",
+    "text": "Give a website its own icon and window, such as Office, WhatsApp or DSnakes Social",
+    "icon": "internet-web-browser",
+    "run": [
+     "dsnakesos-webapps"
+    ],
+    "button": "Open",
+    "words": "web app pwa shortcut teams outlook"
+   },
+   {
+    "title": "OneDrive",
+    "text": "See your OneDrive files in the file manager",
+    "icon": "folder-cloud",
+    "terminal": "dsnakesos-cloud add onedrive",
+    "button": "Connect",
+    "words": "cloud microsoft sync"
+   },
+   {
+    "title": "Google Drive",
+    "text": "See your Google Drive files in the file manager",
+    "icon": "folder-cloud",
+    "terminal": "dsnakesos-cloud add drive",
+    "button": "Connect",
+    "words": "cloud sync"
+   },
+   {
+    "title": "Disconnect a cloud drive",
+    "text": "Takes OneDrive or Google Drive off this PC. Your files stay online",
+    "icon": "folder-cloud",
+    "terminal": "dsnakesos-cloud remove",
+    "button": "Choose",
+    "words": "onedrive google drive remove"
+   },
+   {
+    "title": "Default apps",
+    "text": "Which browser, mail and video app opens by itself",
+    "icon": "preferences-desktop-default-applications",
+    "kcm": "kcm_componentchooser",
+    "words": "browser default"
+   },
+   {
+    "title": "Start with the PC",
+    "text": "Apps that open when you sign in",
+    "icon": "preferences-desktop-launch-feedback",
+    "kcm": "kcm_autostart",
+    "words": "startup autostart boot"
+   },
+   {
+    "title": "App permissions",
+    "text": "What store apps may see and use",
+    "icon": "preferences-desktop-privacy",
+    "kcm": "kcm_app-permissions",
+    "words": "flatpak privacy camera"
+   },
+   {
+    "title": "Task Manager",
+    "text": "See what is running and close apps that hang",
+    "icon": "utilities-system-monitor",
+    "run": [
+     "plasma-systemmonitor"
+    ],
+    "button": "Open",
+    "words": "kill process cpu memory"
+   },
+   {
+    "title": "DSnakes Timer",
+    "text": "Focus time, a timer, and turn off the PC later",
+    "icon": "dsnakes-timer",
+    "run": [
+     "dsnakesos-timer"
+    ],
+    "button": "Open",
+    "words": "alarm clock focus shutdown pomodoro"
+   }
+  ]
+ },
+ {
+  "id": "windows",
+  "title": "Windows apps",
+  "icon": "dsnakes-windows",
+  "text": "Most everyday programs and many games work. Programs with their own drivers, and games with strict anti-cheat, usually don't.",
+  "items": [
+   {
+    "title": "Move in from Windows",
+    "text": "Copies documents, pictures and more from a Windows disk in this PC. The Windows disk is only read",
+    "icon": "folder-download",
+    "run": [
+     "dsnakesos-move-in"
+    ],
+    "button": "Start",
+    "words": "migrate import files ntfs onedrive transfer"
+   },
+   {
+    "title": "Is there a version for DsnakesOS?",
+    "text": "Many Windows programs are made for Linux too, and those work best",
+    "icon": "dsnakes-windows",
+    "run": [
+     "dsnakesos-instead"
+    ],
+    "button": "Look",
+    "words": "alternative native"
+   },
+   {
+    "title": "Install a Windows program",
+    "text": "Choose an .exe or .msi file. Double-clicking one does the same",
+    "icon": "document-open",
+    "run": [
+     "dsnakesos-windows",
+     "open"
+    ],
+    "button": "Choose file",
+    "words": "exe msi setup"
+   },
+   {
+    "title": "Remove a Windows program",
+    "text": "The familiar list of installed programs",
+    "icon": "edit-delete",
+    "run": [
+     "dsnakesos-windows",
+     "remove"
+    ],
+    "button": "Open",
+    "words": "uninstall programs features"
+   },
+   {
+    "title": "Your C: drive",
+    "text": "Files of your Windows programs",
+    "icon": "drive-harddisk",
+    "run": [
+     "dsnakesos-windows",
+     "drive"
+    ],
+    "button": "Open",
+    "words": "program files"
+   },
+   {
+    "title": "Extra parts",
+    "text": "Some programs need extra Microsoft parts, such as .NET or Visual C++",
+    "icon": "package-x-generic",
+    "run": [
+     "dsnakesos-windows",
+     "parts"
+    ],
+    "button": "Open",
+    "words": "dotnet vcredist directx winetricks"
+   },
+   {
+    "title": "Windows version and graphics",
+    "text": "Which Windows version programs see, scaling and drives",
+    "icon": "configure",
+    "run": [
+     "dsnakesos-windows",
+     "settings"
+    ],
+    "button": "Open",
+    "words": "winecfg dpi"
+   },
+   {
+    "title": "Will my program work?",
+    "text": "Look it up in the Wine database",
+    "icon": "help-about",
+    "run": [
+     "xdg-open",
+     "https://appdb.winehq.org/"
+    ],
+    "button": "Open",
+    "words": "compatibility"
+   },
+   {
+    "title": "Will my game work?",
+    "text": "Look it up on ProtonDB",
+    "icon": "input-gaming",
+    "run": [
+     "xdg-open",
+     "https://www.protondb.com/"
+    ],
+    "button": "Open",
+    "words": "steam proton compatibility"
+   },
+   {
+    "title": "A real Windows inside a window",
+    "text": "For the few programs that need it. WinBoat downloads and runs a full Windows: about 32 GB of space, and you need your own Windows licence",
+    "icon": "computer",
+    "terminal": "sudo pacman -Syu --needed winboat docker docker-compose && sudo systemctl enable --now docker.socket && sudo usermod -aG docker \"$USER\" && echo && echo 'Restart the PC, then open WinBoat from the Start menu.'",
+    "button": "Install",
+    "words": "winboat virtual machine office adobe",
+    "ask": "This installs WinBoat and Docker, and lets your user manage Docker, which gives programs you run a way to become administrator. Continue?"
+   },
+   {
+    "title": "Start over",
+    "text": "Removes all Windows programs and their settings, if something is badly broken",
+    "icon": "edit-clear-all",
+    "run": [
+     "dsnakesos-windows",
+     "reset"
+    ],
+    "button": "Reset",
+    "words": "broken repair"
+   }
+  ]
+ },
+ {
+  "id": "games",
+  "title": "Gaming",
+  "icon": "input-gaming",
+  "text": "Steam, controllers and speed.",
+  "items": [
+   {
+    "title": "DSnakes Games",
+    "text": "Play in your browser, with leaderboards and achievements",
+    "icon": "dsnakes-games",
+    "run": [
+     "xdg-open",
+     "https://games.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": ""
+   },
+   {
+    "title": "Set up gaming",
+    "text": "Installs Steam, Proton for Windows games, and game launchers",
+    "icon": "steam",
+    "terminal": "sudo pacman -Syu --needed cachyos-gaming-meta cachyos-gaming-applications",
+    "button": "Install",
+    "words": "steam proton lutris heroic"
+   },
+   {
+    "title": "Game Mode",
+    "text": "Full speed, no pop-ups, no screen lock and no night light, until you turn it off. Also with Meta+Shift+G",
+    "icon": "dsnakes-gamemode",
+    "check": [
+     "systemctl",
+     "--user",
+     "--quiet",
+     "is-active",
+     "dsnakesos-gamemode"
+    ],
+    "on": [
+     "dsnakesos-gamemode",
+     "on"
+    ],
+    "off": [
+     "dsnakesos-gamemode",
+     "off"
+    ],
+    "words": "fps performance do not disturb"
+   },
+   {
+    "title": "Game controllers",
+    "text": "Test and calibrate controllers",
+    "icon": "input-gamepad",
+    "kcm": "kcm_gamecontroller",
+    "words": "joystick xbox playstation"
+   },
+   {
+    "title": "Highest performance",
+    "text": "Everything at full speed. Uses more power and makes more noise",
+    "icon": "speedometer",
+    "check": [
+     "sh",
+     "-c",
+     "[ \"$(powerprofilesctl get)\" = performance ]"
+    ],
+    "on": [
+     "powerprofilesctl",
+     "set",
+     "performance"
+    ],
+    "off": [
+     "powerprofilesctl",
+     "set",
+     "balanced"
+    ],
+    "words": "fast fps speed"
+   },
+   {
+    "title": "Will my game work?",
+    "text": "Look it up on ProtonDB",
+    "icon": "input-gaming",
+    "run": [
+     "xdg-open",
+     "https://www.protondb.com/"
+    ],
+    "button": "Open",
+    "words": "steam proton compatibility"
+   },
+   {
+    "title": "Will online play work?",
+    "text": "Which games allow Linux in their anti-cheat",
+    "icon": "security-medium",
+    "run": [
+     "xdg-open",
+     "https://areweanticheatyet.com/"
+    ],
+    "button": "Open",
+    "words": "eac battleye anticheat valorant"
+   },
+   {
+    "title": "Anti-cheat setup",
+    "text": "For games that use Easy Anti-Cheat. Needs Secure Boot, explains each step and asks first",
+    "icon": "security-high",
+    "terminal": "sudo eac-setup",
+    "button": "Start",
+    "words": "eac secure boot"
+   },
+   {
+    "title": "Better use of graphics memory",
+    "text": "Gives the game you're playing priority on cards with little memory",
+    "icon": "video-display",
+    "terminal": "sudo pacman -Syu --needed dmemcg-booster plasma-foreground-booster",
+    "button": "Install",
+    "words": "vram fps stutter"
+   },
+   {
+    "title": "Show frames per second",
+    "text": "Installs MangoHud. In Steam, set a game's launch options to: mangohud %command%",
+    "icon": "speedometer",
+    "terminal": "sudo pacman -Syu --needed mangohud goverlay",
+    "button": "Install",
+    "words": "fps overlay mangohud afterburner"
+   },
+   {
+    "title": "Is the graphics driver working?",
+    "text": "Shows which card and driver games will use",
+    "icon": "video-display",
+    "terminal": "vulkaninfo --summary 2>/dev/null || sudo pacman -S --needed vulkan-tools",
+    "button": "Show",
+    "words": "vulkan nvidia amd"
+   }
+  ]
+ },
+ {
+  "id": "network",
+  "title": "DSnakes Network",
+  "icon": "dsnakes",
+  "text": "Social, games, news and your account.",
+  "items": [
+   {
+    "title": "DSnakes account",
+    "text": "Optional. Your level in Start, and notifications, friends and messages on this PC",
+    "icon": "dsnakes",
+    "run": [
+     "dsnakesos-account"
+    ],
+    "button": "Open",
+    "words": "login sign in social"
+   },
+   {
+    "title": "DSnakes Friends",
+    "text": "Messages, friend requests, who is on TeamSpeak and who is live",
+    "icon": "dsnakes-friends",
+    "run": [
+     "dsnakesos-friends"
+    ],
+    "button": "Open",
+    "words": "chat messages teamspeak voice"
+   },
+   {
+    "title": "Remind me of my Daily streak",
+    "text": "One message in the evening, only when you would lose your DSnakes Daily streak",
+    "icon": "dsnakes-games",
+    "check": [
+     "dsnakesos-notify-sync",
+     "reminder",
+     "status"
+    ],
+    "on": [
+     "dsnakesos-notify-sync",
+     "reminder",
+     "on"
+    ],
+    "off": [
+     "dsnakesos-notify-sync",
+     "reminder",
+     "off"
+    ],
+    "words": "puzzle notification"
+   },
+   {
+    "title": "Share a screenshot",
+    "text": "Pick a part of the screen and post it on DSnakes Social. Also with Meta+Alt+S, or right-click a picture",
+    "icon": "dsnakes-social",
+    "run": [
+     "dsnakesos-share",
+     "--screenshot"
+    ],
+    "button": "Start",
+    "words": "post picture upload"
+   },
+   {
+    "title": "The same look on every PC",
+    "text": "Keeps your theme, wallpaper, taskbar and pinned apps the same on PCs with your DSnakes account",
+    "icon": "dsnakes",
+    "check": [
+     "dsnakesos-sync",
+     "status"
+    ],
+    "on": [
+     "dsnakesos-sync",
+     "on"
+    ],
+    "off": [
+     "dsnakesos-sync",
+     "off"
+    ],
+    "words": "sync synchronise cloud"
+   },
+   {
+    "title": "DSnakes Social",
+    "text": "Posts, friends and messages",
+    "icon": "dsnakes-social",
+    "run": [
+     "xdg-open",
+     "https://social.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": ""
+   },
+   {
+    "title": "DSnakes Games",
+    "text": "Play in your browser, with leaderboards and achievements",
+    "icon": "dsnakes-games",
+    "run": [
+     "xdg-open",
+     "https://games.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": ""
+   },
+   {
+    "title": "DSnakes News",
+    "text": "Headlines in your language",
+    "icon": "dsnakes-news",
+    "run": [
+     "xdg-open",
+     "https://news.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": ""
+   },
+   {
+    "title": "DSnakes Search",
+    "text": "Search the web. Also built into the Start menu",
+    "icon": "dsnakes-search",
+    "run": [
+     "xdg-open",
+     "https://search.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": ""
+   },
+   {
+    "title": "DSnakes Tools",
+    "text": "Handy tools in your browser",
+    "icon": "dsnakes-tools",
+    "run": [
+     "xdg-open",
+     "https://tools.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": ""
+   },
+   {
+    "title": "DSnakes Music",
+    "text": "Songs shared on DSnakes, in their own player",
+    "icon": "dsnakes-music",
+    "run": [
+     "dsnakesos-music"
+    ],
+    "button": "Open",
+    "words": "kenionek songs player"
+   },
+   {
+    "title": "Account and privacy",
+    "text": "Password, two-step login and your data",
+    "icon": "preferences-desktop-user",
+    "run": [
+     "xdg-open",
+     "https://account.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": "2fa delete export"
+   }
+  ]
+ },
+ {
+  "id": "account",
+  "title": "Accounts",
+  "icon": "system-users",
+  "text": "You, and others who use this PC.",
+  "items": [
+   {
+    "title": "DSnakes account",
+    "text": "Optional. Get your DSnakes notifications on this PC",
+    "icon": "dsnakes",
+    "run": [
+     "dsnakesos-account"
+    ],
+    "button": "Open",
+    "words": "login sign in social"
+   },
+   {
+    "title": "Your name, picture and password",
+    "text": "And add other people",
+    "icon": "system-users",
+    "kcm": "kcm_users",
+    "words": "user password family"
+   },
+   {
+    "title": "Screen lock",
+    "text": "When this PC asks for your password",
+    "icon": "preferences-desktop-user-password",
+    "kcm": "kcm_screenlocker",
+    "words": "lock"
+   },
+   {
+    "title": "Saved passwords",
+    "text": "Passwords your apps remember",
+    "icon": "kwalletmanager",
+    "run": [
+     "kwalletmanager"
+    ],
+    "button": "Open",
+    "words": "wallet"
+   }
+  ]
+ },
+ {
+  "id": "privacy",
+  "title": "Privacy and safety",
+  "icon": "preferences-security",
+  "text": "What this PC shares, and who gets in.",
+  "items": [
+   {
+    "title": "Firewall",
+    "text": "Blocks connections from outside that you did not ask for",
+    "icon": "security-high",
+    "check": [
+     "systemctl",
+     "is-active",
+     "--quiet",
+     "ufw"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "firewall-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "firewall-off"
+    ],
+    "words": "ufw ports"
+   },
+   {
+    "title": "Encrypted DNS",
+    "text": "Hides which website names you look up from your provider, using Quad9 and Cloudflare. Turn it off if a hotel or train Wi-Fi sign-in page won't open",
+    "icon": "preferences-system-network-server",
+    "check": [
+     "test",
+     "-e",
+     "/etc/systemd/resolved.conf.d/90-dsnakesos-dns.conf"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "dns-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "dns-off"
+    ],
+    "words": "dns over tls privacy cloudflare quad9"
+   },
+   {
+    "title": "Recent files",
+    "text": "Whether opened files are remembered, and for how long",
+    "icon": "document-open-recent",
+    "kcm": "kcm_recentFiles",
+    "words": "history activity"
+   },
+   {
+    "title": "App permissions",
+    "text": "What store apps may see and use",
+    "icon": "preferences-desktop-privacy",
+    "kcm": "kcm_app-permissions",
+    "words": "flatpak camera microphone"
+   },
+   {
+    "title": "Usage reports to KDE",
+    "text": "Off unless you turn it on. DsnakesOS itself sends nothing",
+    "icon": "preferences-desktop-feedback",
+    "kcm": "kcm_feedback",
+    "words": "telemetry tracking"
+   },
+   {
+    "title": "Screen lock",
+    "text": "When this PC asks for your password",
+    "icon": "preferences-desktop-user-password",
+    "kcm": "kcm_screenlocker",
+    "words": "lock"
+   },
+   {
+    "title": "Password store",
+    "text": "Where apps keep passwords (KWallet)",
+    "icon": "kwalletmanager",
+    "kcm": "kcm_kwallet",
+    "words": "wallet keyring"
+   },
+   {
+    "title": "Stay safe",
+    "text": "Passwords, scams, updates and backups in plain language",
+    "icon": "help-contents",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/safety.html"
+    ],
+    "button": "Read",
+    "words": "virus antivirus scam"
+   }
+  ]
+ },
+ {
+  "id": "updates",
+  "title": "Updates and backup",
+  "icon": "system-software-update",
+  "text": "Keep the PC current, and your files safe.",
+  "items": [
+   {
+    "title": "Install updates",
+    "text": "System and apps together",
+    "icon": "system-software-update",
+    "run": [
+     "plasma-discover",
+     "--mode",
+     "update"
+    ],
+    "button": "Open",
+    "words": "update upgrade"
+   },
+   {
+    "title": "PC check-up",
+    "text": "Looks at updates, disk space, firewall and services",
+    "icon": "security-high",
+    "run": [
+     "dsnakesos-hello",
+     "check"
+    ],
+    "button": "Check",
+    "words": "health scan"
+   },
+   {
+    "title": "Weekly check-up",
+    "text": "Looks once a week, and only tells you when something needs attention",
+    "icon": "appointment-soon",
+    "check": [
+     "systemctl",
+     "--user",
+     "--quiet",
+     "is-active",
+     "dsnakesos-checkup.timer"
+    ],
+    "on": [
+     "sh",
+     "-c",
+     "systemctl --user unmask dsnakesos-checkup.timer && systemctl --user start dsnakesos-checkup.timer"
+    ],
+    "off": [
+     "systemctl",
+     "--user",
+     "mask",
+     "--now",
+     "dsnakesos-checkup.timer"
+    ],
+    "words": "reminder notification"
+   },
+   {
+    "title": "Snapshots",
+    "text": "Go back to an earlier state of the system",
+    "icon": "view-restore",
+    "run": [
+     "btrfs-assistant"
+    ],
+    "button": "Open",
+    "words": "restore backup btrfs snapper undo"
+   },
+   {
+    "title": "Move in from Windows",
+    "text": "Copies documents, pictures and more from a Windows disk in this PC. The Windows disk is only read",
+    "icon": "folder-download",
+    "run": [
+     "dsnakesos-move-in"
+    ],
+    "button": "Start",
+    "words": "migrate import files ntfs onedrive transfer"
+   },
+   {
+    "title": "Back up your files",
+    "text": "Installs Kup, which copies your files to another disk by itself. Set it up afterwards in All KDE settings > Backups",
+    "icon": "document-save-all",
+    "terminal": "sudo pacman -Syu --needed kup",
+    "button": "Install",
+    "words": "backup file history kup"
+   },
+   {
+    "title": "What changed lately?",
+    "text": "The last 40 packages that were installed, updated or removed",
+    "icon": "view-history",
+    "terminal": "grep -E ' (installed|upgraded|downgraded|removed) ' /var/log/pacman.log | tail -40",
+    "button": "Show",
+    "words": "history log"
+   },
+   {
+    "title": "Clean up",
+    "text": "Removes old downloaded packages and packages nothing needs any more. Shows the list first",
+    "icon": "edit-clear",
+    "terminal": "sudo /usr/lib/dsnakesos/admin clean",
+    "button": "Clean",
+    "words": "cache orphans free space"
+   }
+  ]
+ },
+ {
+  "id": "access",
+  "title": "Accessibility",
+  "icon": "preferences-desktop-accessibility",
+  "text": "Make the PC easier to see, hear and use.",
+  "items": [
+   {
+    "title": "Seeing, hearing and typing",
+    "text": "Screen reader, sticky keys, visual bell and more",
+    "icon": "preferences-desktop-accessibility",
+    "kcm": "kcm_access",
+    "words": "blind deaf screen reader orca"
+   },
+   {
+    "title": "Larger text",
+    "text": "Font sizes for everything",
+    "icon": "preferences-desktop-font",
+    "kcm": "kcm_fonts",
+    "words": "big size"
+   },
+   {
+    "title": "Everything larger",
+    "text": "Scale the whole screen",
+    "icon": "preferences-desktop-display",
+    "kcm": "kcm_kscreen",
+    "words": "zoom scale"
+   },
+   {
+    "title": "Magnifier and colour filters",
+    "text": "Zoom with Meta and +, and filters for colour blindness",
+    "icon": "zoom-in",
+    "kcm": "kcm_kwin_effects",
+    "words": "zoom colour blind invert"
+   },
+   {
+    "title": "Larger mouse pointer",
+    "text": "Pointer look and size",
+    "icon": "preferences-cursors",
+    "kcm": "kcm_cursortheme",
+    "words": "cursor"
+   },
+   {
+    "title": "Fewer animations",
+    "text": "Slow them down, or turn them off",
+    "icon": "preferences-desktop-effects",
+    "kcm": "kcm_animations",
+    "words": "motion"
+   }
+  ]
+ },
+ {
+  "id": "help",
+  "title": "Help",
+  "icon": "dsnakes-help",
+  "text": "Learn your way around.",
+  "items": [
+   {
+    "title": "Coming from Windows",
+    "text": "Where everything went, and what is different",
+    "icon": "help-contents",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/windows.html"
+    ],
+    "button": "Read",
+    "words": "start switch"
+   },
+   {
+    "title": "Installing apps",
+    "text": "The App store, and what to do when an app isn't there",
+    "icon": "plasmadiscover",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/apps.html"
+    ],
+    "button": "Read",
+    "words": "download exe deb rpm appimage"
+   },
+   {
+    "title": "Using Windows programs",
+    "text": "What works, what doesn't, and what to try",
+    "icon": "dsnakes-windows",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/windows-programs.html"
+    ],
+    "button": "Read",
+    "words": "exe wine"
+   },
+   {
+    "title": "Gaming guide",
+    "text": "Steam, Proton, launchers and controllers",
+    "icon": "input-gaming",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/gaming.html"
+    ],
+    "button": "Read",
+    "words": "steam"
+   },
+   {
+    "title": "Keyboard shortcuts",
+    "text": "The ones you know from Windows, and a few better ones",
+    "icon": "preferences-desktop-keyboard-shortcut",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/shortcuts.html"
+    ],
+    "button": "Read",
+    "words": "hotkeys keys"
+   },
+   {
+    "title": "DSnakes on your PC",
+    "text": "Your account, friends, music and themes",
+    "icon": "dsnakes",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/dsnakes.html"
+    ],
+    "button": "Read",
+    "words": "social account music theme"
+   },
+   {
+    "title": "Fix a problem",
+    "text": "No sound, no Wi-Fi, a black screen, failed updates",
+    "icon": "tools-report-bug",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/fix.html"
+    ],
+    "button": "Read",
+    "words": "broken error help sound wifi"
+   },
+   {
+    "title": "Safety and backups",
+    "text": "Passwords, scams, updates and backups",
+    "icon": "security-high",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/safety.html"
+    ],
+    "button": "Read",
+    "words": "virus backup"
+   },
+   {
+    "title": "Command guide",
+    "text": "The most used commands, and exactly what each one does",
+    "icon": "utilities-terminal",
+    "run": [
+     "xdg-open",
+     "/usr/share/dsnakesos/help/commands.html"
+    ],
+    "button": "Read",
+    "words": "terminal linux learn"
+   },
+   {
+    "title": "DSnakes Hello",
+    "text": "Look, apps, gaming and check-up",
+    "icon": "dsnakes",
+    "run": [
+     "dsnakesos-hello"
+    ],
+    "button": "Open",
+    "words": "welcome setup"
+   },
+   {
+    "title": "Ask the community",
+    "text": "DSnakes Social",
+    "icon": "dsnakes-social",
+    "run": [
+     "xdg-open",
+     "https://social.dsnakes.com/"
+    ],
+    "button": "Open",
+    "words": ""
+   },
+   {
+    "title": "Report a problem",
+    "text": "Collects what a helper needs to know. You see everything, and nothing is sent by itself",
+    "icon": "dsnakes-help",
+    "run": [
+     "dsnakesos-report"
+    ],
+    "button": "Open",
+    "words": "bug feedback support"
+   }
+  ]
+ },
+ {
+  "id": "advanced",
+  "title": "Advanced",
+  "icon": "applications-engineering",
+  "text": "Everything under the hood. Each item says what it does before you use it.",
+  "items": [
+   {
+    "head": "Kernel and speed"
+   },
+   {
+    "title": "Kernel manager",
+    "text": "Install other kernels or build your own, and choose how the processor divides its time (schedulers)",
+    "icon": "cachyos-kernel-manager",
+    "run": [
+     "cachyos-kernel-manager"
+    ],
+    "button": "Open",
+    "words": "kernel linux scheduler scx bore eevdf lts"
+   },
+   {
+    "title": "What slows down starting?",
+    "text": "Lists how long each part took the last time the PC started",
+    "icon": "chronometer",
+    "terminal": "systemd-analyze; echo; systemd-analyze blame | head -30",
+    "button": "Run",
+    "words": "boot time slow"
+   },
+   {
+    "title": "Processor and memory tuning",
+    "text": "Shows the current governor, scheduler, swap and huge pages",
+    "icon": "cpu",
+    "terminal": "echo 'Governor:'; cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor; echo; echo 'Scheduler:'; cat /sys/kernel/sched_ext/state 2>/dev/null; uname -r; echo; echo 'Compressed memory and swap:'; zramctl; swapon --show; echo; echo 'Huge pages:'; cat /sys/kernel/mm/transparent_hugepage/enabled",
+    "button": "Show",
+    "words": "cpu governor zram swap"
+   },
+   {
+    "title": "Smooth desktop under load",
+    "text": "Gives the app you're using more processor time than background work (ananicy)",
+    "icon": "speedometer",
+    "check": [
+     "systemctl",
+     "is-active",
+     "--quiet",
+     "ananicy-cpp"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "ananicy-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "ananicy-off"
+    ],
+    "words": "ananicy priority nice"
+   },
+   {
+    "title": "Close runaway apps before the PC freezes",
+    "text": "Ends the worst program when memory runs out (systemd-oomd)",
+    "icon": "dialog-warning",
+    "check": [
+     "systemctl",
+     "is-active",
+     "--quiet",
+     "systemd-oomd"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "oomd-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "oomd-off"
+    ],
+    "words": "memory oom freeze"
+   },
+   {
+    "title": "Automatic network tuning",
+    "text": "Adjusts network buffers while you use them (bpftune)",
+    "icon": "network-wired",
+    "check": [
+     "systemctl",
+     "is-active",
+     "--quiet",
+     "bpftune"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "bpftune-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "bpftune-off"
+    ],
+    "words": "latency speed tcp"
+   },
+   {
+    "title": "Start-up options of the kernel",
+    "text": "The options this PC started with",
+    "icon": "cpu",
+    "terminal": "cat /proc/cmdline",
+    "button": "Show",
+    "words": "cmdline grub boot parameters"
+   },
+   {
+    "title": "Kernel settings (sysctl)",
+    "text": "Every setting of the running kernel. Press q to close",
+    "icon": "cpu",
+    "terminal": "sysctl -a 2>/dev/null | less",
+    "button": "Show",
+    "words": "sysctl swappiness"
+   },
+   {
+    "head": "Hardware and drivers"
+   },
+   {
+    "title": "Graphics driver",
+    "text": "Which driver profiles fit your hardware, and which is installed",
+    "icon": "video-display",
+    "terminal": "chwd --list; echo; echo 'Installed:'; chwd --list-installed",
+    "button": "Show",
+    "words": "nvidia amd intel gpu driver"
+   },
+   {
+    "icon": "video-display",
+    "button": "Show",
+    "title": "Install missing drivers",
+    "text": "Looks at this PC and installs the drivers that belong to it",
+    "terminal": "sudo chwd --autoconfigure && sudo rm -f /var/lib/dsnakesos/drivers-missing",
+    "words": "graphics card nvidia amd driver"
+   },
+   {
+    "title": "Device information",
+    "text": "Every chip, port and sensor in this PC",
+    "icon": "hwinfo",
+    "kcm": "kcm_pci",
+    "words": "device manager pci usb"
+   },
+   {
+    "title": "USB devices",
+    "text": "Everything connected by USB",
+    "icon": "drive-removable-media-usb",
+    "terminal": "lsusb; echo; lsusb -t",
+    "button": "Show",
+    "words": "usb"
+   },
+   {
+    "title": "Loaded drivers",
+    "text": "Kernel modules in use, with their size. Press q to close",
+    "icon": "cpu",
+    "terminal": "lsmod | less",
+    "button": "Show",
+    "words": "module lsmod driver"
+   },
+   {
+    "title": "Firmware security",
+    "text": "Secure Boot, TPM and other protections",
+    "icon": "security-high",
+    "kcm": "kcm_firmware_security",
+    "words": "bios uefi tpm"
+   },
+   {
+    "title": "Firmware updates",
+    "text": "Looks for new firmware for your PC and devices, and asks before installing",
+    "icon": "system-software-update",
+    "terminal": "sudo pacman -S --needed fwupd && fwupdmgr refresh; fwupdmgr get-updates && fwupdmgr update",
+    "button": "Check",
+    "words": "bios uefi fwupd"
+   },
+   {
+    "title": "Temperatures and fans",
+    "text": "Live values, refreshed every 2 seconds",
+    "icon": "temperature-normal",
+    "terminal": "watch -n2 sensors",
+    "button": "Show",
+    "words": "heat cooling"
+   },
+   {
+    "head": "Disks"
+   },
+   {
+    "title": "Disk Management",
+    "text": "Create, resize and format partitions",
+    "icon": "partitionmanager",
+    "run": [
+     "partitionmanager"
+    ],
+    "button": "Open",
+    "words": "partition format"
+   },
+   {
+    "title": "Disk health",
+    "text": "Warns before a disk fails",
+    "icon": "drive-harddisk",
+    "kcm": "kcm_disks",
+    "words": "smart ssd"
+   },
+   {
+    "title": "What takes up space?",
+    "text": "A map of your largest folders",
+    "icon": "filelight",
+    "run": [
+     "filelight"
+    ],
+    "button": "Open",
+    "words": "full storage space"
+   },
+   {
+    "title": "Snapshots",
+    "text": "Go back to an earlier state of the system",
+    "icon": "view-restore",
+    "run": [
+     "btrfs-assistant"
+    ],
+    "button": "Open",
+    "words": "restore backup btrfs snapper undo"
+   },
+   {
+    "title": "Clean up",
+    "text": "Removes old downloaded packages and packages nothing needs any more. Shows the list first",
+    "icon": "edit-clear",
+    "terminal": "sudo /usr/lib/dsnakesos/admin clean",
+    "button": "Clean",
+    "words": "cache orphans free space"
+   },
+   {
+    "head": "Network and security"
+   },
+   {
+    "title": "Firewall",
+    "text": "Blocks connections from outside that you did not ask for",
+    "icon": "security-high",
+    "check": [
+     "systemctl",
+     "is-active",
+     "--quiet",
+     "ufw"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "firewall-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "firewall-off"
+    ],
+    "words": "ufw ports"
+   },
+   {
+    "title": "Firewall rules",
+    "text": "Open or close single ports",
+    "icon": "preferences-system-firewall",
+    "kcm": "kcm_firewall",
+    "words": "ufw ports"
+   },
+   {
+    "title": "Encrypted DNS",
+    "text": "Hides which website names you look up from your provider, using Quad9 and Cloudflare. Turn it off if a hotel or train Wi-Fi sign-in page won't open",
+    "icon": "preferences-system-network-server",
+    "check": [
+     "test",
+     "-e",
+     "/etc/systemd/resolved.conf.d/90-dsnakesos-dns.conf"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "dns-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "dns-off"
+    ],
+    "words": "dns over tls privacy cloudflare quad9"
+   },
+   {
+    "title": "Remote access (SSH)",
+    "text": "Lets you use this PC's terminal from another computer. Leave off if unsure",
+    "icon": "network-server",
+    "check": [
+     "systemctl",
+     "is-enabled",
+     "--quiet",
+     "sshd"
+    ],
+    "on": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "ssh-on"
+    ],
+    "off": [
+     "pkexec",
+     "/usr/lib/dsnakesos/admin",
+     "ssh-off"
+    ],
+    "words": "ssh server remote",
+    "ask": "Anyone on your network who knows a password of this PC can then sign in. Use a strong password. Turn on remote access?"
+   },
+   {
+    "title": "Open connections",
+    "text": "Which programs are listening on the network",
+    "icon": "network-connect",
+    "terminal": "sudo ss -tulpn",
+    "button": "Show",
+    "words": "ports netstat"
+   },
+   {
+    "title": "Network details",
+    "text": "Addresses, routes and name servers",
+    "icon": "network-wired",
+    "terminal": "ip -brief address; echo; ip route; echo; resolvectl status | head -30",
+    "button": "Show",
+    "words": "ip ipconfig gateway dns"
+   },
+   {
+    "title": "Change the name of this PC",
+    "text": "How it shows up on your network",
+    "icon": "computer",
+    "terminal": "echo \"Now: $(hostnamectl hostname)\"; read -rp 'New name (empty to keep): ' n; [ -z \"$n\" ] || hostnamectl hostname \"$n\"; hostnamectl hostname",
+    "button": "Change",
+    "words": "hostname rename computer name"
+   },
+   {
+    "head": "Services and logs"
+   },
+   {
+    "title": "Running services",
+    "text": "Background programs of the system. Press q to close",
+    "icon": "preferences-system-services",
+    "terminal": "systemctl list-units --type=service --state=running",
+    "button": "Show",
+    "words": "systemd daemon"
+   },
+   {
+    "title": "Failed services",
+    "text": "What did not start, if anything",
+    "icon": "dialog-warning",
+    "terminal": "systemctl --failed",
+    "button": "Show",
+    "words": "error broken"
+   },
+   {
+    "title": "Background programs of KDE",
+    "text": "Turn parts of the desktop on or off",
+    "icon": "preferences-system-services",
+    "kcm": "kcm_kded",
+    "words": "daemon"
+   },
+   {
+    "title": "Scheduled tasks",
+    "text": "What runs by itself, and when. Like Task Scheduler",
+    "icon": "chronometer",
+    "terminal": "systemctl list-timers --all; echo; echo 'Yours:'; systemctl --user list-timers --all",
+    "button": "Show",
+    "words": "cron timer task scheduler"
+   },
+   {
+    "title": "Warnings and errors",
+    "text": "From the system log since the PC started. Press q to close",
+    "icon": "text-x-log",
+    "terminal": "journalctl -b -p warning",
+    "button": "Show",
+    "words": "log journal crash"
+   },
+   {
+    "title": "Live log",
+    "text": "Follow the system log as it happens. Press Ctrl+C to stop",
+    "icon": "text-x-log",
+    "terminal": "journalctl -f",
+    "button": "Show",
+    "words": "log journal"
+   },
+   {
+    "head": "System files"
+   },
+   {
+    "title": "Hosts file",
+    "text": "Point website names to an address, or block them",
+    "icon": "text-x-generic",
+    "run": [
+     "kate",
+     "/etc/hosts"
+    ],
+    "button": "Edit",
+    "words": "block domain"
+   },
+   {
+    "title": "Disks at start-up (fstab)",
+    "text": "Which disks are connected when the PC starts. A mistake here can stop it from starting",
+    "icon": "text-x-generic",
+    "run": [
+     "kate",
+     "/etc/fstab"
+    ],
+    "button": "Edit",
+    "words": "mount drive"
+   },
+   {
+    "title": "Package settings (pacman)",
+    "text": "Repositories and package options",
+    "icon": "text-x-generic",
+    "run": [
+     "kate",
+     "/etc/pacman.conf"
+    ],
+    "button": "Edit",
+    "words": "repo mirror"
+   },
+   {
+    "title": "Environment variables",
+    "text": "Read when you sign in",
+    "icon": "text-x-generic",
+    "run": [
+     "kate",
+     "/etc/environment"
+    ],
+    "button": "Edit",
+    "words": "path variable"
+   },
+   {
+    "head": "Updates and repair"
+   },
+   {
+    "title": "Update from the terminal",
+    "text": "The same updates, with every detail visible",
+    "icon": "system-software-update",
+    "terminal": "sudo pacman -Syu",
+    "button": "Update",
+    "words": "pacman upgrade"
+   },
+   {
+    "title": "Find the fastest download servers",
+    "text": "Helps when updates are slow",
+    "icon": "download",
+    "terminal": "sudo cachyos-rate-mirrors",
+    "button": "Test",
+    "words": "mirror slow"
+   },
+   {
+    "title": "Check system files",
+    "text": "Compares every file with its package. No lines means all is well",
+    "icon": "dialog-ok-apply",
+    "terminal": "sudo pacman -Qkk 2>&1 | grep -v ' 0 altered files' | grep -v '^backup file' | head -60",
+    "button": "Check",
+    "words": "sfc repair integrity"
+   },
+   {
+    "title": "Repair package keys",
+    "text": "Fixes “invalid or corrupted package (PGP signature)” during updates",
+    "icon": "dialog-password",
+    "terminal": "sudo /usr/lib/dsnakesos/admin fix-keys",
+    "button": "Repair",
+    "words": "pgp signature keyring error"
+   },
+   {
+    "title": "Unlock updates",
+    "text": "Fixes “unable to lock database”, after making sure no update is running",
+    "icon": "object-unlocked",
+    "terminal": "sudo /usr/lib/dsnakesos/admin unlock",
+    "button": "Unlock",
+    "words": "db.lck lock database error"
+   },
+   {
+    "title": "Reinstall all system packages",
+    "text": "For a badly damaged system. Downloads everything again; your files and settings stay",
+    "icon": "edit-redo",
+    "terminal": "sudo pacman -Syu $(pacman -Qnq)",
+    "button": "Reinstall",
+    "words": "repair reset sfc dism",
+    "ask": "This downloads and reinstalls every package, often several GB. Your files and settings stay. Continue?"
+   },
+   {
+    "head": "More"
+   },
+   {
+    "title": "All KDE settings",
+    "text": "The complete system settings, with every option there is",
+    "icon": "preferences-system",
+    "run": [
+     "systemsettings"
+    ],
+    "button": "Open",
+    "words": "kde plasma all"
+   },
+   {
+    "title": "Rules for windows",
+    "text": "Always open an app on a certain screen, size or place",
+    "icon": "preferences-system-windows-actions",
+    "kcm": "kcm_kwinrules",
+    "words": "window rule"
+   },
+   {
+    "title": "Desktop scripts",
+    "text": "Extra window behaviour, such as tiling",
+    "icon": "preferences-system-windows-script-test",
+    "kcm": "kcm_kwin_scripts",
+    "words": "kwin tiling"
+   },
+   {
+    "title": "Settings files",
+    "text": "The folder with all your settings files",
+    "icon": "folder-hidden",
+    "run": [
+     "sh",
+     "-c",
+     "xdg-open ~/.config"
+    ],
+    "button": "Open",
+    "words": "config dotfiles"
+   }
+  ]
+ },
+ {
+  "id": "live",
+  "hidden": true,
+  "title": "",
+  "icon": "",
+  "text": "",
+  "items": [
+   {
+    "title": "Install DsnakesOS",
+    "text": "Starts the installer",
+    "icon": "dsnakes",
+    "run": [
+     "dsnakesos-install"
+    ],
+    "button": "Open",
+    "words": ""
+   }
+  ]
+ }
+]

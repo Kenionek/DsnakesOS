@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes account
+Comment=Sign in to get your DSnakes notifications on this PC
+Exec=dsnakesos-account
+Icon=dsnakes
+Categories=Network;
+Keywords=dsnakes;login;sign in;notifications;

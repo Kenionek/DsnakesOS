@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Report a problem
+Name[nl]=Een probleem melden
+Comment=Collects what a helper needs to know, and sends nothing by itself
+Exec=dsnakesos-report
+Icon=dsnakes-help
+Categories=System;
+Keywords=dsnakes;bug;help;feedback;support;
+StartupNotify=true

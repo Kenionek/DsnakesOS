@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "DSnakes Network"
+            }
+        ],
+        "Description": "Colours, glass and wallpaper that belong together",
+        "Id": "org.dsnakes.ocean",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes Social",
+        "Version": "1.0",
+        "Website": "https://dsnakes.com"
+    },
+    "KPackageStructure": "Plasma/LookAndFeel"
+}

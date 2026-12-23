@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Share a screenshot
+Name[nl]=Een schermafbeelding delen
+Comment=Pick a part of the screen and post it on DSnakes Social
+Exec=dsnakesos-share --screenshot
+Icon=dsnakes-social
+Categories=Network;
+Keywords=dsnakes;screenshot;share;post;
+X-KDE-Shortcuts=Meta+Alt+S

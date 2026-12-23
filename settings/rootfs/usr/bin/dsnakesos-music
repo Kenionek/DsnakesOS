@@ -1,0 +1,250 @@
+#!/usr/bin/python3
+"""DSnakes Music: plays the songs shared on DSnakes Social. No account needed.
+Shows up in the taskbar's media controls and listens to the media keys (MPRIS)."""
+import os
+import subprocess
+import sys
+import threading
+from urllib.parse import quote, urljoin, urlsplit
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, QUrl, Property, Signal, Slot  # noqa: E402
+
+SITE = "https://social.dsnakes.com/"
+
+
+def own(path, kinds):
+    """The full address of an upload, or nothing when it isn't one of ours."""
+    base = account.SOCIAL.split("/api/")[0] + "/"
+    url = urljoin(base, str(path or ""))
+    good = path and urlsplit(url).netloc == urlsplit(base).netloc and urlsplit(url).scheme == urlsplit(base).scheme
+    return url if good and any(urlsplit(url).path.startswith(f"/uploads/{k}/") for k in kinds) else ""
+
+
+def track(t):
+    return {"id": int(t["id"]), "title": str(t.get("title") or "Untitled"), "artist": str(t.get("artist_display") or t.get("author_name") or ""),
+            "url": own(t.get("file_url"), ["music"]), "cover": own(t.get("cover_url"), ["music_covers"]), "seconds": int(t.get("duration_seconds") or 0)}
+
+
+class Player(QObject):
+    changed = Signal()
+    moved = Signal()
+    listed = Signal()
+    volumeChanged = Signal()
+    arrived = Signal(object, str, bool)  # from the loading thread: page, problem, start over
+
+    def __init__(self):
+        super().__init__()
+        from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+        self._states = QMediaPlayer
+        self._sound = QAudioOutput()
+        self._player = QMediaPlayer()
+        self._player.setAudioOutput(self._sound)
+        self._tracks, self._next, self._problem, self._busy, self._now = [], None, "", False, -1
+        self._player.playbackStateChanged.connect(lambda *_: self.changed.emit())
+        self._player.positionChanged.connect(lambda *_: self.moved.emit())
+        self._player.durationChanged.connect(lambda *_: self.moved.emit())
+        self._player.mediaStatusChanged.connect(self._status)
+        self.arrived.connect(self._arrived)
+        self.reload()
+
+    # --- the list
+    @Slot()
+    def reload(self):
+        self._fetch(True)
+
+    @Slot()
+    def more(self):
+        if self._next:
+            self._fetch(False)
+
+    def _fetch(self, fresh):
+        if self._busy:
+            return
+        self._busy = True
+        self.listed.emit()
+        path = "/music" + ("" if fresh else "?next=" + quote(str(self._next), safe=""))
+
+        def work():
+            try:
+                self.arrived.emit(account.request("GET", path, api=account.SOCIAL), "", fresh)
+            except account.ApiError as e:
+                self.arrived.emit({}, "DSnakes doesn't let apps in yet. The music plays in your browser." if e.status == 403 else str(e), fresh)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _arrived(self, page, problem, fresh):
+        self._busy, self._problem = False, problem
+        if not problem:
+            found = [t for t in map(track, page.get("tracks") or []) if t["url"]]
+            known = set() if fresh else {t["id"] for t in self._tracks}
+            playing = self._tracks[self._now]["id"] if self._now >= 0 else None
+            self._tracks = ([] if fresh else self._tracks) + [t for t in found if t["id"] not in known]
+            self._now = next((n for n, t in enumerate(self._tracks) if t["id"] == playing), -1)
+            self._next = page.get("next")
+        self.listed.emit()
+
+    # --- playing
+    def _status(self, status):
+        if status == self._states.MediaStatus.EndOfMedia:
+            self.step(1)
+
+    def _start(self, n):
+        self._now = n
+        self._player.setSource(QUrl(self._tracks[n]["url"]))
+        self._player.play()
+        self.changed.emit()
+
+    @Slot(int)
+    def play(self, ident):
+        for n, t in enumerate(self._tracks):
+            if t["id"] == ident:
+                return self.toggle() if n == self._now else self._start(n)
+
+    @Slot()
+    def toggle(self):
+        if self._now < 0:
+            if self._tracks:
+                self._start(0)
+        elif self._playing():
+            self._player.pause()
+        else:
+            self._player.play()
+
+    @Slot(int)
+    def step(self, by):
+        if self._tracks:
+            self._start((self._now + by) % len(self._tracks) if self._now >= 0 else 0)
+
+    @Slot(float)
+    def seek(self, seconds):
+        self._player.setPosition(int(seconds * 1000))
+
+    @Slot()
+    def site(self):
+        subprocess.Popen(["xdg-open", SITE], start_new_session=True)
+
+    def _playing(self):
+        return self._player.playbackState() == self._states.PlaybackState.PlayingState
+
+    def _set_volume(self, value):
+        self._sound.setVolume(value)
+        self.volumeChanged.emit()
+
+    tracks = Property("QVariant", lambda self: self._tracks, notify=listed)
+    problem = Property(str, lambda self: self._problem, notify=listed)
+    busy = Property(bool, lambda self: self._busy, notify=listed)
+    current = Property("QVariant", lambda self: self._tracks[self._now] if self._now >= 0 else None, notify=changed)
+    playing = Property(bool, _playing, notify=changed)
+    position = Property(float, lambda self: self._player.position() / 1000, notify=moved)
+    length = Property(float, lambda self: self._player.duration() / 1000, notify=moved)
+    volume = Property(float, lambda self: self._sound.volume(), _set_volume, notify=volumeChanged)
+
+
+def media_controls(player):
+    """MPRIS: the media buttons on the keyboard, in the taskbar and on the lock screen."""
+    import dbus
+    import dbus.mainloop.glib
+    import dbus.service
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    root, control, props = "org.mpris.MediaPlayer2", "org.mpris.MediaPlayer2.Player", "org.freedesktop.DBus.Properties"
+
+    class Mpris(dbus.service.Object):
+        def values(self, iface):
+            if iface == root:
+                return {"CanQuit": True, "CanRaise": False, "HasTrackList": False, "Identity": "DSnakes Music", "DesktopEntry": "dsnakes-music",
+                        "SupportedUriSchemes": dbus.Array([], signature="s"), "SupportedMimeTypes": dbus.Array([], signature="s")}
+            now, meta = player.current, {"mpris:trackid": dbus.ObjectPath("/org/mpris/MediaPlayer2/TrackList/NoTrack")}
+            if now:
+                meta = {"mpris:trackid": dbus.ObjectPath(f"/com/dsnakes/music/{now['id']}"), "xesam:title": now["title"],
+                        "xesam:artist": dbus.Array([now["artist"]], signature="s"), "mpris:length": dbus.Int64(player.length * 1000000)}
+                if now["cover"]:
+                    meta["mpris:artUrl"] = now["cover"]
+            have = bool(player.tracks)
+            return {"PlaybackStatus": "Playing" if player.playing else "Paused" if now else "Stopped", "Rate": 1.0, "MinimumRate": 1.0, "MaximumRate": 1.0,
+                    "Metadata": dbus.Dictionary(meta, signature="sv"), "Volume": float(player.volume), "Position": dbus.Int64(player.position * 1000000),
+                    "CanGoNext": have, "CanGoPrevious": have, "CanPlay": have, "CanPause": have, "CanSeek": bool(now), "CanControl": True}
+
+        @dbus.service.method(props, in_signature="ss", out_signature="v")
+        def Get(self, iface, name):
+            return self.values(iface)[name]
+
+        @dbus.service.method(props, in_signature="s", out_signature="a{sv}")
+        def GetAll(self, iface):
+            return self.values(iface)
+
+        @dbus.service.method(props, in_signature="ssv")
+        def Set(self, _iface, name, value):
+            if name == "Volume":
+                player.volume = max(0.0, min(1.0, float(value)))
+
+        @dbus.service.signal(props, signature="sa{sv}as")
+        def PropertiesChanged(self, iface, changed, gone):
+            pass
+
+        @dbus.service.method(root)
+        def Raise(self):
+            pass
+
+        @dbus.service.method(root)
+        def Quit(self):
+            from PySide6.QtGui import QGuiApplication
+            QGuiApplication.quit()
+
+        @dbus.service.method(control)
+        def Next(self):
+            player.step(1)
+
+        @dbus.service.method(control)
+        def Previous(self):
+            player.step(-1)
+
+        @dbus.service.method(control)
+        def PlayPause(self):
+            player.toggle()
+
+        @dbus.service.method(control)
+        def Play(self):
+            if not player.playing:
+                player.toggle()
+
+        @dbus.service.method(control)
+        def Pause(self):
+            if player.playing:
+                player.toggle()
+
+        @dbus.service.method(control)
+        def Stop(self):
+            self.Pause()
+
+        @dbus.service.method(control, in_signature="x")
+        def Seek(self, by):
+            player.seek(player.position + by / 1000000)
+
+        @dbus.service.method(control, in_signature="ox")
+        def SetPosition(self, _track, at):
+            player.seek(at / 1000000)
+
+        def tell(self):
+            self.PropertiesChanged(control, {k: v for k, v in self.values(control).items() if k != "Position"}, dbus.Array([], signature="s"))
+
+    bus = dbus.SessionBus()
+    service = Mpris(dbus.service.BusName(root + f".dsnakesmusic.instance{os.getpid()}", bus), "/org/mpris/MediaPlayer2")
+    for signal in (player.changed, player.listed, player.volumeChanged):
+        signal.connect(service.tell)
+    player._player.durationChanged.connect(lambda *_: service.tell())
+    return service
+
+
+def backend():
+    player = Player()
+    try:
+        player.controls = media_controls(player)
+    except Exception as e:  # noqa: BLE001 - playing works without the media buttons
+        print(f"no media controls: {e}", file=sys.stderr)
+    return player
+
+
+if __name__ == "__main__":
+    sys.exit(ui.show("dsnakes-music", "Music.qml", "dsnakes-music", backend))

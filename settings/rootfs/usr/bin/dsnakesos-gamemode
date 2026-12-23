@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+"""Game Mode: full speed, no pop-ups, no screen lock and no night light.
+   dsnakesos-gamemode [on|off]      without a word it switches over
+Runs as a small service. Everything it asks for is tied to that service, so
+when it stops, or crashes, the PC goes back to normal by itself."""
+import subprocess
+import sys
+
+UNIT = "dsnakesos-gamemode.service"
+
+
+def note(text, icon):
+    subprocess.run(["notify-send", "--app-name=Game Mode", f"--icon={icon}", "--expire-time=3000", "Game Mode", text], check=False)
+
+
+def systemctl(*args):
+    return subprocess.run(["systemctl", "--user", *args], check=False).returncode == 0
+
+
+def hold():
+    import dbus
+    import dbus.mainloop.glib
+    from gi.repository import GLib
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    session, system = dbus.SessionBus(), dbus.SystemBus()
+    why = "Game Mode is on"
+    asks = {
+        "performance": lambda: system.get_object("org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles")
+        .HoldProfile("performance", why, "dsnakesos-gamemode", dbus_interface="org.freedesktop.UPower.PowerProfiles"),
+        "notifications": lambda: session.get_object("org.freedesktop.Notifications", "/org/freedesktop/Notifications")
+        .Inhibit("dsnakesos-gamemode", why, dbus.Dictionary({}, signature="sv"), dbus_interface="org.freedesktop.Notifications"),
+        "screen": lambda: session.get_object("org.freedesktop.ScreenSaver", "/ScreenSaver")
+        .Inhibit("dsnakesos-gamemode", why, dbus_interface="org.freedesktop.ScreenSaver"),
+        "night light": lambda: session.get_object("org.kde.KWin.NightLight", "/org/kde/KWin/NightLight")
+        .inhibit(dbus_interface="org.kde.KWin.NightLight"),
+    }
+    held = 0
+    for name, ask in asks.items():
+        try:
+            ask()
+            held += 1
+        except dbus.DBusException as e:  # e.g. a virtual machine has no power profiles
+            print(f"{name}: not available ({e.get_dbus_name()})", file=sys.stderr)
+    if not held:
+        sys.exit("nothing could be switched on")
+    print(f"holding {held} of {len(asks)}", flush=True)
+    GLib.MainLoop().run()
+
+
+want = sys.argv[1] if len(sys.argv) > 1 else "switch"
+if want == "hold":
+    hold()
+elif want == "switch":
+    want = "off" if systemctl("--quiet", "is-active", UNIT) else "on"
+if want == "on":
+    note("On: full speed, and no pop-ups until you turn it off", "dsnakes-gamemode")  # before pop-ups stop
+    sys.exit(0 if systemctl("start", UNIT) else 1)
+elif want == "off":
+    systemctl("stop", UNIT)
+    note("Off", "dsnakes-gamemode")
+else:
+    sys.exit(__doc__)

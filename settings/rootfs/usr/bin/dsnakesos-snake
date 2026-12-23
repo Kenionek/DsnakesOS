@@ -1,0 +1,33 @@
+#!/usr/bin/python3
+"""The hidden Snake game. Found by searching "snake" in Start, or by clicking
+the DSnakes logo in Settings > System five times."""
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, Property, Signal  # noqa: E402
+
+BEST = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "dsnakesos/snake-best")
+
+
+class Score(QObject):
+    changed = Signal()
+
+    def _get(self):
+        try:
+            return int(ui.read(BEST) or 0)
+        except ValueError:
+            return 0
+
+    def _set(self, value):
+        os.makedirs(os.path.dirname(BEST), exist_ok=True)
+        with open(BEST, "w", encoding="utf-8") as f:
+            f.write(str(value))
+        self.changed.emit()
+
+    best = Property(int, _get, _set, notify=changed)
+
+
+if __name__ == "__main__":
+    sys.exit(ui.show("dsnakesos-snake", "Snake.qml", "dsnakes", Score))

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[nl]=Instellingen
+Comment=Display, sound, Wi-Fi, apps and everything else
+Exec=dsnakesos-control
+Icon=dsnakes-settings
+Categories=Settings;System;
+Keywords=settings;control panel;display;sound;wifi;advanced;instellingen;configuratiescherm;
+X-KDE-Shortcuts=Meta+I

@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""Keeps your theme, wallpaper, colours, taskbar and pinned apps the same on
+every PC with your DSnakes account.   dsnakesos-sync on|off|now|status"""
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_network as network  # noqa: E402
+
+want = sys.argv[1] if len(sys.argv) > 1 else ""
+if want == "status":
+    sys.exit(0 if os.path.exists(network.SYNC) else 1)
+elif want == "off":
+    if os.path.exists(network.SYNC):
+        os.unlink(network.SYNC)
+elif want in ("on", "now"):
+    try:
+        network.sync(start=want == "on")
+    except account.SignedOut:
+        sys.exit("sign in to your DSnakes account first")
+    except account.ApiError as e:
+        sys.exit("DSnakes can't keep looks yet. This comes with an update of the site" if e.status == 404 else str(e))
+else:
+    sys.exit(__doc__)

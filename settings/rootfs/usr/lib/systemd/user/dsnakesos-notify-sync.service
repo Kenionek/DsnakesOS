@@ -1,0 +1,7 @@
+[Unit]
+Description=Show new DSnakes Network notifications
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dsnakesos-notify-sync
+TimeoutStartSec=2min

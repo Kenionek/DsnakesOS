@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Changes the look of the running desktop.
+#   dsnakesos-look theme dsnakes|gaming|social|network|light | live on|off
+#   dsnakesos-look accent '#4caf50' | wallpaper DsnakesOS-Gaming
+#   dsnakesos-look taskbar left|center | size small|normal|large | today on|off
+set -euo pipefail
+plasma() { busctl --user --quiet call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1"; }
+usage() { sed -n '3,5s/^# *//p' "$0" >&2; exit 2; }
+moving="${XDG_CONFIG_HOME:-$HOME/.config}/dsnakesos/moving-wallpaper"
+move() { # green|neon|ocean|ice|light
+    plasma "desktops().forEach(d => { d.wallpaperPlugin = 'com.dsnakes.live'; d.currentConfigGroup = ['Wallpaper', 'com.dsnakes.live', 'General']; d.writeConfig('Colours', '$1'); d.reloadConfig(); })"
+}
+still() { plasma-apply-wallpaperimage "/usr/share/wallpapers/$1"; }
+theme() { # global theme, ribbons, wallpaper
+    # An accent colour picked earlier would tint the new theme
+    kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete ''
+    plasma-apply-lookandfeel --apply "$1"
+    if [ -e "$moving" ]; then move "$2"; else still "$3"; fi
+}
+now() { # what belongs to the colours in use: ribbons wallpaper
+    case "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" in
+        DsnakesOSNeon) echo "neon DsnakesOS-Neon" ;;
+        DsnakesOSOcean) echo "ocean DsnakesOS-Ocean" ;;
+        DsnakesOSDiamond) echo "ice DsnakesOS-Diamond" ;;
+        DsnakesOSLight) echo "light DsnakesOS-Light" ;;
+        *) echo "green DsnakesOS" ;;
+    esac
+}
+case "${1:-} ${2:-}" in
+    "theme dsnakes") theme org.dsnakes.windowsmode green DsnakesOS ;;
+    "theme gaming") theme org.dsnakes.neon neon DsnakesOS-Neon ;;
+    "theme social") theme org.dsnakes.ocean ocean DsnakesOS-Ocean ;;
+    "theme network") theme org.dsnakes.diamond ice DsnakesOS-Diamond ;;
+    "theme light") theme org.dsnakes.light light DsnakesOS-Light ;;
+    "live on")
+        mkdir -p "$(dirname "$moving")"; : > "$moving"
+        read -r ribbons _ < <(now); move "$ribbons" ;;
+    "live off")
+        rm -f "$moving"
+        read -r _ picture < <(now); still "$picture" ;;
+    accent\ \#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F])
+        plasma-apply-colorscheme --accent-color "$2" ;;
+    wallpaper\ *)
+        [[ "$2" =~ ^[A-Za-z0-9-]+$ ]] || usage
+        [ -d "/usr/share/wallpapers/$2" ] || usage
+        rm -f "$moving"
+        still "$2" ;;
+    "taskbar left"|"taskbar center")
+        # The spacer before Start pushes it to the middle. Give it no width to go left.
+        grow=true; [ "$2" = left ] && grow=false
+        plasma "panels().forEach(p => { const s = p.widgets('org.kde.plasma.panelspacer')[0]; if (s) { s.currentConfigGroup = ['General']; s.writeConfig('expanding', $grow); s.writeConfig('length', 0); s.reloadConfig(); } })" ;;
+    "size small"|"size normal"|"size large")
+        declare -A units=([small]=2.3 [normal]=2.9 [large]=3.6)
+        plasma "panels().forEach(p => { p.height = 2 * Math.round(gridUnit * ${units[$2]} / 2); })" ;;
+    "today off")
+        plasma "desktops().forEach(d => d.widgets('com.dsnakes.today').forEach(w => w.remove()))" ;;
+    "today on")
+        plasma "const d = desktops().filter(d => d.screen === 0)[0]; if (d && !d.widgets('com.dsnakes.today').length) d.addWidget('com.dsnakes.today', screenGeometry(0).width - 400, 20, 380, 460);" ;;
+    *) usage ;;
+esac
+# Remembered so the same look can be used on your other PCs (dsnakesos-sync)
+python3 - "$1" "$2" <<'PY'
+import json, os, sys
+path = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "dsnakesos/look.json")
+try:
+    with open(path) as f: look = json.load(f)
+except (OSError, ValueError): look = {}
+kind, value = sys.argv[1:]
+if kind == "theme": look = {k: v for k, v in look.items() if k not in ("wallpaper", "accent")}  # it brings its own
+if kind == "wallpaper": look["live"] = "off"
+if kind == "live": look.pop("wallpaper", None)
+look[kind] = value
+os.makedirs(os.path.dirname(path), exist_ok=True)
+with open(path + ".new", "w") as f: json.dump(look, f)
+os.replace(path + ".new", path)
+PY

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# OneDrive and Google Drive as a folder, through rclone.
+#   dsnakesos-cloud add onedrive|drive    dsnakesos-cloud remove
+# You sign in on Microsoft's or Google's own page; no password comes here.
+set -eu
+unit() { echo "dsnakesos-cloud@$1.service"; }
+
+case "${1:-}" in
+    add)
+        case "${2:-}" in
+            onedrive) name=OneDrive ;;
+            drive) name=GoogleDrive ;;
+            *) echo "usage: dsnakesos-cloud add onedrive|drive" >&2; exit 2 ;;
+        esac
+        if ! command -v rclone >/dev/null || ! command -v fusermount3 >/dev/null; then
+            echo "Installing rclone, the program that makes the connection."
+            sudo pacman -Syu --needed rclone fuse3
+        fi
+        folder="$HOME/$name"
+        if ! rclone listremotes | grep -qx "$name:"; then
+            if [ -d "$folder" ] && [ -n "$(ls -A "$folder")" ]; then
+                echo "There is already a folder $folder with files in it. Rename it first, then try again."
+                exit 1
+            fi
+            echo "Your browser opens. Sign in there and allow access; then come back here."
+            if ! rclone config create "$name" "$2" >/dev/null || ! rclone lsd "$name:" >/dev/null; then
+                rclone config delete "$name" 2>/dev/null || true
+                echo "The connection didn't work. Nothing was changed; you can try again."
+                exit 1
+            fi
+            chmod 600 "$(rclone config file | tail -n 1)" # holds the key to the drive
+        fi
+        mkdir -p "$folder"
+        systemctl --user enable --now "$(unit "$name")"
+        echo "Done. Your files are in the folder $name, also after a restart."
+        echo "Opening a file downloads it. Without internet they are not available."
+        xdg-open "$folder" ;;
+    remove)
+        found=0
+        for name in OneDrive GoogleDrive; do
+            rclone listremotes 2>/dev/null | grep -qx "$name:" || continue
+            found=1
+            read -rp "Disconnect $name from this PC? Your files stay online. [y/N] " answer
+            [[ "$answer" == [yY]* ]] || continue
+            waiting="$HOME/.cache/rclone/vfs/$name"
+            echo "Finishing uploads first..."
+            sleep "${DSNAKESOS_CLOUD_WAIT:-10}" # a changed file is sent 5 seconds after it is closed
+            systemctl --user disable --now "$(unit "$name")"
+            rclone config delete "$name"
+            rmdir "$HOME/$name" 2>/dev/null || true
+            echo "$name is disconnected."
+            [ ! -d "$waiting" ] || echo "Copies of files you opened are still in $waiting. Remove that folder when you don't need them."
+        done
+        [ "$found" = 1 ] || echo "No cloud drive is connected." ;;
+    *) echo "usage: dsnakesos-cloud add onedrive|drive | remove" >&2; exit 2 ;;
+esac

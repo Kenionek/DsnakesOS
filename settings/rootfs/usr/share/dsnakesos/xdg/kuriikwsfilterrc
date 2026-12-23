@@ -1,0 +1,4 @@
+[General]
+DefaultWebShortcut=dsnakes
+EnableWebShortcuts=true
+PreferredWebShortcuts=dsnakes,wikipedia,youtube

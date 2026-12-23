@@ -1,0 +1,9 @@
+*signing-key*.asc
+packaging/out/
+packaging/dsnakes-browse/*.tar.zst
+packaging/profile/
+boot-test/
+__pycache__/
+# On the server: the packages update-repo.sh puts online
+site/repo/
+site/.new-*

@@ -1,0 +1,90 @@
+#!/usr/bin/python3
+"""Sign in to or out of a DSnakes account. Optional: the PC works fully without one."""
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_network as network  # noqa: E402
+
+TITLE = "DSnakes account"
+TIMER = "dsnakesos-notify-sync.timer"
+
+
+def dialog(*args):
+    """Returns the entered text, or None when cancelled."""
+    out = subprocess.run(["kdialog", "--icon", "dsnakes", "--title", TITLE, *args],
+                         stdout=subprocess.PIPE, text=True, check=False)
+    return out.stdout.rstrip("\n") if out.returncode == 0 else None
+
+
+def notifications(on):
+    subprocess.run(["systemctl", "--user", "enable" if on else "disable", "--now", TIMER], check=False)
+
+
+def sign_in():
+    email = dialog("--inputbox", "Email address of your DSnakes account:")
+    if not email:
+        return 1
+    password = dialog("--password", f"Password for {email}:\n\n"
+                      "(Signed up with Google or a passkey only? First set a password at account.dsnakes.com.)")
+    if not password:
+        return 1
+    try:
+        challenge = account.login(email.strip(), password)
+    except account.ApiError as e:
+        dialog("--error", str(e))
+        return 1
+    while challenge:
+        code = dialog("--inputbox", "Enter the code from your authenticator app or email, or a backup code:")
+        if not code:
+            return 1
+        try:
+            account.verify(challenge, code.strip())
+            break
+        except account.ApiError as e:
+            dialog("--error", str(e))
+            if e.status != 401:
+                return 1
+    try:
+        network.refresh_profile()
+    except (account.SignedOut, account.ApiError):
+        pass  # the timer tries again
+    notifications(True)
+    dialog("--msgbox", "You're signed in. Your level is in the Start menu, and notifications, friends and messages work on this PC.")
+    return 0
+
+
+def sign_out():
+    account.logout()
+    network.forget()
+    notifications(False)
+    return 0
+
+
+def signed_in():
+    try:
+        account.access_token()
+    except account.SignedOut:
+        return False
+    except account.ApiError:
+        return True  # offline, but there is a saved session
+    return True
+
+
+def main():
+    command = sys.argv[1] if len(sys.argv) > 1 else ""
+    if command == "status":
+        print("signed in" if signed_in() else "signed out")
+        return 0
+    if command == "logout":
+        return sign_out()
+    if signed_in():
+        if dialog("--yesno", "You're signed in to your DSnakes account on this PC.\n\nSign out?") is None:
+            return 0
+        return sign_out()
+    return sign_in()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

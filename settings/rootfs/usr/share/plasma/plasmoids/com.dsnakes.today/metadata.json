@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "DSnakes Network" }],
+        "Category": "Online Services",
+        "Description": "Today's game and the latest DSnakes News",
+        "Icon": "dsnakes",
+        "Id": "com.dsnakes.today",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes Today",
+        "Version": "1.0",
+        "Website": "https://dsnakes.com/"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

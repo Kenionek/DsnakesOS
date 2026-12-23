@@ -1,0 +1,157 @@
+#!/usr/bin/python3
+"""KRunner / Start menu plugin: offers "Search DSnakes for ..." for whatever
+is typed, and starts DSnakes games by name. Speaks org.kde.krunner1 (KRunner's D-Bus plugin protocol).
+
+Nothing typed leaves the PC: the query is only sent, by the browser, when the
+result is actually chosen. Quits after a few idle minutes; D-Bus restarts it.
+"""
+import json
+import os
+import shutil
+import subprocess
+import urllib.parse
+
+import dbus
+import dbus.mainloop.glib
+import dbus.service
+from gi.repository import GLib
+
+IFACE = "org.kde.krunner1"
+SEARCH_URL = "https://search.dsnakes.com/?q="
+IDLE_SECONDS = 300
+# KRunner sorts by relevance: low, so installed apps and files stay on top.
+RELEVANCE = 0.1
+MATCH_TYPE = 0
+PLAY = "play:"
+HIDDEN = "hidden:snake"
+OPEN = "open:"
+# What Windows users type, and what does that here. Only shown when it's installed
+WINDOWS_NAMES = {
+    "File Explorer": ("Files", "system-file-manager", ["dolphin"], "this pc my computer explorer"),
+    "Control Panel": ("Settings", "dsnakesos-control", ["dsnakesos-control"], ""),
+    "Notepad": ("Kate", "kate", ["kate"], "notepad++ wordpad"),
+    "Paint": ("KolourPaint", "kolourpaint", ["kolourpaint"], "mspaint"),
+    "Photos": ("Gwenview", "gwenview", ["gwenview"], "picture viewer"),
+    "Snipping Tool": ("Spectacle", "spectacle", ["spectacle"], "snip screenshot"),
+    "Command Prompt": ("Konsole", "utilities-terminal", ["konsole"], "cmd powershell terminal"),
+    "Task Manager": ("System Monitor", "utilities-system-monitor", ["plasma-systemmonitor"], "taskmgr"),
+    "Device Manager": ("Device information", "hwinfo", ["dsnakesos-control", "--find", "Device information"], "devmgmt"),
+    "Disk Management": ("Partition Manager", "partitionmanager", ["partitionmanager"], "diskmgmt"),
+    "Microsoft Store": ("App store", "plasmadiscover", ["plasma-discover"], "windows store"),
+    "Add or remove programs": ("App store", "plasmadiscover", ["plasma-discover", "--mode", "installed"], "uninstall programs and features appwiz"),
+    "Windows Update": ("Updates", "system-software-update", ["plasma-discover", "--mode", "update"], ""),
+}
+GAMES_FILE = os.environ.get("DSNAKESOS_GAMES", "/usr/share/dsnakesos/control/games.json")
+
+
+def games(query):
+    """DSnakes games with every typed word in their name."""
+    words = query.lower().split()
+    return [(g, name) for g, name in GAMES.items() if all(any(part.startswith(w) for part in name.lower().replace("-", " ").split()) for w in words)][:4]
+
+
+def windows_names(query):
+    """Programs whose Windows name starts with what is typed."""
+    query = query.lower()
+    if len(query) < 3:
+        return []
+    return [(name, *rest) for name, rest in WINDOWS_NAMES.items()
+            if (name.lower().startswith(query) or any(w.startswith(query) for w in rest[3].split()) or query in rest[3] and " " in query) and shutil.which(rest[2][0])][:3]
+
+
+try:
+    with open(GAMES_FILE, encoding="utf-8") as f:
+        GAMES = json.load(f)
+except (OSError, ValueError):
+    GAMES = {}
+
+
+class Profile(dbus.service.Object):
+    """The DSnakes profile the last sync saved, for the Start menu. No internet."""
+    FILE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "dsnakesos/profile.json")
+
+    @dbus.service.method("com.dsnakes.os.Profile", out_signature="s")
+    def Get(self):
+        try:
+            with open(self.FILE, encoding="utf-8") as saved:
+                return saved.read()
+        except OSError:
+            return "{}"
+
+
+class Runner(dbus.service.Object):
+    def __init__(self, bus, loop):
+        super().__init__(bus, "/runner")
+        self._loop = loop
+        self._token = ""
+        self._timer = 0
+        self._touch()
+
+    def _touch(self):
+        if self._timer:
+            GLib.source_remove(self._timer)
+        self._timer = GLib.timeout_add_seconds(IDLE_SECONDS, self._loop.quit)
+
+    @dbus.service.method(IFACE, in_signature="s", out_signature="a(sssida{sv})")
+    def Match(self, query):
+        self._touch()
+        query = str(query).strip()
+        if len(query) < 2:
+            return []
+        found = [(PLAY + g, f"Play {name}", "dsnakes-games", MATCH_TYPE, 0.6, {"category": "DSnakes Games", "actions": dbus.Array([], signature="s")})
+                 for g, name in (games(query) if len(query) > 2 else [])]
+        if query.lower() == "snake":  # the hidden game
+            found.insert(0, (HIDDEN, "Play the hidden Snake", "dsnakes", MATCH_TYPE, 0.9, {"category": "DSnakes Games", "actions": dbus.Array([], signature="s")}))
+        found += [(OPEN + name, f"{here} (like {name})", icon, MATCH_TYPE, 0.7, {"category": "Like on Windows", "actions": dbus.Array([], signature="s")})
+                  for name, here, icon, _run, _words in windows_names(query)]
+        return found + [(query, f"Search DSnakes for “{query}”", "dsnakes-search", MATCH_TYPE, RELEVANCE,
+                 {"category": "DSnakes Search",
+                  "actions": dbus.Array([], signature="s")})]
+
+    @dbus.service.method(IFACE, out_signature="a(sss)")
+    def Actions(self):
+        return dbus.Array([], signature="(sss)")
+
+    @dbus.service.method(IFACE, out_signature="a{sv}")
+    def Config(self):
+        return {"MinLetterCount": 2}
+
+    @dbus.service.method(IFACE, in_signature="s")
+    def SetActivationToken(self, token):
+        self._token = str(token)
+
+    @dbus.service.method(IFACE, in_signature="ss")
+    def Run(self, match_id, _action_id):
+        self._touch()
+        env = dict(os.environ)
+        if self._token:
+            env["XDG_ACTIVATION_TOKEN"] = self._token
+        match_id = str(match_id)
+        if match_id == HIDDEN:
+            subprocess.Popen(["dsnakesos-snake"], env=env, start_new_session=True)
+            return
+        if match_id.removeprefix(OPEN) in WINDOWS_NAMES and match_id.startswith(OPEN):
+            subprocess.Popen(WINDOWS_NAMES[match_id.removeprefix(OPEN)][2], env=env, start_new_session=True)
+            return
+        game = match_id.removeprefix(PLAY)
+        url = f"https://games.dsnakes.com/{game}.html" if match_id.startswith(PLAY) and game in GAMES else SEARCH_URL + urllib.parse.quote_plus(match_id)
+        subprocess.Popen(["xdg-open", url],
+                         env=env, start_new_session=True)
+
+    @dbus.service.method(IFACE)
+    def Teardown(self):
+        pass
+
+
+def main():
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    loop = GLib.MainLoop()
+    bus = dbus.SessionBus()
+    name = dbus.service.BusName("com.dsnakes.os.Search", bus)  # noqa: F841 - keeps the name owned
+    Runner(bus, loop)
+    Profile(bus, "/profile")
+    loop.run()
+
+
+if __name__ == "__main__":
+    main()

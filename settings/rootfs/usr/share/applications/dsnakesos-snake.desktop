@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Snake
+Exec=dsnakesos-snake
+Icon=dsnakes
+NoDisplay=true
+Categories=Game;
