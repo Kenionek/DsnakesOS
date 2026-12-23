@@ -17,7 +17,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 ROOTFS = Path(__file__).parent.parent / "settings/rootfs"
 tmp = Path(tempfile.mkdtemp())
-for name in ("systemsettings", "konsole", "pkexec", "xdg-open", "plasma-discover", "dsnakesos-look", "dsnakesos-control", "dsnakesos-account"):
+for name in ("kcmshell6", "systemsettings", "konsole", "pkexec", "xdg-open", "plasma-discover", "dsnakesos-look", "dsnakesos-control", "dsnakesos-account"):
     (tmp / name).write_text(f'#!/bin/bash\nprintf "%s\\n" "{name} $*" >> {tmp}/log\n' + (f'case $3 in *-on) touch {tmp}/$3;; *-off) rm -f {tmp}/${{3%-off}}-on;; esac; case $2 in *-on) touch {tmp}/$2;; *-off) rm -f {tmp}/${{2%-off}}-on;; esac\n' if name == "pkexec" else ""))
     (tmp / name).chmod(0o755)
 (tmp / "dsnakesos-webapps").write_text(f'#!/bin/bash\n[ "$1" = add ] && echo "$2 $3" >> {tmp}/web\n[ "$1" = add ]\n')
@@ -125,10 +125,10 @@ def find(word):
 
 shot("control-home")
 press("card")
-logged("systemsettings kcm_kscreen\n")
+logged("kcmshell6 kcm_kscreen\n")
 find("bluetooth")
 press("card")
-logged("systemsettings kcm_bluetooth\n")
+logged("kcmshell6 kcm_bluetooth\n")
 find("firewall outside")  # a switch: asks for the password through pkexec
 press("switch")
 logged("pkexec /usr/lib/dsnakesos/admin firewall-on")

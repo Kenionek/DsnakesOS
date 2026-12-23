@@ -200,7 +200,8 @@ class Backend(QObject):
         # Looked up by title: the window can only start what is in the data files
         item = self._items[title]
         if "kcm" in item:
-            self._start(["systemsettings", item["kcm"]])
+            # Only this page in its own window, not the whole settings app around it
+            self._start(["kcmshell6" if shutil.which("kcmshell6") else "systemsettings", item["kcm"]])
         elif "terminal" in item:
             self._terminal(item["terminal"])
         elif "run" in item:
