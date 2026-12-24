@@ -13,7 +13,7 @@ ApplicationWindow {
         var out = [], seen = {}
         backend.pages.filter(p => !p.hidden).forEach(p => p.items.forEach(i => {
             if (!i.title || seen[i.title]) return
-            var hay = (i.title + " " + i.text + " " + i.words).toLowerCase()
+            var hay = (i.title + " " + i.text + " " + i.words + " " + qsTr(i.title) + " " + qsTr(i.text || "")).toLowerCase()
             if (words.split(/\s+/).every(w => hay.includes(w))) { seen[i.title] = true; out.push(i) }
         }))
         return out
@@ -21,7 +21,7 @@ ApplicationWindow {
 
     width: 1040; height: 740; minimumWidth: 760; minimumHeight: 520
     visible: true
-    title: "Settings"
+    title: qsTr("Settings")
     color: Look.window
     Component.onCompleted: search.text = find
     onPageChanged: Qt.callLater(list.positionViewAtBeginning)
@@ -34,7 +34,7 @@ ApplicationWindow {
             objectName: "search"
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
             height: 42; leftPadding: 16; focus: true
-            placeholderText: "Find a setting"; placeholderTextColor: Look.dim; color: Look.text; font.pixelSize: 14
+            placeholderText: qsTr("Find a setting"); placeholderTextColor: Look.dim; color: Look.text; font.pixelSize: 14
             background: Rectangle { radius: 21; color: Look.card; border { width: search.activeFocus ? 2 : 1; color: search.activeFocus ? Look.accent : Look.hover } }
             Keys.onEscapePressed: text = ""
         }
@@ -50,8 +50,8 @@ ApplicationWindow {
         id: head
         anchors { left: side.right; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 32; topMargin: 24 }
         spacing: 6
-        Txt { width: parent.width; elide: Text.ElideRight; text: win.words === "" ? win.current.title : "Results for “" + search.text.trim() + "”"; font { pixelSize: 26; weight: Font.DemiBold } }
-        Txt { width: parent.width; wrapMode: Text.WordWrap; color: Look.dim; text: win.words === "" ? win.current.text : win.items.length ? "" : "Nothing found. Try another word, or look in Advanced > All KDE settings."; visible: text !== "" }
+        Txt { width: parent.width; elide: Text.ElideRight; text: win.words === "" ? qsTr(win.current.title) : qsTr("Results for “") + search.text.trim() + "”"; font { pixelSize: 26; weight: Font.DemiBold } }
+        Txt { width: parent.width; wrapMode: Text.WordWrap; color: Look.dim; text: win.words === "" ? qsTr(win.current.text || "") : win.items.length ? "" : qsTr("Nothing found. Try another word, or look in Advanced > All KDE settings."); visible: text !== "" }
     }
     ListView {
         id: list
@@ -69,11 +69,11 @@ ApplicationWindow {
             required property var modelData
             width: list.width - 20
             sourceComponent: modelData.head ? heading : card
-            Component { id: heading; Txt { text: slot.modelData.head; topPadding: 18; bottomPadding: 6; leftPadding: 8; font.weight: Font.DemiBold } }
+            Component { id: heading; Txt { text: qsTr(slot.modelData.head); topPadding: 18; bottomPadding: 6; leftPadding: 8; font.weight: Font.DemiBold } }
             Component { id: card; Card { width: slot.width; backend: win.backend; ask: confirm; item: slot.modelData } }
         }
     }
 
     Ask { id: confirm; objectName: "confirm" }
-    Connections { target: win.backend; function onMessage(text) { confirm.show("Settings", text, null) } }
+    Connections { target: win.backend; function onMessage(text) { confirm.show(qsTr("Settings"), text, null) } }
 }

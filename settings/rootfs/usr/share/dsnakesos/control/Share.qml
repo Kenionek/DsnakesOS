@@ -7,7 +7,7 @@ ApplicationWindow {
     property bool everyone: false
     width: 560; height: 640; minimumWidth: 440; minimumHeight: 480
     visible: true
-    title: "Share on DSnakes Social"
+    title: qsTr("Share on DSnakes Social")
     color: Look.window
     Shortcut { sequence: "Esc"; onActivated: win.close() }
     Shortcut { sequence: "Ctrl+Return"; onActivated: if (send.enabled) send.clicked() }
@@ -16,7 +16,7 @@ ApplicationWindow {
         spacing: 14
         Row { spacing: 12
             Image { width: 38; height: 38; mipmap: true; sourceSize: Qt.size(76, 76); source: "image://icon/dsnakes-social" }
-            Txt { anchors.verticalCenter: parent.verticalCenter; text: "Share on DSnakes Social"; font { pixelSize: 20; weight: Font.DemiBold } } }
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Share on DSnakes Social"); font { pixelSize: 20; weight: Font.DemiBold } } }
         Rectangle {
             width: parent.width; height: parent.height - 320; radius: 18; color: Look.card
             Image { objectName: "picture"; anchors { fill: parent; margins: 10 } source: win.backend.picture; fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; sourceSize: Qt.size(1200, 1200) }
@@ -26,17 +26,17 @@ ApplicationWindow {
             Flickable {
                 anchors { fill: parent; margins: 14 } clip: true; contentHeight: words.height; boundsBehavior: Flickable.StopAtBounds
                 TextEdit { id: words; objectName: "words"; width: parent.width; focus: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: Look.text; font.pixelSize: 15; selectByMouse: true
-                    Txt { visible: words.text === ""; text: "Say something about it"; color: Look.dim } }
+                    Txt { visible: words.text === ""; text: qsTr("Say something about it"); color: Look.dim } }
             }
         }
         Row { spacing: 10
-            Txt { anchors.verticalCenter: parent.verticalCenter; text: "Who can see it?"; color: Look.dim }
-            Choice { text: "Friends"; chosen: !win.everyone; onClicked: win.everyone = false }
-            Choice { objectName: "everyone"; text: "Everyone"; chosen: win.everyone; onClicked: win.everyone = true } }
-        Txt { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: Look.dim; text: win.backend.state || "Hidden details, such as where a photo was taken, are left out." }
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Who can see it?"); color: Look.dim }
+            Choice { text: qsTr("Friends"); chosen: !win.everyone; onClicked: win.everyone = false }
+            Choice { objectName: "everyone"; text: qsTr("Everyone"); chosen: win.everyone; onClicked: win.everyone = true } }
+        Txt { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: Look.dim; text: win.backend.state || qsTr("Hidden details, such as where a photo was taken, are left out.") }
         Row { anchors.right: parent.right; spacing: 10
-            Choice { text: win.backend.done ? "Close" : "Cancel"; onClicked: win.close() }
-            Choice { visible: win.backend.done; strong: true; text: "See it on Social"; onClicked: { win.backend.site(); win.close() } }
-            Choice { id: send; objectName: "send"; visible: !win.backend.done; strong: true; enabled: !win.backend.busy; text: win.backend.busy ? "Sharing…" : "Share"; onClicked: win.backend.share(words.text.trim(), win.everyone ? "public" : "friends") } }
+            Choice { text: win.backend.done ? qsTr("Close") : qsTr("Cancel"); onClicked: win.close() }
+            Choice { visible: win.backend.done; strong: true; text: qsTr("See it on Social"); onClicked: { win.backend.site(); win.close() } }
+            Choice { id: send; objectName: "send"; visible: !win.backend.done; strong: true; enabled: !win.backend.busy; text: win.backend.busy ? qsTr("Sharing…") : qsTr("Share"); onClicked: win.backend.share(words.text.trim(), win.everyone ? "public" : "friends") } }
     }
 }

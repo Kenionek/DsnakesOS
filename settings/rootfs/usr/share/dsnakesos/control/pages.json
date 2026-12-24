@@ -172,14 +172,14 @@
     "words": "print scan"
    },
    {
-    "title": "Phone link",
-    "text": "Share files, notifications and the clipboard with your phone (KDE Connect)",
-    "icon": "kdeconnect",
+    "title": "Your phone",
+    "text": "Send files both ways, see its messages here, and copy and paste between them",
+    "icon": "dsnakes-phone",
     "run": [
-     "kdeconnect-app"
+     "dsnakesos-phone"
     ],
     "button": "Open",
-    "words": "android iphone phone"
+    "words": "android iphone phone link kde connect"
    },
    {
     "title": "Windows and desktops",
@@ -1062,6 +1062,16 @@
     "words": "reminder notification"
    },
    {
+    "title": "Did an update go wrong?",
+    "text": "Start from the snapshot that was made before it",
+    "icon": "edit-undo",
+    "run": [
+     "dsnakesos-backup"
+    ],
+    "button": "Open",
+    "words": "undo rollback restore system go back"
+   },
+   {
     "title": "Snapshots",
     "text": "Go back to an earlier state of the system",
     "icon": "view-restore",
@@ -1083,11 +1093,13 @@
    },
    {
     "title": "Back up your files",
-    "text": "Installs Kup, which copies your files to another disk by itself. Set it up afterwards in All KDE settings > Backups",
-    "icon": "document-save-all",
-    "terminal": "sudo pacman -Syu --needed kup",
-    "button": "Install",
-    "words": "backup file history kup"
+    "text": "Copies your files to a USB disk and puts them back when you need them",
+    "icon": "dsnakes-backup",
+    "button": "Open",
+    "words": "backup file history restore usb",
+    "run": [
+     "dsnakesos-backup"
+    ]
    },
    {
     "title": "What changed lately?",

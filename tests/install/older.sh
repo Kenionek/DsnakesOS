@@ -12,7 +12,7 @@ HoldPkg = pacman glibc
 Architecture = auto
 SigLevel = Required DatabaseOptional
 ParallelDownloads = 8
-$(for repo in core extra multilib; do printf '[%s]\nServer = https://archive.archlinux.org/repos/%s/$repo/os/$arch\n' "$repo" "$day"; done)
+$(for repo in core extra multilib; do echo "[$repo]"; echo "Server = https://archive.archlinux.org/repos/$day/$repo/os/x86_64"; done)
 CONF
     before="$(pacman -Q | sort)"
     for _ in 1 2 3; do admin pacman --config /tmp/older.conf -Syyuu --noconfirm > /tmp/older.log 2>&1 && break; sleep 10; done

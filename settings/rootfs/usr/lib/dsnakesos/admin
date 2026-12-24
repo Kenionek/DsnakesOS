@@ -15,6 +15,22 @@ case "${1:-}" in
     ssh-off)
         systemctl disable --now sshd
         if systemctl is-active --quiet ufw; then ufw delete limit ssh; fi ;;
+    phone-on)
+        # KDE Connect's ports, only for the network at home
+        if command -v ufw > /dev/null; then
+            for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fe80::/10; do
+                for kind in tcp udp; do ufw allow proto "$kind" from "$net" to any port 1714:1764 comment "DSnakes Phone"; done
+            done
+        fi
+        mkdir -p /var/lib/dsnakesos
+        touch /var/lib/dsnakesos/phone-allowed ;;
+    phone-off)
+        if command -v ufw > /dev/null; then
+            for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fe80::/10; do
+                for kind in tcp udp; do ufw delete allow proto "$kind" from "$net" to any port 1714:1764 || true; done
+            done
+        fi
+        rm -f /var/lib/dsnakesos/phone-allowed ;;
     dns-on)
         mkdir -p "$(dirname "$dns")"
         printf '# Written by DSnakes Settings: Encrypted DNS\n[Resolve]\nDNS=9.9.9.9#dns.quad9.net 1.1.1.1#cloudflare-dns.com 2620:fe::fe#dns.quad9.net\nDNSOverTLS=yes\nDomains=~.\n' > "$dns"

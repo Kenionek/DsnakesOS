@@ -17,7 +17,7 @@ ApplicationWindow {
     width: cols * cell + 40; height: rows * cell + 104
     minimumWidth: width; maximumWidth: width; minimumHeight: height; maximumHeight: height
     visible: true
-    title: "Snake"
+    title: qsTr("Snake")
     color: Look.window
 
     function free(x, y) { return !body.some(p => p.x === x && p.y === y) }
@@ -66,10 +66,10 @@ ApplicationWindow {
         }
         Row {
             x: 24; y: 18; spacing: 26
-            Txt { text: "Diamonds  " + win.score; font { pixelSize: 17; weight: Font.DemiBold } }
-            Txt { text: "Best  " + Math.max(win.score, win.backend.best); font.pixelSize: 17; color: Look.dim }
+            Txt { text: qsTr("Diamonds  ") + win.score; font { pixelSize: 17; weight: Font.DemiBold } }
+            Txt { text: qsTr("Best  ") + Math.max(win.score, win.backend.best); font.pixelSize: 17; color: Look.dim }
         }
-        Txt { anchors { right: parent.right; rightMargin: 24 } y: 20; text: "Arrows to steer · Space to pause"; font.pixelSize: 13; color: Look.dim }
+        Txt { anchors { right: parent.right; rightMargin: 24 } y: 20; text: qsTr("Arrows to steer · Space to pause"); font.pixelSize: 13; color: Look.dim }
         Rectangle {
             id: field
             x: 20; y: 60; width: win.cols * win.cell; height: win.rows * win.cell; radius: 18; color: Look.card
@@ -106,8 +106,8 @@ ApplicationWindow {
                 Column {
                     anchors.centerIn: parent; spacing: 14
                     Image { anchors.horizontalCenter: parent.horizontalCenter; width: 120; height: 120; mipmap: true; sourceSize: Qt.size(256, 256); source: "image://icon/dsnakes"; visible: win.state === "ready" }
-                    Txt { anchors.horizontalCenter: parent.horizontalCenter; color: "#ecefed"; font { pixelSize: 28; weight: Font.Bold } text: ({ ready: "You found the hidden snake", pause: "Paused", over: win.score && win.score >= win.backend.best ? "New record: " + win.score : "Ouch! " + win.score + (win.score === 1 ? " diamond" : " diamonds") })[win.state] || "" }
-                    Choice { anchors.horizontalCenter: parent.horizontalCenter; objectName: "play"; strong: true; text: ({ ready: "Play", pause: "Go on", over: "Again" })[win.state] || ""; onClicked: { if (win.state === "pause") win.state = "play"; else win.start(); keys.forceActiveFocus() } }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; color: "#ecefed"; font { pixelSize: 28; weight: Font.Bold } text: ({ ready: qsTr("You found the hidden snake"), pause: qsTr("Paused"), over: win.score && win.score >= win.backend.best ? qsTr("New record: ") + win.score : qsTr("Ouch! ") + win.score + (win.score === 1 ? qsTr(" diamond") : qsTr(" diamonds")) })[win.state] || "" }
+                    Choice { anchors.horizontalCenter: parent.horizontalCenter; objectName: "play"; strong: true; text: ({ ready: qsTr("Play"), pause: qsTr("Go on"), over: qsTr("Again") })[win.state] || ""; onClicked: { if (win.state === "pause") win.state = "play"; else win.start(); keys.forceActiveFocus() } }
                 }
             }
         }

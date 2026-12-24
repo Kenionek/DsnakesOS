@@ -10,8 +10,9 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
-from PySide6.QtCore import QObject, QSize, QUrl, Property, Signal, Slot
+from PySide6.QtCore import QObject, QSize, QUrl, Property, Signal, Slot, QLocale, QTranslator
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtQml import QQmlApplicationEngine, QQmlNetworkAccessManagerFactory
@@ -20,6 +21,46 @@ from PySide6.QtQuick import QQuickImageProvider
 HOME = os.environ.get("DSNAKESOS_CONTROL", "/usr/share/dsnakesos/control")
 GREETED = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "dsnakesos/welcomed")
 LIVE = os.path.exists("/run/archiso") and "DSNAKESOS_SHOW_ALL" not in os.environ
+
+
+class Words(QTranslator):
+    """Our windows in your language, from i18n/LANGUAGE.json: English text to
+    translated text, with # for a number. What isn't there stays English."""
+    def __init__(self, language=None, parent=None):
+        super().__init__(parent)
+        self.words = {}
+        for name in [language] if language else QLocale().uiLanguages():
+            code = name.replace("_", "-").split("-")[0]
+            if code == "en":
+                break
+            path = os.path.join(os.path.dirname(HOME), "i18n", code + ".json")
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    self.words = json.load(f)
+                break
+
+    def isEmpty(self):
+        return not self.words
+
+    def find(self, text):
+        word = text.strip()
+        found = self.words.get(word)
+        if found is None and word:
+            numbers = re.findall(r"\d+(?:[.,]\d+)?", word)
+            found = self.words.get(re.sub(r"\d+(?:[.,]\d+)?", "#", word)) if numbers else None
+            for n in numbers if found else ():
+                found = found.replace("#", n, 1)
+        if found:
+            return text.replace(word, found, 1)
+        # Put together from lines or sentences: each on its own
+        for cut in (r"(\n)", r"(?<=[.!?…])( )"):
+            parts = re.split(cut, text)
+            if len(parts) > 1:
+                return "".join(self.find(p) if p.strip() else p for p in parts)
+        return text
+
+    def translate(self, _context, text, _comment=None, _n=-1):
+        return self.find(text)
 
 
 class Icons(QQuickImageProvider):
@@ -113,12 +154,71 @@ def checkup():
     if btrfs:
         snapshots = os.path.exists("/etc/snapper/configs/root")
         rows.append(row("Snapshots", snapshots, "On. You can go back if an update goes wrong" if snapshots else "Off. With snapshots you can go back if an update goes wrong", "Snapshots"))
+    try:
+        with open(os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "dsnakesos/backup.json"), encoding="utf-8") as f:
+            days = int((time.time() - json.load(f)["when"]) / 86400)
+    except (OSError, ValueError, KeyError, TypeError):
+        days = None
+    rows.append(row("Backup", days is not None and days <= 45, "Your files are only on this PC" if days is None else f"The last one was {days} days ago" if days else "Made today", "Back up your files"))
     memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
     if memory < 5 or os.cpu_count() <= 2:  # only worth a line on slower PCs
         light = subprocess.run(["dsnakesos-light", "status"], capture_output=True, check=False).returncode == 0
         rows.append(row("Speed", light, "The lighter desktop is on" if light else "This PC gets faster with the lighter desktop", "Lighter desktop"))
     windows = shutil.which("wine") is not None
     rows.append(row("Windows apps", windows, "Ready: double-click an .exe or .msi" if windows else "Not installed yet", "Install a Windows program"))
+    return rows
+
+
+def fits():
+    """Will this PC work well with DsnakesOS? Run from the USB stick, before
+    anything is installed. Only looks."""
+    def row(title, good, text, fix=""):
+        return {"title": title, "good": good, "text": text, "fix": "" if good else fix}
+
+    def driven(kinds):
+        """[(name, has a driver)] of the built-in devices of these kinds."""
+        found, ours = [], False
+        for line in (output("lspci", "-k") or "").splitlines():
+            if not line.startswith("\t"):
+                kind, _, name = line.partition(" ")[2].partition(": ")
+                ours = kind.startswith(kinds)
+                if ours:
+                    found.append([re.sub(r" \(rev .+\)$", "", name), False])
+            elif ours and "Kernel driver in use" in line:
+                found[-1][1] = True
+        return found
+
+    rows = []
+    flags = set((re.search(r"^flags\s*:\s*(.+)", read("/proc/cpuinfo"), re.M) or ["", ""])[1].split())
+    memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+    fast = {"avx2", "bmi2", "fma"} <= flags
+    rows.append(row("Processor", True, "Fast enough for the quickest version of DsnakesOS" if fast else "Works. It's an older one, so choose the lighter desktop later"))
+    rows.append(row("Memory", memory > 3.5, f"{memory:.0f} GB" + ("" if memory > 7 else ". It works, but 8 GB is nicer" if memory > 3.5 else ". That is very little: 4 GB is the least, 8 GB is nicer")))
+    listing = json.loads(output("lsblk", "--json", "--bytes", "--output", "PATH,TYPE,SIZE,RM,RO,TRAN,FSTYPE,MOUNTPOINTS") or '{"blockdevices": []}')["blockdevices"]
+    disks = [d for d in listing if d.get("type") == "disk" and not d.get("rm") and not d.get("ro") and d.get("tran") != "usb" and not d["path"].startswith(("/dev/zram", "/dev/loop"))]
+    big = max((int(d.get("size") or 0) for d in disks), default=0)
+    rows.append(row("Disk", big >= 40 * 10**9, f"{big // 10**9} GB" + ("" if big >= 40 * 10**9 else ". DsnakesOS needs at least 40 GB") if disks else "No disk was found. In the BIOS, set the disk to AHCI instead of RAID or RST"))
+    parts = [p for d in disks for p in d.get("children") or []]
+    if any(p.get("fstype") in ("ntfs", "BitLocker") for p in parts):
+        rows.append(row("Windows", False, "There is a Windows disk in this PC. Copy your files to another disk before you install; choosing that disk erases it"))
+    wifi = [n for n in os.listdir("/sys/class/net") if os.path.isdir(f"/sys/class/net/{n}/wireless")]
+    network = driven(("Network controller", "Ethernet controller"))
+    missing = [name for name, good in network if not good]
+    online = output("nmcli", "networking", "connectivity") == "full"
+    if missing:
+        rows.append(row("Network", False, "No driver for: " + ", ".join(missing) + (". You are online another way, so installing works" if online else ". Use a cable or a USB Wi-Fi stick")))
+    else:
+        rows.append(row("Network", online, ("Wi-Fi works" if wifi else "Works with a cable") + (", and you're online" if online else ". Connect first: installing needs the internet"), "Wi-Fi and internet"))
+    cards = re.findall(r"^\s*\d+ \[", read("/proc/asound/cards"), re.M)
+    rows.append(row("Sound", bool(cards), "Found. Play something to hear it" if cards else "No sound card was found"))
+    graphics = driven(("VGA compatible controller", "3D controller", "Display controller"))
+    bare = [name for name, good in graphics if not good]
+    nvidia = any("NVIDIA" in name for name, _good in graphics)
+    rows.append(row("Graphics", not bare, "No driver for: " + ", ".join(bare) if bare else "Works. The installer adds NVIDIA's own driver" if nvidia else "Works"))
+    if os.path.isdir("/sys/class/bluetooth") and os.listdir("/sys/class/bluetooth"):
+        rows.append(row("Bluetooth", True, "Works"))
+    if glob.glob("/sys/class/power_supply/BAT*"):
+        rows.append(row("Laptop", True, "Try the touchpad, the brightness keys and closing the lid. Plug in the charger before you install"))
     return rows
 
 
@@ -247,7 +347,7 @@ class Backend(QObject):
 
     @Slot()
     def checkup(self):
-        threading.Thread(target=lambda: self.checked.emit(checkup()), daemon=True).start()
+        threading.Thread(target=lambda: self.checked.emit(fits() if LIVE else checkup()), daemon=True).start()
 
     @Slot()
     def findInstalled(self):
@@ -308,6 +408,8 @@ def show(app_id, qml, icon, backend_of, **properties):
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
     app = QGuiApplication(sys.argv[:1])
     app.setApplicationName(app_id)
+    words = Words(parent=app)
+    app.installTranslator(words)
     app.setDesktopFileName(app_id)
     app.setWindowIcon(QIcon.fromTheme(icon))
     backend = backend_of()

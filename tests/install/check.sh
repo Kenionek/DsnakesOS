@@ -23,6 +23,21 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     is "no CachyOS welcome window" gone test -e "$HOME/.config/autostart/cachyos-hello.desktop"
     is "DSnakes picture for the user" test -s "$HOME/.face.icon"
     # shellcheck disable=SC2016
+    is "it can copy files as a service" python3 - <<'PY'
+import importlib.machinery, importlib.util, os, time
+loader = importlib.machinery.SourceFileLoader("backup", "/usr/bin/dsnakesos-backup")
+backup = importlib.util.module_from_spec(importlib.util.spec_from_loader("backup", loader))
+loader.exec_module(backup)
+os.makedirs("/var/tmp/disk", exist_ok=True)
+open(os.path.expanduser("~/backup-me.txt"), "w").write("hello")
+assert backup.begin("copy", "/var/tmp/disk")
+for _ in range(30):
+    time.sleep(1)
+    if backup.load(backup.STATE).get("state") == "done":
+        break
+assert os.path.exists(f"/var/tmp/disk/{backup.FOLDER}/{backup.mine()}/Files/backup-me.txt")
+PY
+    is "it can connect a phone" command -v kdeconnect-cli
     is "24-hour clock" bash -c '[[ "$(date +%X)" != *[AP]M* ]]'
     # Every button in Settings must have its page; by file, as some aren't in kcmshell6 --list
     for page in $(grep -oE '"kcm_[a-zA-Z_-]+"' /usr/share/dsnakesos/control/pages.json | tr -d '"' | sort -u); do

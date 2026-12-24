@@ -1,0 +1,298 @@
+#!/usr/bin/python3
+"""DSnakes Backup: copies your files to another disk, and puts them back.
+Nothing is ever removed: when a file changed, the older version stays on the
+disk under "Older versions". Putting back never overwrites a file you have.
+   dsnakesos-backup                  the window
+   dsnakesos-backup copy|restore FOLDER   what the window starts"""
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+from getpass import getuser
+from pathlib import Path
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+
+STATE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "dsnakesos-backup.json"
+MEMORY = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "dsnakesos/backup.json"
+UNIT = "dsnakesos-backup-copy"
+FOLDER = "DsnakesOS backup"
+FILESYSTEMS = {"exfat", "vfat", "ntfs", "ext4", "ext3", "btrfs", "xfs", "f2fs"}
+SKIP = ["*.part", "*.crdownload", ".Trash-*", ".directory", "node_modules"]
+
+
+def run(*command, **more):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, check=False, **more)
+    except OSError as e:
+        return subprocess.CompletedProcess(command, 127, "", str(e))
+
+
+def load(path):
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+        return found if isinstance(found, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save(path, what):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = path.with_suffix(".new")
+    new.write_text(json.dumps(what), encoding="utf-8")
+    new.replace(path)
+
+
+def disks(devices, usb=False):
+    """Partitions on a disk you can unplug, or that you opened yourself."""
+    out = []
+    for d in devices:
+        loose = usb or d.get("tran") == "usb" or bool(d.get("hotplug")) or bool(d.get("rm"))
+        at = [m for m in d.get("mountpoints") or [] if m]
+        opened = any(m.startswith(("/run/media/", "/media/", "/mnt")) for m in at)
+        system = any(m in ("/", "/home", "/boot", "[SWAP]") or m.startswith("/run/archiso") for m in at)
+        if d.get("fstype") in FILESYSTEMS and (loose or opened) and not system and not d.get("ro") and int(d.get("size") or 0) >= 10**9:
+            out.append({"path": d["path"], "name": d.get("label") or "Disk", "size": int(d["size"]), "at": at[0] if at else ""})
+        out += disks(d.get("children") or [], loose)
+    return out
+
+
+def listed():
+    found = run("lsblk", "--json", "--bytes", "--output", "PATH,FSTYPE,LABEL,SIZE,MOUNTPOINTS,TRAN,HOTPLUG,RM,RO")
+    return disks(json.loads(found.stdout)["blockdevices"]) if found.returncode == 0 else []
+
+
+def opened(path):
+    """Where the disk can be found, opened first when needed."""
+    disk = next((d for d in listed() if d["path"] == path), None)
+    if disk and not disk["at"]:
+        run("udisksctl", "mount", "--block-device", path)
+        disk = next((d for d in listed() if d["path"] == path), None)
+    return disk["at"] if disk else ""
+
+
+def sources():
+    """Every normal folder in your home, and the loose files next to them."""
+    found = [p for p in sorted(Path.home().iterdir(), key=lambda p: p.name.lower()) if not p.name.startswith(".") and not p.is_symlink()]
+    return [p for p in found if p.is_dir()], [p for p in found if p.is_file()]
+
+
+def mine():
+    return f"{getuser()} on {socket.gethostname()}"
+
+
+def say(state, **more):
+    save(STATE, {"state": state, **more})
+
+
+def rsync(name, *args):
+    """Copies and reports how far it is."""
+    work = subprocess.Popen(["rsync", "-rt", "--no-links", "--modify-window=2", "--info=progress2", "--no-inc-recursive", *args],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env={**os.environ, "LC_ALL": "C.UTF-8"})
+    shown, buffer = -1, ""
+    errors = []
+    reader = threading.Thread(target=lambda: errors.extend(work.stderr), daemon=True)
+    reader.start()
+    while piece := work.stdout.read(80):
+        buffer = (buffer + piece)[-160:]
+        far = re.findall(r"(\d+)%", buffer)
+        if far and int(far[-1]) != shown:
+            shown = int(far[-1])
+            say("busy", name=name, percent=shown)
+    work.wait()
+    reader.join(5)
+    for line in errors:
+        print(line.rstrip(), file=sys.stderr)
+    # 23 and 24: some files couldn't be read, or were gone before their turn
+    return work.returncode, sum("failed" in e or "error" in e.lower() for e in errors if not e.startswith("rsync error"))
+
+
+def finish(code, problems, target, kind):
+    subprocess.run(["sync", "-f", str(target)], check=False)
+    if code in (0, 23, 24):
+        if kind == "copy":
+            save(MEMORY, {**load(MEMORY), "when": time.time(), "problems": problems})
+        say("done", kind=kind, problems=problems)
+        run("notify-send", "--app-name=DSnakes Backup", "--icon=dsnakes-backup", "Your files are copied" if kind == "copy" else "Your files are back",
+            f"{problems} files couldn't be copied." if problems else "Everything went well.")
+        return 0
+    full = code == 11 and shutil.disk_usage(target).free < 50 * 10**6
+    say("failed", why="full" if full else "gone" if not os.path.isdir(target) else "other")
+    return 1
+
+
+def copy(at):
+    base = Path(at) / FOLDER / mine()
+    files, older = base / "Files", base / "Older versions" / time.strftime("%Y-%m-%d %H.%M")
+    folders, loose = sources()
+    left_out = set(load(MEMORY).get("skip") or [])
+    chosen = [p for p in folders if p.name not in left_out] + loose
+    say("busy", name="Looking at your files", percent=0)
+    try:
+        files.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        print(e, file=sys.stderr)
+        say("failed", why="readonly")
+        return 1
+    options = [f"--exclude={s}" for s in SKIP]
+    # exFAT and Windows disks don't know who owns a file, so that isn't kept
+    test = run("rsync", "-rt", "--no-links", "--modify-window=2", "--dry-run", "--stats", *options, *map(str, chosen), f"{files}/", env={**os.environ, "LC_ALL": "C.UTF-8"})
+    need = re.search(r"Total transferred file size: ([\d,.]+)", test.stdout)
+    need = int(re.sub(r"\D", "", need[1])) if need else 0
+    free = shutil.disk_usage(files).free
+    if need > free - 100 * 10**6:
+        say("failed", why="full", need=need, free=free)
+        return 1
+    if not chosen:
+        return finish(0, 0, files, "copy")
+    code, problems = rsync("Copying your files", "--backup", f"--backup-dir={older}", *options, *map(str, chosen), f"{files}/")
+    return finish(code, problems, files, "copy")
+
+
+def restore(folder):
+    files = Path(folder) / "Files"
+    if not files.is_dir():
+        say("failed", why="gone")
+        return 1
+    code, problems = rsync("Putting your files back", "--ignore-existing", f"{files}/", f"{Path.home()}/")
+    return finish(code, problems, files, "restore")
+
+
+def busy():
+    return run("systemctl", "--user", "is-active", UNIT + ".service").stdout.strip() in ("active", "activating")
+
+
+def begin(what, where):
+    """As a service, so closing the window doesn't stop it halfway."""
+    if busy():
+        return True
+    say("busy", name="Starting", percent=0)
+    done = run("systemd-run", "--user", "--quiet", "--collect", f"--unit={UNIT}", "systemd-inhibit", "--what=sleep:idle", "--who=DSnakes Backup",
+               "--why=Copying your files", "dsnakesos-backup", what, str(where))
+    if done.returncode:
+        say("failed", why="other")
+    return done.returncode == 0
+
+
+def window():
+    import dsnakes_ui as ui
+    from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
+
+    class Backup(QObject):
+        changed = Signal()
+
+        def __init__(self):
+            super().__init__()
+            self._disks, self._state, self._quiet = [], {}, 0
+            self.refresh()
+            self._clock = QTimer(self, interval=700)
+            self._clock.timeout.connect(self.tick)
+            self._clock.start()
+
+        disks = Property("QVariant", lambda self: self._disks, notify=changed)
+        state = Property("QVariant", lambda self: self._state, notify=changed)
+
+        @Property("QVariant", notify=changed)
+        def folders(self):
+            skip = load(MEMORY).get("skip") or []
+            return [{"name": p.name, "on": p.name not in skip} for p in sources()[0]]
+
+        @Property(str, notify=changed)
+        def last(self):
+            when = load(MEMORY).get("when")
+            return time.strftime("%d/%m/%Y, %H:%M", time.localtime(when)) if when else ""
+
+        def tick(self):
+            state = load(STATE)
+            if state.get("state") == "busy":
+                self._quiet = 0 if busy() else self._quiet + 1
+                if self._quiet > 4:  # the service is gone without a last word
+                    say("failed", why="gone")
+                    state = load(STATE)
+            if state != self._state:
+                self._state = state
+                self.changed.emit()
+
+        @Slot()
+        def refresh(self):
+            found = []
+            for d in listed():
+                saved = Path(d["at"]) / FOLDER if d["at"] else None
+                try:
+                    old = sorted(p.name for p in saved.iterdir() if (p / "Files").is_dir()) if saved and saved.is_dir() else []
+                except OSError:
+                    old = []
+                found.append({**d, "text": f"{d['size'] / 10**9:.0f} GB", "backups": old})
+            if found != self._disks:
+                self._disks = found
+                self.changed.emit()
+
+        @Slot(str, bool)
+        def include(self, name, on):
+            skip = set(load(MEMORY).get("skip") or [])
+            (skip.discard if on else skip.add)(name)
+            save(MEMORY, {**load(MEMORY), "skip": sorted(skip)})
+            self.changed.emit()
+
+        def _start(self, what, path, name=""):
+            at = opened(path)
+            if at:
+                begin(what, Path(at) / FOLDER / name if name else at)
+            else:
+                say("failed", why="gone")
+            self.tick()
+
+        @Slot(str)
+        def copy(self, path):
+            self._start("copy", path)
+
+        @Slot(str, str)
+        def restore(self, path, name):
+            self._start("restore", path, name)
+
+        @Slot(str)
+        def show(self, path):
+            at = opened(path)
+            if at:
+                subprocess.Popen(["xdg-open", str(Path(at) / FOLDER)])
+
+        @Slot(str, result=bool)
+        def eject(self, path):
+            ok = run("udisksctl", "unmount", "--block-device", path).returncode == 0
+            self.refresh()
+            return ok
+
+        @Slot()
+        def clear(self):
+            STATE.unlink(missing_ok=True)
+            self.tick()
+
+        @Slot()
+        def restart(self):
+            run("busctl", "--user", "call", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown", "logoutAndReboot")
+
+        @Slot()
+        def snapshots(self):
+            subprocess.Popen(["btrfs-assistant-launcher"] if shutil.which("btrfs-assistant-launcher") else ["btrfs-assistant"])
+    if not busy():
+        STATE.unlink(missing_ok=True)
+    return ui.show("dsnakesos-backup", "Backup.qml", "dsnakes-backup", Backup)
+
+
+def main(args):
+    if not args:
+        return window()
+    if len(args) == 2 and args[0] == "copy":
+        return copy(args[1])
+    if len(args) == 2 and args[0] == "restore":
+        return restore(args[1])
+    return __doc__
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

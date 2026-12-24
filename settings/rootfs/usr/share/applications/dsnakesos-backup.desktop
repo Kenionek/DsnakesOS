@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Backup
+Comment=Copy your files to a USB disk and put them back
+Comment[nl]=Kopieer je bestanden naar een USB-schijf en zet ze terug
+Exec=dsnakesos-backup
+Icon=dsnakes-backup
+Categories=System;Archiving;
+Keywords=backup;restore;file history;usb;
+StartupNotify=true

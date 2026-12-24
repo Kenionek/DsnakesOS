@@ -13,6 +13,10 @@ There is no public release yet.
 - **Fixed: DsnakesOS now survives installation.** Before, only the live USB was customised and an installed PC was plain CachyOS.
 - **Fixed:** the Windows Mode desktop was never applied (wrong setting name), `.exe` files didn't open with Wine (outdated file type), and .NET support was switched off in new Wine setups.
 - DSnakes Social, Games and News on the taskbar; Search, Tools and Music in the Start menu.
+- **DSnakes Backup**: your files to a USB disk with one button, older versions kept, and back again. It also shows how to go back to before an update.
+- **DSnakes Phone**: files, messages and the clipboard between the PC and your phone, with KDE Connect.
+- **Dutch and Polish** in Settings, Hello, Update, Backup, Phone, Friends, Music and the Timer. The Advanced page and the app packs are still English.
+- **Will it work on this PC?** A check on the USB desktop before you install.
 - **DSnakes Start menu**, laid out like Windows 11: search on top, pinned apps, all apps, today on DSnakes, power at the bottom. Right-click Start for Task Manager, Disk Management and the terminal. KDE's own menu is still there: right-click Start > Show Alternatives.
 - **Settings**: everyday settings under names Windows users know, one search box, and about 140 items. Pages for privacy, accessibility, updates and backup, and an Advanced page with kernels, drivers, disks, firewall, encrypted DNS, services, scheduled tasks, logs and repair tools.
 - **Windows apps** page and tool: install, remove, extra parts, reset. Wine is now retried during installation and offered again if it's missing.

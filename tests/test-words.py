@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""The translations of our windows: every English text in them still exists,
+numbers stay in place, and a window really shows them. Needs PySide6."""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOTFS = Path(__file__).resolve().parent.parent / "settings/rootfs"
+sys.dont_write_bytecode = True
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["DSNAKESOS_CONTROL"] = str(ROOTFS / "usr/share/dsnakesos/control")
+sys.path.insert(0, str(ROOTFS / "usr/lib/dsnakesos"))
+import dsnakes_ui as ui  # noqa: E402
+
+source = ""
+for f in [*(ROOTFS / "usr/share/dsnakesos/control").glob("*.[jq]*"), *(ROOTFS / "usr/bin").glob("dsnakesos-*"), ROOTFS / "usr/lib/dsnakesos/dsnakes_ui.py"]:
+    source += f.read_text().replace('\\"', '"').replace("\\n", "\n") + "\n"
+flat = re.sub(r"\{[^{}\"]*\}", "#", source)  # a number that is filled in
+languages = {p.stem: json.loads(p.read_text()) for p in (ROOTFS / "usr/share/dsnakesos/i18n").glob("*.json")}
+assert set(languages) == {"nl", "pl"}
+for name, words in languages.items():
+    assert set(words) == set(languages["nl"]), set(words) ^ set(languages["nl"])
+    for english, theirs in words.items():
+        assert theirs.strip() == theirs and theirs, (name, english)
+        assert english.count("#") == theirs.count("#"), (name, english)
+        assert english.endswith("…") == theirs.endswith("…"), (name, english)
+        # Texts with numbers and joined ones are written in pieces
+        parts = [english] if "#" not in english else [w for w in re.split(r"\s*#\s*", english) if len(w) > 3]
+        for part in parts:
+            assert part in flat or part in source or re.sub(r"[.,]? .*", "", part) in source, f"no longer used: {english}"
+
+dutch, polish = ui.Words("nl_NL"), ui.Words("pl")
+assert dutch.find("Settings") == "Instellingen" and polish.find("Settings") == "Ustawienia"
+assert dutch.find("Settings ") == "Instellingen " and dutch.find("Not in there") == "Not in there"
+assert dutch.find("12 GB of 500 GB is free") == "12 GB van 500 GB is vrij"
+assert dutch.find("Downloading 3 of 41\nYou can keep working and close this window. Don't turn off the PC.") == \
+    "Downloaden: 3 van 41\nJe kunt doorwerken en dit venster sluiten. Zet de pc niet uit."
+assert ui.Words("en_GB").isEmpty() and ui.Words("fr").isEmpty() and ui.Words("fr").find("Settings") == "Settings"
+
+# The real Settings window, with the translator that ui.show() installs
+found = []
+
+
+class Engine(ui.QQmlApplicationEngine):
+    def __init__(self):
+        super().__init__()
+        ui.QTimer.singleShot(500, self.read)
+
+    def read(self):
+        def texts(item):
+            if item.property("text"):
+                found.append(str(item.property("text")))
+            for child in item.childItems():
+                texts(child)
+        try:
+            self.window = self.rootObjects()[0]
+            self.top = self.window.contentItem()
+            texts(self.top)
+            if len(sys.argv) > 1:
+                self.window.grabWindow().save(sys.argv[1])
+        finally:
+            ui.QGuiApplication.instance().quit()
+
+
+os.environ["LANGUAGE"] = os.environ["LC_ALL"] = os.environ["LANG"] = os.environ.get("SHOW", "nl_NL.UTF-8")
+from PySide6.QtCore import QTimer  # noqa: E402
+ui.QTimer, ui.QQmlApplicationEngine = QTimer, Engine
+ui.show("test", "Control.qml", "dsnakes", lambda: ui.Backend(ui.load("pages.json")), page="system", find="")
+expected = ["Systeem", "Beeldscherm", "Nachtlicht"] if "SHOW" not in os.environ else []
+assert not set(expected) - set(found), found[:40]
+print("translations OK:", ", ".join(f"{n} {len(w)}" for n, w in languages.items()))

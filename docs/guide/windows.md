@@ -17,8 +17,9 @@ Most things are where you expect them: Start in the taskbar, open windows next t
 | Notepad | **Kate** |
 | Snipping Tool | **Spectacle**, or the Print Screen key |
 | Command Prompt and PowerShell | **Konsole**, see the [command guide](commands.md) |
-| Phone Link | Settings > System > Phone link |
-| System Restore | Settings > Advanced > Snapshots |
+| Phone Link | DSnakes Phone in Start |
+| File History | DSnakes Backup in Start |
+| System Restore | DSnakes Backup > Did an update go wrong? |
 
 ## Files and drives
 

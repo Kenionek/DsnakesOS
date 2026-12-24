@@ -60,7 +60,7 @@ install_extra() {
     done
     echo "not installed: $*" >&2
 }
-extras=(firefox discover flatpak gwenview kcalc kolourpaint okular spectacle filelight pacman-contrib lm_sensors print-manager plasma-disks flatpak-kcm)
+extras=(firefox discover flatpak gwenview kcalc kolourpaint okular spectacle filelight pacman-contrib lm_sensors print-manager plasma-disks flatpak-kcm kdeconnect qrencode)
 windows=(wine wine-mono wine-gecko winetricks)
 install_extra "${windows[@]}"
 install_extra "${extras[@]}"

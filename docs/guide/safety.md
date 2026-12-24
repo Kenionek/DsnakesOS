@@ -24,7 +24,7 @@ It should only appear after you did something: installing an app, or changing a 
 | Where | on the same disk | on another disk or online |
 | Your own files | not included | included |
 
-You want both. Snapshots are in Settings > Advanced, if you chose btrfs during installation. For backups, install Kup from Settings > Updates and backup, plug in an external disk, and choose which folders to copy.
+You want both. Snapshots are in Settings > Advanced, if you chose btrfs during installation. For backups, open **DSnakes Backup** in Start, plug in a USB disk and choose **Back up now**. Older versions of changed files stay on the disk, and nothing is ever removed. **Put files back** returns what is missing on your PC and never overwrites what you have. The disk isn't locked with a password, so keep it in a safe place.
 
 ## Laptop lost or stolen?
 

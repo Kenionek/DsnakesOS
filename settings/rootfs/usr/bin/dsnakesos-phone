@@ -1,0 +1,135 @@
+#!/usr/bin/python3
+"""DSnakes Phone: files, messages and the clipboard between this PC and your phone.
+A simple window in front of KDE Connect, which does the work."""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+APP = "https://kdeconnect.kde.org/download.html"
+ENGLISH = {**os.environ, "LC_ALL": "C.UTF-8", "LANGUAGE": "en"}
+ID = re.compile(r"[A-Za-z0-9_-]{8,64}")
+
+
+def cli(*args, timeout=15):
+    try:
+        done = subprocess.run(["kdeconnect-cli", *args], capture_output=True, text=True, check=False, env=ENGLISH, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def devices(text):
+    """- Pixel 9: 0123abcd (paired and reachable)"""
+    found = []
+    for name, ident, state in re.findall(r"^- (.+): (\S+)(?: \((.+)\))?$", text or "", re.M):
+        if ID.fullmatch(ident):
+            found.append({"id": ident, "name": name, "paired": "paired" in state and "unpaired" not in state, "near": "reachable" in state})
+    return sorted(found, key=lambda d: (not d["paired"], not d["near"], d["name"].lower()))
+
+
+def battery(ident):
+    path = f"/modules/kdeconnect/devices/{ident}/battery"
+    try:
+        said = subprocess.run(["busctl", "--user", "get-property", "org.kde.kdeconnect", path, "org.kde.kdeconnect.device.battery", "charge"],
+                              capture_output=True, text=True, check=False, timeout=5).stdout.split()
+    except (OSError, subprocess.TimeoutExpired):
+        return -1
+    return int(said[1]) if len(said) == 2 and said[1].isdigit() else -1
+
+
+def picture(folder):
+    path = os.path.join(folder, "app.svg")
+    try:
+        made = subprocess.run(["qrencode", "-t", "SVG", "-m", "2", "-o", path, APP], check=False).returncode == 0
+    except OSError:
+        return ""
+    return "file://" + path if made else ""
+
+
+def window(folder):
+    import dsnakes_ui as ui
+    from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
+
+    class Phone(QObject):
+        changed = Signal()
+        found = Signal("QVariant")
+        said = Signal(str)
+
+        def __init__(self):
+            super().__init__()
+            self._devices, self._looking, self._picture = [], False, picture(folder)
+            self.found.connect(self._keep)
+            self._clock = QTimer(self, interval=4000)
+            self._clock.timeout.connect(self.refresh)
+            self._clock.start()
+            self.refresh()
+
+        devices = Property("QVariant", lambda self: self._devices, notify=changed)
+        code = Property(str, lambda self: self._picture, constant=True)
+        open = Property(bool, lambda self: os.path.exists("/var/lib/dsnakesos/phone-allowed"), notify=changed)
+
+        def _keep(self, devices):
+            self._looking = False
+            if devices != self._devices:
+                self._devices = devices
+            self.changed.emit()
+
+        @Slot()
+        def refresh(self):
+            if self._looking:
+                return
+            self._looking = True
+
+            def look():
+                cli("--refresh")
+                now = devices(cli("--list-devices"))
+                for d in now:
+                    d["battery"] = battery(d["id"]) if d["paired"] and d["near"] else -1
+                self.found.emit(now)
+            threading.Thread(target=look, daemon=True).start()
+
+        @Slot()
+        def allow(self):
+            subprocess.Popen(["pkexec", "/usr/lib/dsnakesos/admin", "phone-on"])
+
+        def _tell(self, good, *args):
+            def work():
+                self.said.emit(good if cli(*args, timeout=60) is not None else "That didn't work. Is the phone on the same Wi-Fi, with KDE Connect open?")
+            threading.Thread(target=work, daemon=True).start()
+
+        @Slot(str)
+        def pair(self, ident):
+            self._tell("Look at your phone and accept the request.", "--device", ident, "--pair")
+
+        @Slot(str)
+        def ring(self, ident):
+            self._tell("Your phone is ringing.", "--device", ident, "--ring")
+
+        @Slot(str)
+        def clipboard(self, ident):
+            self._tell("What you copied is on your phone now.", "--device", ident, "--send-clipboard")
+
+        @Slot(str)
+        def send(self, ident):
+            def work():
+                asked = subprocess.run(["kdialog", "--title", "Send to your phone", "--multiple", "--separate-output", "--getopenfilename", os.path.expanduser("~")],
+                                       stdout=subprocess.PIPE, text=True, check=False)
+                files = asked.stdout.splitlines() if asked.returncode == 0 else []
+                sent = [f for f in files if cli("--device", ident, "--share", f, timeout=60) is not None]
+                if files:
+                    self.said.emit("Sent. Look at your phone." if len(sent) == len(files) else f"{len(files) - len(sent)} of {len(files)} files couldn't be sent.")
+            threading.Thread(target=work, daemon=True).start()
+
+        @Slot()
+        def more(self):
+            subprocess.Popen(["kcmshell6", "kcm_kdeconnect"])
+    return ui.show("dsnakesos-phone", "Phone.qml", "dsnakes-phone", Phone)
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        sys.exit(window(tmp))

@@ -26,6 +26,7 @@ You can now look around. Nothing on the PC changes yet.
 - Open **Install DsnakesOS** on the desktop.
 - Choose your language, time zone and keyboard.
 - Choose where to install. **Erase disk** removes everything on that disk, Windows and files included. **Install alongside** keeps Windows and shares the disk.
+- On the USB desktop, open DSnakes Hello and choose **Will it work on this PC?** It looks at Wi-Fi, sound, graphics and the disk, and warns you about a Windows disk.
 - Leave **btrfs** as the file system if you want snapshots.
 - Tick **encrypt** on a laptop.
 - On the page with packages, you can tick **Office** or a pack under **Apps for what you do**. You can also add them later in DSnakes Hello, which has more apps.

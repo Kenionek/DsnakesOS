@@ -10,7 +10,7 @@ ApplicationWindow {
     readonly property int waiting: backend.chats.reduce((n, c) => n + (c.unread > 0 ? 1 : 0), 0)
     width: 480; height: 680; minimumWidth: 460; minimumHeight: 460
     visible: true
-    title: "DSnakes Friends"
+    title: qsTr("DSnakes Friends")
     color: Look.window
     Component.onCompleted: backend.load(page)
     function go(id) { page = id; chat = null; backend.close(); backend.load(id) }
@@ -51,8 +51,8 @@ ApplicationWindow {
         visible: !win.backend.signedIn
         anchors.centerIn: parent; width: parent.width - 60; spacing: 16
         Image { anchors.horizontalCenter: parent.horizontalCenter; width: 110; height: 110; mipmap: true; sourceSize: Qt.size(256, 256); source: "image://icon/dsnakes-social" }
-        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: "Sign in to see your friends, messages and who is on TeamSpeak."; color: Look.dim }
-        Choice { anchors.horizontalCenter: parent.horizontalCenter; strong: true; text: "Sign in"; onClicked: win.backend.signIn() }
+        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: qsTr("Sign in to see your friends, messages and who is on TeamSpeak."); color: Look.dim }
+        Choice { anchors.horizontalCenter: parent.horizontalCenter; strong: true; text: qsTr("Sign in"); onClicked: win.backend.signIn() }
     }
 
     Item {
@@ -63,7 +63,7 @@ ApplicationWindow {
             visible: !win.chat
             x: 16; y: 16; spacing: 8
             Repeater {
-                model: [["chats", "Messages" + (win.waiting ? "  " + win.waiting : "")], ["friends", "Friends" + (win.backend.requests.length ? "  " + win.backend.requests.length : "")], ["teamspeak", "TeamSpeak"], ["live", "Live"]]
+                model: [["chats", qsTr("Messages") + (win.waiting ? "  " + win.waiting : "")], ["friends", qsTr("Friends") + (win.backend.requests.length ? "  " + win.backend.requests.length : "")], ["teamspeak", qsTr("TeamSpeak")], ["live", qsTr("Live")]]
                 Choice { required property var modelData; objectName: "tab-" + modelData[0]; text: modelData[1]; chosen: win.page === modelData[0]; onClicked: win.go(modelData[0]) }
             }
         }
@@ -71,9 +71,9 @@ ApplicationWindow {
             id: header
             visible: !!win.chat
             width: parent.width; height: 66
-            Choice { x: 14; anchors.verticalCenter: parent.verticalCenter; text: "‹"; width: 44; Accessible.name: "Back"; onClicked: win.go("chats") }
+            Choice { x: 14; anchors.verticalCenter: parent.verticalCenter; text: "‹"; width: 44; Accessible.name: qsTr("Back"); onClicked: win.go("chats") }
             Txt { anchors { left: parent.left; leftMargin: 72; right: site.left; rightMargin: 10; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: win.chat ? win.chat.name : ""; font { pixelSize: 17; weight: Font.DemiBold } }
-            Choice { id: site; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: "Browser"; onClicked: win.backend.site("social") }
+            Choice { id: site; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: qsTr("Browser"); onClicked: win.backend.site("social") }
         }
         Txt {
             id: problem
@@ -88,12 +88,12 @@ ApplicationWindow {
             delegate: Row2 {
                 required property var modelData
                 objectName: "chat"
-                person: modelData; sub: modelData.request ? "Wants to send you a message" : modelData.last; strong: modelData.unread > 0
+                person: modelData; sub: modelData.request ? qsTr("Wants to send you a message") : modelData.last; strong: modelData.unread > 0
                 onClicked: modelData.request ? win.backend.site("social") : win.open(modelData)
                 Rectangle { visible: parent.modelData.unread > 0; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } width: Math.max(22, count.implicitWidth + 12); height: 22; radius: 11; color: Look.accent
                     Txt { id: count; anchors.centerIn: parent; text: parent.parent.modelData.unread; font { pixelSize: 12; weight: Font.Bold } color: Look.onAccent } }
             }
-            Txt { anchors.centerIn: parent; visible: parent.count === 0 && !win.backend.problem; text: win.backend.busy ? "Loading…" : "No messages yet"; color: Look.dim }
+            Txt { anchors.centerIn: parent; visible: parent.count === 0 && !win.backend.problem; text: win.backend.busy ? qsTr("Loading…") : qsTr("No messages yet"); color: Look.dim }
         }
 
         ListView { // one conversation, newest at the bottom
@@ -126,7 +126,7 @@ ApplicationWindow {
                 anchors { fill: parent; leftMargin: 20; rightMargin: 20 }
                 verticalAlignment: Text.AlignVCenter; color: Look.text; font.pixelSize: 15; clip: true; maximumLength: 2000
                 onAccepted: if (text.trim() !== "") { win.backend.send(text.trim()); text = "" }
-                Txt { visible: !write.text; anchors.verticalCenter: parent.verticalCenter; text: "Write a message"; color: Look.dim }
+                Txt { visible: !write.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Write a message"); color: Look.dim }
             }
         }
 
@@ -143,23 +143,23 @@ ApplicationWindow {
                         required property var modelData
                         width: parent.width; height: 104; radius: 16; color: Look.accentSoft
                         Face { x: 10; y: 10; name: ask.modelData.name; address: "" }
-                        Txt { anchors { left: parent.left; leftMargin: 64; right: parent.right; rightMargin: 10 } y: 20; elide: Text.ElideRight; text: ask.modelData.name + " wants to be friends" }
+                        Txt { anchors { left: parent.left; leftMargin: 64; right: parent.right; rightMargin: 10 } y: 20; elide: Text.ElideRight; text: ask.modelData.name + qsTr(" wants to be friends") }
                         Row { x: 64; y: 58; spacing: 8
-                            Choice { objectName: "accept"; strong: true; text: "Accept"; onClicked: win.backend.answer(ask.modelData.id, true) }
-                            Choice { text: "No thanks"; onClicked: win.backend.answer(ask.modelData.id, false) } }
+                            Choice { objectName: "accept"; strong: true; text: qsTr("Accept"); onClicked: win.backend.answer(ask.modelData.id, true) }
+                            Choice { text: qsTr("No thanks"); onClicked: win.backend.answer(ask.modelData.id, false) } }
                     }
                 }
             }
             delegate: Row2 { required property var modelData; person: modelData; sub: modelData.status; onClicked: win.backend.profile(modelData.username) }
-            Txt { anchors.centerIn: parent; visible: parent.count === 0 && !win.backend.problem; text: win.backend.busy ? "Loading…" : "No friends yet"; color: Look.dim }
+            Txt { anchors.centerIn: parent; visible: parent.count === 0 && !win.backend.problem; text: win.backend.busy ? qsTr("Loading…") : qsTr("No friends yet"); color: Look.dim }
         }
 
         ListView { // who is streaming
             visible: win.page === "live"
             anchors { fill: parent; topMargin: 72; margins: 8 }
             clip: true; model: win.backend.live; boundsBehavior: Flickable.StopAtBounds
-            delegate: Row2 { required property var modelData; objectName: "stream"; person: modelData; sub: (modelData.viewers === 1 ? "1 viewer" : modelData.viewers + " viewers") + (modelData.title ? "  ·  " + modelData.title : ""); onClicked: win.backend.watchLive(modelData.username) }
-            Txt { anchors.centerIn: parent; visible: parent.count === 0 && !win.backend.problem; text: win.backend.busy ? "Loading…" : "Nobody is live right now"; color: Look.dim }
+            delegate: Row2 { required property var modelData; objectName: "stream"; person: modelData; sub: (modelData.viewers === 1 ? qsTr("1 viewer") : modelData.viewers + qsTr(" viewers")) + (modelData.title ? "  ·  " + modelData.title : ""); onClicked: win.backend.watchLive(modelData.username) }
+            Txt { anchors.centerIn: parent; visible: parent.count === 0 && !win.backend.problem; text: win.backend.busy ? qsTr("Loading…") : qsTr("Nobody is live right now"); color: Look.dim }
         }
 
         Column { // TeamSpeak
@@ -168,9 +168,9 @@ ApplicationWindow {
             visible: win.page === "teamspeak"
             anchors { fill: parent; margins: 20; topMargin: 78 }
             spacing: 14
-            Txt { text: !ts.s ? (win.backend.problem ? "" : "Loading…") : !ts.s.online ? "TeamSpeak is offline right now" : ts.s.count === 0 ? "Nobody is online. Be the first!" : ts.s.count + (ts.s.count === 1 ? " person online" : " people online"); font { pixelSize: 20; weight: Font.DemiBold } }
-            Txt { visible: !!ts.s && ts.s.online; text: ts.s ? ts.s.address + (ts.s.peak ? "  ·  today's peak " + ts.s.peak : "") : ""; color: Look.dim; font.pixelSize: 13 }
-            Choice { objectName: "join"; visible: !!ts.s && ts.s.join !== ""; strong: true; text: "Join"; onClicked: win.backend.join() }
+            Txt { text: !ts.s ? (win.backend.problem ? "" : qsTr("Loading…")) : !ts.s.online ? qsTr("TeamSpeak is offline right now") : ts.s.count === 0 ? qsTr("Nobody is online. Be the first!") : ts.s.count + (ts.s.count === 1 ? qsTr(" person online") : qsTr(" people online")); font { pixelSize: 20; weight: Font.DemiBold } }
+            Txt { visible: !!ts.s && ts.s.online; text: ts.s ? ts.s.address + (ts.s.peak ? qsTr("  ·  today's peak ") + ts.s.peak : "") : ""; color: Look.dim; font.pixelSize: 13 }
+            Choice { objectName: "join"; visible: !!ts.s && ts.s.join !== ""; strong: true; text: qsTr("Join"); onClicked: win.backend.join() }
             ListView {
                 width: parent.width; height: ts.height - y; clip: true; spacing: 2; model: ts.s ? ts.s.people : []
                 delegate: Item { id: who; required property string modelData; width: ListView.view.width; height: 48
@@ -180,5 +180,5 @@ ApplicationWindow {
         }
     }
     Ask { id: note; objectName: "note" }
-    Connections { target: win.backend; function onMessage(text) { note.show("DSnakes Friends", text, null) } }
+    Connections { target: win.backend; function onMessage(text) { note.show(qsTr("DSnakes Friends"), text, null) } }
 }

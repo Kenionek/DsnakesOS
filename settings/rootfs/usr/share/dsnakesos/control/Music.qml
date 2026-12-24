@@ -11,7 +11,7 @@ ApplicationWindow {
     function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") }
     width: 900; height: 700; minimumWidth: 640; minimumHeight: 460
     visible: true
-    title: now ? now.title + " · DSnakes Music" : "DSnakes Music"
+    title: now ? now.title + qsTr(" · DSnakes Music") : qsTr("DSnakes Music")
     color: Look.window
     Shortcut { sequence: "Space"; enabled: !find.activeFocus; onActivated: win.backend.toggle() }
     Shortcut { sequence: "Ctrl+F"; onActivated: find.forceActiveFocus() }
@@ -42,14 +42,14 @@ ApplicationWindow {
     Row {
         id: top
         x: 28; y: 22; spacing: 14; width: parent.width - 56; height: 44
-        Txt { id: heading; anchors.verticalCenter: parent.verticalCenter; text: "DSnakes Music"; font { pixelSize: 24; weight: Font.DemiBold } }
+        Txt { id: heading; anchors.verticalCenter: parent.verticalCenter; text: qsTr("DSnakes Music"); font { pixelSize: 24; weight: Font.DemiBold } }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - heading.width - site.width - 28; height: 40; radius: 20; color: Look.card; border { width: find.activeFocus ? 2 : 0; color: Look.accent }
             TextInput { id: find; anchors { fill: parent; leftMargin: 18; rightMargin: 18 } verticalAlignment: Text.AlignVCenter; color: Look.text; font.pixelSize: 15; clip: true; onTextChanged: win.words = text
-                Txt { visible: !find.text; anchors.verticalCenter: parent.verticalCenter; text: "Find a song or artist"; color: Look.dim } }
+                Txt { visible: !find.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Find a song or artist"); color: Look.dim } }
         }
-        Choice { id: site; anchors.verticalCenter: parent.verticalCenter; text: "Open in browser"; onClicked: win.backend.site() }
+        Choice { id: site; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Open in browser"); onClicked: win.backend.site() }
     }
     ListView {
         id: list
@@ -77,8 +77,8 @@ ApplicationWindow {
     }
     Column {
         anchors.centerIn: list; width: Math.min(list.width - 40, 460); spacing: 14; visible: win.shown.length === 0
-        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: Look.dim; text: win.backend.busy ? "Loading…" : win.backend.problem || (win.words ? "Nothing found." : "No music yet.") }
-        Choice { anchors.horizontalCenter: parent.horizontalCenter; visible: win.backend.problem !== "" && !win.backend.busy; text: "Try again"; onClicked: win.backend.reload() }
+        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: Look.dim; text: win.backend.busy ? qsTr("Loading…") : win.backend.problem || (win.words ? qsTr("Nothing found.") : qsTr("No music yet.")) }
+        Choice { anchors.horizontalCenter: parent.horizontalCenter; visible: win.backend.problem !== "" && !win.backend.busy; text: qsTr("Try again"); onClicked: win.backend.reload() }
     }
     Rectangle {
         id: bar
@@ -88,7 +88,7 @@ ApplicationWindow {
             id: seek
             anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: -8 }
             height: 16; from: 0; to: Math.max(1, win.backend.length); enabled: win.backend.length > 0
-            Accessible.name: "Position in the song"
+            Accessible.name: qsTr("Position in the song")
             value: pressed ? value : win.backend.position
             onPressedChanged: if (!pressed) win.backend.seek(value)
             background: Rectangle { y: 6; width: seek.width; height: 4; color: Look.track; Rectangle { width: seek.visualPosition * parent.width; height: 4; color: Look.accent } }
@@ -97,15 +97,15 @@ ApplicationWindow {
         Cover { id: art; x: 24; anchors { verticalCenter: parent.verticalCenter; verticalCenterOffset: 4 } width: 56; height: 56; visible: !!win.now; address: win.now ? win.now.cover : "" }
         Column {
             anchors { left: art.right; leftMargin: 14; right: buttons.left; rightMargin: 14; verticalCenter: art.verticalCenter }
-            Txt { width: parent.width; elide: Text.ElideRight; text: win.now ? win.now.title : "Pick a song"; font.weight: Font.Medium }
+            Txt { width: parent.width; elide: Text.ElideRight; text: win.now ? win.now.title : qsTr("Pick a song"); font.weight: Font.Medium }
             Txt { width: parent.width; elide: Text.ElideRight; text: win.now ? win.now.artist : ""; color: Look.dim; font.pixelSize: 13 }
         }
         Row {
             id: buttons
             anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: art.verticalCenter } spacing: 10
-            Round { symbol: "⏮\uFE0E"; name: "Previous"; anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(-1) }
-            Round { objectName: "playpause"; strong: true; symbol: win.backend.playing ? "⏸\uFE0E" : "▶\uFE0E"; name: win.backend.playing ? "Pause" : "Play"; onClicked: win.backend.toggle() }
-            Round { symbol: "⏭\uFE0E"; name: "Next"; anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(1) }
+            Round { symbol: "⏮\uFE0E"; name: qsTr("Previous"); anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(-1) }
+            Round { objectName: "playpause"; strong: true; symbol: win.backend.playing ? "⏸\uFE0E" : "▶\uFE0E"; name: win.backend.playing ? qsTr("Pause") : qsTr("Play"); onClicked: win.backend.toggle() }
+            Round { symbol: "⏭\uFE0E"; name: qsTr("Next"); anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(1) }
         }
         Row {
             anchors { right: parent.right; rightMargin: 24; verticalCenter: art.verticalCenter } spacing: 12
@@ -113,7 +113,7 @@ ApplicationWindow {
             Slider {
                 id: volume
                 width: 100; anchors.verticalCenter: parent.verticalCenter; from: 0; to: 1; value: win.backend.volume; onMoved: win.backend.volume = value
-                Accessible.name: "Volume"
+                Accessible.name: qsTr("Volume")
                 background: Rectangle { y: volume.height / 2 - 2; width: volume.width; height: 4; radius: 2; color: Look.track; Rectangle { width: volume.visualPosition * parent.width; height: 4; radius: 2; color: Look.text } }
                 handle: Rectangle { x: volume.visualPosition * (volume.width - 12); y: volume.height / 2 - 6; width: 12; height: 12; radius: 6; color: Look.text }
             }

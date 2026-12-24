@@ -16,13 +16,13 @@ Rectangle {
         spacing: 5
         Txt { text: card.about.system; font { pixelSize: 19; weight: Font.DemiBold } bottomPadding: 3 }
         Repeater {
-            model: [["Processor", card.about.processor], ["Graphics", card.about.graphics], ["Memory", card.about.memory], ["Storage", card.about.disk], ["Kernel", card.about.kernel]]
+            model: [[qsTr("Processor"), card.about.processor], [qsTr("Graphics"), card.about.graphics], [qsTr("Memory"), card.about.memory], [qsTr("Storage"), card.about.disk], ["Kernel", card.about.kernel]]
             Row {
                 id: line
                 required property var modelData
                 width: column.width
-                Txt { width: 96; text: line.modelData[0]; color: Look.dim; font.pixelSize: 13 }
-                Txt { width: parent.width - 96; text: line.modelData[1]; elide: Text.ElideRight; font.pixelSize: 13 }
+                Txt { width: 112; text: line.modelData[0]; color: Look.dim; font.pixelSize: 13 }
+                Txt { width: parent.width - 112; text: qsTr(line.modelData[1]); elide: Text.ElideRight; font.pixelSize: 13 }
             }
         }
     }

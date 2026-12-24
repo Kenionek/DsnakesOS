@@ -112,6 +112,16 @@ def symbol(kind, top, bottom, size=1024):
         d.ellipse(box(18, 20, 82, 84), fill=255)
         d.ellipse(box(26, 28, 74, 76), fill=0)
         d.pieslice(box(31, 33, 69, 71), 270, 30, fill=255)
+    elif kind == "backup":  # an arrow going into a box
+        d.rectangle(box(16, 56, 26, 84), fill=255)
+        d.rectangle(box(74, 56, 84, 84), fill=255)
+        d.rectangle(box(16, 74, 84, 84), fill=255)
+        d.rectangle(box(44, 14, 56, 42), fill=255)
+        d.polygon(box(29, 40, 71, 40, 50, 64), fill=255)
+    elif kind == "phone":
+        d.rounded_rectangle(box(27, 9, 73, 91), radius=9 * k, fill=255)
+        d.rectangle(box(34, 20, 66, 73), fill=0)
+        d.ellipse(box(46, 78, 54, 86), fill=0)
     elif kind == "friends":
         d.ellipse(box(55, 26, 77, 48), fill=255)
         d.pieslice(box(46, 53, 88, 101), 180, 360, fill=255)
@@ -192,6 +202,8 @@ def main():
              "dsnakes-settings": symbol("settings", (110, 122, 138), (70, 80, 95)),
              "dsnakes-help": symbol("help", (255, 179, 64), (240, 138, 36)),
              "dsnakes-timer": symbol("timer", (98, 126, 234), (62, 80, 190)),
+             "dsnakes-backup": symbol("backup", (38, 178, 150), (16, 126, 112)),
+             "dsnakes-phone": symbol("phone", (240, 98, 128), (204, 60, 100)),
              "dsnakes-friends": symbol("friends", (72, 190, 92), (34, 140, 62)),
              "dsnakes-gamemode": symbol("bolt", (150, 110, 255), (108, 70, 226))}
     for name, art in icons.items():

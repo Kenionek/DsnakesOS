@@ -24,15 +24,15 @@ Rectangle {
         id: texts
         anchors { left: parent.left; right: end.left; leftMargin: 66; rightMargin: 16; verticalCenter: parent.verticalCenter }
         spacing: 2
-        Txt { width: parent.width; wrapMode: Text.WordWrap; text: box.item.title }
-        Txt { width: parent.width; wrapMode: Text.WordWrap; text: box.item.text; color: Look.dim; font.pixelSize: 13 }
+        Txt { width: parent.width; wrapMode: Text.WordWrap; text: qsTr(box.item.title) }
+        Txt { width: parent.width; wrapMode: Text.WordWrap; text: qsTr(box.item.text || ""); color: Look.dim; font.pixelSize: 13 }
     }
     MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: box.isSwitch ? Qt.ArrowCursor : Qt.PointingHandCursor; onClicked: box.act() }
     Item {
         id: end
         anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
         width: box.isSwitch ? 48 : verb.implicitWidth; height: 28
-        Txt { id: verb; visible: !box.isSwitch; anchors.verticalCenter: parent.verticalCenter; text: (box.item.button && box.item.button !== "Open" ? box.item.button + "  " : "") + "›"; color: Look.dim }
+        Txt { id: verb; visible: !box.isSwitch; anchors.verticalCenter: parent.verticalCenter; text: (box.item.button && box.item.button !== "Open" ? qsTr(box.item.button) + "  " : "") + "›"; color: Look.dim }
         Toggle {
             id: toggle
             objectName: "switch"

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Phone
+Comment=Files, messages and the clipboard between this PC and your phone
+Comment[nl]=Bestanden, berichten en klembord tussen deze pc en je telefoon
+Exec=dsnakesos-phone
+Icon=dsnakes-phone
+Categories=Network;Utility;
+Keywords=android;iphone;phone link;kde connect;share;
+StartupNotify=true
