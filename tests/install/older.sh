@@ -4,6 +4,14 @@
 host=http://10.0.2.2:8000
 admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
 day="$(date -d '35 days ago' +%Y/%m/%d)"
+# CachyOS builds these itself and they must match each other: the core, drivers,
+# the desktop and what starts it. Old ones from Arch next to new ones from
+# CachyOS gave a black screen, which no real PC has. Over 700 others remain.
+stay="glibc* lib32-* gcc-libs* libgcc* libstdc++* libgomp* systemd* dbus* mesa* llvm* clang* compiler-rt* libdrm* libglvnd* egl-* vulkan*
+spirv* glslang* wayland* libinput* libei* pam* polkit* python* pyside* shiboken* qt* k* plasma* libk* libplasma* layer-shell* breeze* aurorae*
+attica* baloo* bluedevil* discover* drkonqi* milou* powerdevil* print-manager* solid* sonnet* syntax* systemsettings* xdg-desktop-portal*
+oxygen* frameworkintegration* prison* purpose* threadweaver* modemmanager-qt* networkmanager-qt* icu* boost* xorg* libx* pipewire*
+wireplumber* limine* mkinitcpio* plymouth* snapper* sddm* util-linux* linux-firmware*"
 {
     echo "back to $day"
     cat > /tmp/older.conf <<CONF
@@ -12,6 +20,7 @@ HoldPkg = pacman glibc
 Architecture = auto
 SigLevel = Required DatabaseOptional
 ParallelDownloads = 8
+IgnorePkg = $(tr '\n' ' ' <<< "$stay")
 $(for repo in core extra multilib; do echo "[$repo]"; echo "Server = https://archive.archlinux.org/repos/$day/$repo/os/x86_64"; done)
 CONF
     before="$(pacman -Q | sort)"

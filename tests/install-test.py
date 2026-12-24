@@ -35,7 +35,7 @@ class Host(mock.Server):
     """What the virtual machine sees at 10.0.2.2: our scripts, a place for its
     reports, and the stand-in DSnakes server under /api."""
     def do_GET(self):
-        if self.path in ("/live", "/check", "/again", "/older", "/repair"):
+        if self.path in ("/live", "/check", "/again", "/older", "/why", "/repair"):
             data = (HERE.parent / "settings/live-rootfs/usr/bin/dsnakesos-repair-installer" if self.path == "/repair" else HERE / "install" / (self.path[1:] + ".sh")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Length", str(len(data)))
@@ -335,7 +335,15 @@ try:
             machine.vm.kill()
             machine.vm.wait()
         machine = Machine(cdrom=False)
-        time.sleep(15)
+        time.sleep(60)
+        if not machine.words():  # black: ask it why, on a text screen
+            machine.keys("ctrl", "alt", "f3")
+            time.sleep(5)
+            for text in (USER, PASSWORD, "curl -s 10.0.2.2:8000/why | bash"):
+                machine.type(text)
+                time.sleep(5)
+            print(reported("why", 60), flush=True)
+            machine.stuck("the older system has a black screen")
         sign_in_screen("older-login")
         machine.terminal("curl -s 10.0.2.2:8000/check | bash -s update")
     step("update with the button")
