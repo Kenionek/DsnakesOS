@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
-# The installer comes from CachyOS, its partitioning library from Arch. Right
-# after Arch updates that library the installer can't start until CachyOS has
-# built it again. Until then this puts the matching version on the USB system.
+# The installer comes from CachyOS, its partitioning library and Boost from
+# Arch. Right after Arch updates one of those the installer can't start until
+# CachyOS has built it again. Until then this puts the matching version on the
+# USB system.
 # It never touches the PC that is being installed.
 set -euo pipefail
 archive="https://archive.archlinux.org/packages/k/kpmcore"
+boost="https://archive.archlinux.org/packages/b/boost-libs"
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 
 missing() {
     local file
     for file in /usr/bin/calamares /usr/lib/libcalamares*.so /usr/lib/calamares/modules/*/*.so; do
         if [ -e "$file" ]; then ldd "$file" 2>/dev/null; fi
     done | sed -n 's/^\s*\(\S*\) => not found.*/\1/p' | sort -u
+}
+
+signed() { # address, file name
+    curl -fsS --retry 3 --max-time 60 -o "$work/$2.sig" "$1/$2.sig"
+    pacman-key --verify "$work/$2.sig" "$work/$2" > /dev/null 2>&1 || { echo "wrong signature: $2" >&2; exit 1; }
 }
 
 lost="$(missing)"
@@ -21,14 +29,12 @@ if grep -q '^libkpmcore' <<< "$lost"; then
     pacman -S --noconfirm kpmcore > /dev/null || true
     if grep -q '^libkpmcore' <<< "$(missing)"; then
         # No betas (KDE numbers them .80 and up): this program divides disks
-        work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
         curl -fsS --retry 3 --max-time 60 "$archive/" | grep -oE 'kpmcore-[0-9][0-9.]*-[0-9.]+-x86_64\.pkg\.tar\.zst' | grep -vE -- '\.[89][0-9]-' | sort -Vur | head -n 12 > "$work/names"
         while read -r name; do
             curl -fsS --retry 3 --max-time 120 -o "$work/$name" "$archive/$name"
             bsdtar -tf "$work/$name" > "$work/files"
             if grep -qx "usr/lib/$library" "$work/files"; then
-                curl -fsS --retry 3 --max-time 60 -o "$work/$name.sig" "$archive/$name.sig"
-                pacman-key --verify "$work/$name.sig" "$work/$name" > /dev/null 2>&1 || { echo "wrong signature: $name" >&2; exit 1; }
+                signed "$archive" "$name"
                 # -dd: only the installer uses it here, and it asks for no version
                 pacman -Udd --noconfirm "$work/$name" > /dev/null
                 break
@@ -37,4 +43,19 @@ if grep -q '^libkpmcore' <<< "$lost"; then
     fi
     lost="$(missing)"
 fi
+# Boost has its version in the name of every file, so the old file can sit next
+# to the new one: nothing is replaced. One file may ask for another, so look again.
+for _ in 1 2 3; do
+    mapfile -t files < <(grep -xE 'libboost_[a-z0-9_]+\.so\.[0-9]+\.[0-9]+\.[0-9]+' <<< "$lost" || true)
+    [ "${#files[@]}" -gt 0 ] || break
+    version="${files[0]##*.so.}"
+    echo "The installer needs Boost $version (${files[*]}). Getting it."
+    name="$(curl -fsS --retry 3 --max-time 60 "$boost/" | grep -oE "boost-libs-${version//./\\.}-[0-9.]+-x86_64\.pkg\.tar\.zst" | sort -Vur | head -n 1)" || true
+    [ -n "$name" ] || break
+    [ -e "$work/$name" ] || curl -fsS --retry 3 --max-time 180 -o "$work/$name" "$boost/$name"
+    signed "$boost" "$name"
+    bsdtar -xf "$work/$name" -C / --no-same-owner "${files[@]/#/usr/lib/}" || break
+    ldconfig
+    lost="$(missing)"
+done
 [ -z "$lost" ] || { echo "The installer can't start: it misses $(tr '\n' ' ' <<< "$lost")" >&2; exit 1; }

@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
     pacman -Syy
     pacman -S --noconfirm --needed cachyos-calamares cachyos-installer-libs
 } > /tmp/log 2>&1 || { tail -n 40 /tmp/log; exit 1; }
-pacman -Q cachyos-calamares kpmcore
+pacman -Q cachyos-calamares kpmcore boost-libs
 pacman -Si cachyos-calamares kpmcore | grep -E '^(Name|Version|Build Date)'
 start() { QT_QPA_PLATFORM=offscreen HOME=/tmp timeout 30 calamares --version; }
 start || echo "as it comes from CachyOS, it does not start"
