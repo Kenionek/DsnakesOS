@@ -1,7 +1,7 @@
 # DSnakes Browse for the DsnakesOS image. Version and checksum are those on
 # https://browse.dsnakes.com/download/
 pkgname=dsnakes-browse
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=${BROWSE_RELEASE:-1}
 pkgdesc='Web browser of the DSnakes Network: tiles, locked tab groups, sleeping tabs'
 arch=(x86_64)
@@ -12,7 +12,7 @@ optdepends=('hunspell-en_us: spell checking' 'xdg-desktop-portal: file dialogs o
 provides=(www-browser)
 options=(!strip !emptydirs !debug)
 source=("$url/releases/dsnakes-browse-$pkgver-linux-x86_64.tar.zst")
-sha256sums=('464b6a202d627008c5e75dc82a980ad1aa3c57131f2d06e41f1cbf051ae31e4e')
+sha256sums=('8c5d52206fed06ef246591d19abae332b4490b2067454d32897b58e91ac6e68d')
 
 package() {
   install -d "$pkgdir/opt" "$pkgdir/usr/bin"
