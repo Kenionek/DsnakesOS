@@ -22,6 +22,9 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     is "the firewall is on" admin systemctl is-active ufw
     is "no CachyOS welcome window" gone test -e "$HOME/.config/autostart/cachyos-hello.desktop"
     is "DSnakes picture for the user" test -s "$HOME/.face.icon"
+    is "our windows open every time" bash -c 'for n in $(seq 20); do for page in look home; do
+        DSNAKESOS_OPEN_ONLY=1 LC_ALL=pl_PL.UTF-8 timeout 25 dsnakesos-hello "$page" > /tmp/window.log 2>&1 || exit 1; done; done'
+    grep -A12 "most recent call" /tmp/window.log
     # shellcheck disable=SC2016
     is "it can copy files as a service" python3 - <<'PY'
 import importlib.machinery, importlib.util, os, time

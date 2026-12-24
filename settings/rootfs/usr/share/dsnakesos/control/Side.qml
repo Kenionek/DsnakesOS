@@ -19,7 +19,7 @@ ListView {
         Keys.onReturnPressed: side.picked(modelData.id)
         Rectangle { visible: tab.on; width: 4; height: 18; radius: 2; color: Look.accent; anchors.verticalCenter: parent.verticalCenter }
         Image { x: 16; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(22, 22); source: "image://icon/" + tab.modelData.icon }
-        Txt { x: 50; anchors.verticalCenter: parent.verticalCenter; text: qsTr(tab.modelData.title) }
+        Txt { x: 50; anchors.verticalCenter: parent.verticalCenter; text: Look.tr(tab.modelData.title) }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: side.picked(tab.modelData.id) }
     }
 }

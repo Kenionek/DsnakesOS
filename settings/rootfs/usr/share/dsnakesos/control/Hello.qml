@@ -10,17 +10,17 @@ ApplicationWindow {
     property var checks: null
     property bool checking: false
     readonly property var pages: [
-        { id: "home", title: qsTr("Welcome"), icon: "dsnakes" },
-        { id: "look", title: qsTr("Your look"), icon: "preferences-desktop-theme" },
-        { id: "packs", title: qsTr("App packs"), icon: "package-x-generic" },
-        { id: "apps", title: qsTr("Get apps"), icon: "plasmadiscover" },
-        { id: "games", title: qsTr("Gaming"), icon: "input-gaming" },
-        { id: "windows", title: qsTr("Windows apps"), icon: "dsnakes-windows" },
-        { id: "network", title: qsTr("DSnakes Network"), icon: "dsnakes" },
-        { id: "check", title: backend.live ? qsTr("Will it work here?") : qsTr("PC check-up"), icon: "security-high" },
-        { id: "help", title: qsTr("Help"), icon: "dsnakes-help" },
-        { id: "new", title: qsTr("What's new"), icon: "dsnakes" },
-        { id: "about", title: qsTr("About"), icon: "help-about" }
+        { id: "home", title: Look.tr("Welcome"), icon: "dsnakes" },
+        { id: "look", title: Look.tr("Your look"), icon: "preferences-desktop-theme" },
+        { id: "packs", title: Look.tr("App packs"), icon: "package-x-generic" },
+        { id: "apps", title: Look.tr("Get apps"), icon: "plasmadiscover" },
+        { id: "games", title: Look.tr("Gaming"), icon: "input-gaming" },
+        { id: "windows", title: Look.tr("Windows apps"), icon: "dsnakes-windows" },
+        { id: "network", title: Look.tr("DSnakes Network"), icon: "dsnakes" },
+        { id: "check", title: backend.live ? Look.tr("Will it work here?") : Look.tr("PC check-up"), icon: "security-high" },
+        { id: "help", title: Look.tr("Help"), icon: "dsnakes-help" },
+        { id: "new", title: Look.tr("What's new"), icon: "dsnakes" },
+        { id: "about", title: Look.tr("About"), icon: "help-about" }
     ].filter(p => !backend.live || ["packs", "apps", "games", "windows"].indexOf(p.id) < 0)
     function items(id) { return (backend.pages.find(p => p.id === id) || { items: [] }).items.filter(i => i.title && i.title !== "DSnakes Hello") }
     function go(id) { page = id; flick.contentY = 0; if (id === "check" && !checks) check(); if (basket.wanted) backend.findInstalled(); pack = null }
@@ -33,7 +33,7 @@ ApplicationWindow {
 
     width: 1040; height: 740; minimumWidth: 860; minimumHeight: 560
     visible: true
-    title: qsTr("DSnakes Hello")
+    title: Look.tr("DSnakes Hello")
     color: Look.window
     Component.onCompleted: go(page)
     Shortcut { sequence: "Esc"; onActivated: win.close() }
@@ -48,7 +48,7 @@ ApplicationWindow {
         spacing: 10
         Repeater {
             model: win.backend.looks[options.kind]
-            Choice { required property var modelData; text: qsTr(modelData.name); chosen: options.last === modelData.value; onClicked: win.backend.look(options.kind, modelData.value) }
+            Choice { required property var modelData; text: Look.tr(modelData.name); chosen: options.last === modelData.value; onClicked: win.backend.look(options.kind, modelData.value) }
         }
     }
     component Pictures: Grid {
@@ -66,7 +66,7 @@ ApplicationWindow {
                 // Rounds the corners of the picture
                 Rectangle { x: -6; y: -6; width: parent.width + 12; height: parent.width * 0.5625 + 12; radius: 20; color: "transparent"; border { width: 6; color: Look.window } }
                 Rectangle { width: parent.width; height: width * 0.5625; radius: 14; color: "transparent"; border { width: papers.last === paper.modelData.value ? 3 : paperArea.containsMouse ? 2 : 1; color: papers.last === paper.modelData.value || paperArea.containsMouse ? Look.accent : Look.press } }
-                Txt { anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } text: qsTr(paper.modelData.name); font.pixelSize: 13 }
+                Txt { anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } text: Look.tr(paper.modelData.name); font.pixelSize: 13 }
                 MouseArea { id: paperArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.backend.look(papers.kind, paper.modelData.value) }
             }
         }
@@ -89,8 +89,8 @@ ApplicationWindow {
         Row {
             anchors { left: parent.left; bottom: parent.bottom; margins: 22 }
             spacing: 12
-            Toggle { objectName: "greet"; checked: win.backend.greets; onToggled: win.backend.greets = checked; Accessible.name: qsTr("Open when I sign in"); anchors.verticalCenter: parent.verticalCenter }
-            Txt { text: qsTr("Open when I sign in"); color: Look.dim; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+            Toggle { objectName: "greet"; checked: win.backend.greets; onToggled: win.backend.greets = checked; Accessible.name: Look.tr("Open when I sign in"); anchors.verticalCenter: parent.verticalCenter }
+            Txt { text: Look.tr("Open when I sign in"); color: Look.dim; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 
@@ -122,14 +122,14 @@ ApplicationWindow {
                 Column {
                     anchors { left: parent.left; right: snake.left; leftMargin: 34; verticalCenter: parent.verticalCenter }
                     spacing: 10
-                    Txt { width: parent.width; elide: Text.ElideRight; text: win.backend.live ? qsTr("Welcome to DsnakesOS") : qsTr("Hi ") + win.backend.about.user; color: "#ecefed"; font { pixelSize: 34; weight: Font.Bold } }
-                    Txt { width: parent.width; wrapMode: Text.WordWrap; color: "#d5e8da"; text: win.backend.live ? qsTr("You're trying it out. Nothing on this PC changes until you install it, and the clock follows your place after that.") : qsTr("Your PC is ready. Set it up the way you like, in any order. You can always come back from the Start menu.") }
+                    Txt { width: parent.width; elide: Text.ElideRight; text: win.backend.live ? Look.tr("Welcome to DsnakesOS") : Look.tr("Hi ") + win.backend.about.user; color: "#ecefed"; font { pixelSize: 34; weight: Font.Bold } }
+                    Txt { width: parent.width; wrapMode: Text.WordWrap; color: "#d5e8da"; text: win.backend.live ? Look.tr("You're trying it out. Nothing on this PC changes until you install it, and the clock follows your place after that.") : Look.tr("Your PC is ready. Set it up the way you like, in any order. You can always come back from the Start menu.") }
                     Choice {
-                        text: win.backend.live ? qsTr("Install DsnakesOS") : qsTr("Choose your look"); strong: true
+                        text: win.backend.live ? Look.tr("Install DsnakesOS") : Look.tr("Choose your look"); strong: true
                         onClicked: win.backend.live ? win.backend.run("Install DsnakesOS") : win.go("look")
                     }
-                    Choice { objectName: "tour"; visible: !win.backend.live; text: qsTr("Take the tour"); onClicked: { win.step = 0; win.go("tour") } }
-                    Choice { visible: win.backend.live; text: qsTr("Will it work on this PC?"); onClicked: win.go("check") }
+                    Choice { objectName: "tour"; visible: !win.backend.live; text: Look.tr("Take the tour"); onClicked: { win.step = 0; win.go("tour") } }
+                    Choice { visible: win.backend.live; text: Look.tr("Will it work on this PC?"); onClicked: win.go("check") }
                 }
                 Image { id: snake; anchors { right: parent.right; rightMargin: 30; verticalCenter: parent.verticalCenter } width: 170; height: 170; mipmap: true; sourceSize: Qt.size(256, 256); source: "image://icon/dsnakes" }
             }
@@ -138,13 +138,13 @@ ApplicationWindow {
                 width: parent.width; columns: 3; spacing: 12
                 Repeater {
                     model: [
-                        { id: "look", icon: "preferences-desktop-theme", title: qsTr("Your look"), text: qsTr("Wallpaper, colour and taskbar") },
-                        { id: "packs", icon: "package-x-generic", title: qsTr("App packs"), text: qsTr("For gamers, streamers, students and more") },
-                        { id: "games", icon: "input-gaming", title: qsTr("Gaming"), text: qsTr("Steam, controllers and performance") },
-                        { id: "windows", icon: "dsnakes-windows", title: qsTr("Windows apps"), text: qsTr("Use your .exe programs") },
-                        { id: "network", icon: "dsnakes", title: qsTr("DSnakes Network"), text: qsTr("Social, games, news and your account") },
-                        { id: "check", icon: "security-high", title: qsTr("PC check-up"), text: qsTr("Updates, space and safety") },
-                        { id: "help", icon: "dsnakes-help", title: qsTr("Help"), text: qsTr("New here? Start with these") }
+                        { id: "look", icon: "preferences-desktop-theme", title: Look.tr("Your look"), text: Look.tr("Wallpaper, colour and taskbar") },
+                        { id: "packs", icon: "package-x-generic", title: Look.tr("App packs"), text: Look.tr("For gamers, streamers, students and more") },
+                        { id: "games", icon: "input-gaming", title: Look.tr("Gaming"), text: Look.tr("Steam, controllers and performance") },
+                        { id: "windows", icon: "dsnakes-windows", title: Look.tr("Windows apps"), text: Look.tr("Use your .exe programs") },
+                        { id: "network", icon: "dsnakes", title: Look.tr("DSnakes Network"), text: Look.tr("Social, games, news and your account") },
+                        { id: "check", icon: "security-high", title: Look.tr("PC check-up"), text: Look.tr("Updates, space and safety") },
+                        { id: "help", icon: "dsnakes-help", title: Look.tr("Help"), text: Look.tr("New here? Start with these") }
                     ].filter(t => win.pages.some(p => p.id === t.id)).slice(0, 6)
                     Rectangle {
                         id: tile
@@ -171,16 +171,16 @@ ApplicationWindow {
             id: walk
             spacing: 14
             readonly property var stops: [
-                { icon: "dsnakes", title: qsTr("The Start menu"), text: qsTr("Press the Windows key, or click the snake on the taskbar. Then just type: an app, a file, a setting, or a DSnakes game such as “tetris”. Your most used apps are pinned at the top.") },
-                { icon: "system-file-manager", title: qsTr("Your files"), text: qsTr("The green folder on the taskbar opens your files. Documents, Pictures and Downloads are on the left, and so are USB sticks and other disks. There is no C: drive: everything of yours is under Home.") },
-                { icon: "plasmadiscover", title: qsTr("New apps"), text: qsTr("Get apps from App packs, Get apps or the App store. You don't have to look for downloads on websites, and they update by themselves with the rest of the PC."), button: qsTr("App store"), run: "App store" },
-                { icon: "dsnakes-windows", title: qsTr("Windows programs"), text: qsTr("Double-click an .exe or .msi file and it opens. Not sure what to use instead of a program you know? Look it up."), button: qsTr("Look it up"), run: "Find my Windows app" },
-                { icon: "system-software-update", title: qsTr("One button for updates"), text: qsTr("Open Update in the Start menu now and then. It updates the system and your apps together, and never restarts the PC by itself."), button: qsTr("Update"), run: "Install updates" },
-                { icon: "dsnakes-backup", title: qsTr("Keep your files safe"), text: qsTr("Plug in a USB disk once in a while and make a backup. And if you are stuck, Help is always here and in the Start menu."), button: qsTr("DSnakes Backup"), run: "Back up your files" }
+                { icon: "dsnakes", title: Look.tr("The Start menu"), text: Look.tr("Press the Windows key, or click the snake on the taskbar. Then just type: an app, a file, a setting, or a DSnakes game such as “tetris”. Your most used apps are pinned at the top.") },
+                { icon: "system-file-manager", title: Look.tr("Your files"), text: Look.tr("The green folder on the taskbar opens your files. Documents, Pictures and Downloads are on the left, and so are USB sticks and other disks. There is no C: drive: everything of yours is under Home.") },
+                { icon: "plasmadiscover", title: Look.tr("New apps"), text: Look.tr("Get apps from App packs, Get apps or the App store. You don't have to look for downloads on websites, and they update by themselves with the rest of the PC."), button: Look.tr("App store"), run: "App store" },
+                { icon: "dsnakes-windows", title: Look.tr("Windows programs"), text: Look.tr("Double-click an .exe or .msi file and it opens. Not sure what to use instead of a program you know? Look it up."), button: Look.tr("Look it up"), run: "Find my Windows app" },
+                { icon: "system-software-update", title: Look.tr("One button for updates"), text: Look.tr("Open Update in the Start menu now and then. It updates the system and your apps together, and never restarts the PC by itself."), button: Look.tr("Update"), run: "Install updates" },
+                { icon: "dsnakes-backup", title: Look.tr("Keep your files safe"), text: Look.tr("Plug in a USB disk once in a while and make a backup. And if you are stuck, Help is always here and in the Start menu."), button: Look.tr("DSnakes Backup"), run: "Back up your files" }
             ]
             readonly property var stop: stops[win.step]
-            Heading { text: qsTr("A short tour") }
-            Sub { text: qsTr("Six things, two minutes. You can stop at any time.") }
+            Heading { text: Look.tr("A short tour") }
+            Sub { text: Look.tr("Six things, two minutes. You can stop at any time.") }
             Rectangle {
                 width: parent.width; height: stopText.height + 64; radius: 26; color: Look.card
                 Image { id: picture; x: 32; y: 32; sourceSize: Qt.size(96, 96); source: "image://icon/" + walk.stop.icon }
@@ -194,8 +194,8 @@ ApplicationWindow {
             }
             Row {
                 spacing: 10
-                Choice { objectName: "tour-back"; enabled: win.step > 0; text: qsTr("Back"); onClicked: win.step-- }
-                Choice { objectName: "tour-next"; strong: true; text: win.step < walk.stops.length - 1 ? qsTr("Next") : qsTr("Done"); onClicked: win.step < walk.stops.length - 1 ? win.step++ : win.go("home") }
+                Choice { objectName: "tour-back"; enabled: win.step > 0; text: Look.tr("Back"); onClicked: win.step-- }
+                Choice { objectName: "tour-next"; strong: true; text: win.step < walk.stops.length - 1 ? Look.tr("Next") : Look.tr("Done"); onClicked: win.step < walk.stops.length - 1 ? win.step++ : win.go("home") }
                 Row {
                     anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; spacing: 8
                     Repeater { model: walk.stops.length; Rectangle { required property int index; width: 8; height: 8; radius: 4; color: index === win.step ? Look.accent : Look.track } }
@@ -208,15 +208,15 @@ ApplicationWindow {
         id: look
         Column {
             spacing: 10
-            Heading { text: qsTr("Your look") }
-            Sub { text: qsTr("Changes show right away. Settings > Personalise has everything else.") }
-            Part { text: qsTr("Theme") }
+            Heading { text: Look.tr("Your look") }
+            Sub { text: Look.tr("Changes show right away. Settings > Personalise has everything else.") }
+            Part { text: Look.tr("Theme") }
             Pictures { kind: "theme" }
-            Part { text: qsTr("Wallpaper") }
+            Part { text: Look.tr("Wallpaper") }
             Pictures { kind: "wallpaper" }
-            Part { text: qsTr("Moving wallpaper") }
+            Part { text: Look.tr("Moving wallpaper") }
             Options { kind: "live" }
-            Part { text: qsTr("Accent colour") }
+            Part { text: Look.tr("Accent colour") }
             Row {
                 id: accents
                 readonly property string last: win.backend.worn.accent || ""
@@ -234,11 +234,11 @@ ApplicationWindow {
                     }
                 }
             }
-            Part { text: qsTr("Start button and taskbar icons") }
+            Part { text: Look.tr("Start button and taskbar icons") }
             Options { kind: "taskbar" }
-            Part { text: qsTr("Taskbar size") }
+            Part { text: Look.tr("Taskbar size") }
             Options { kind: "size" }
-            Part { text: qsTr("DSnakes Today on the desktop") }
+            Part { text: Look.tr("DSnakes Today on the desktop") }
             Options { kind: "today" }
         }
     }
@@ -247,14 +247,14 @@ ApplicationWindow {
         id: newPage
         Column {
             spacing: 10
-            Heading { text: qsTr("What's new") }
+            Heading { text: Look.tr("What's new") }
             Repeater {
                 model: win.backend.whatsNew
                 Column {
                     id: month
                     required property var modelData
                     width: parent.width; spacing: 8
-                    Part { text: qsTr(month.modelData.title) }
+                    Part { text: Look.tr(month.modelData.title) }
                     Repeater {
                         model: month.modelData.items
                         Rectangle {
@@ -265,8 +265,8 @@ ApplicationWindow {
                             Image { x: 18; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(36, 36); source: "image://icon/" + piece.modelData[0] }
                             Column {
                                 anchors { left: parent.left; leftMargin: 72; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                                Txt { text: qsTr(piece.modelData[1]); font.weight: Font.DemiBold }
-                                Txt { width: parent.width; elide: Text.ElideRight; text: qsTr(piece.modelData[2]); color: Look.dim; font.pixelSize: 13 }
+                                Txt { text: Look.tr(piece.modelData[1]); font.weight: Font.DemiBold }
+                                Txt { width: parent.width; elide: Text.ElideRight; text: Look.tr(piece.modelData[2]); color: Look.dim; font.pixelSize: 13 }
                             }
                         }
                     }
@@ -284,15 +284,15 @@ ApplicationWindow {
                 Image { width: 110; height: 110; mipmap: true; sourceSize: Qt.size(220, 220); source: "image://icon/dsnakes" }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter; spacing: 6
-                    Txt { text: qsTr("DsnakesOS"); font { pixelSize: 30; weight: Font.Bold } }
-                    Txt { text: qsTr("Free for everyone, made by DSnakes"); color: Look.dim }
+                    Txt { text: Look.tr("DsnakesOS"); font { pixelSize: 30; weight: Font.Bold } }
+                    Txt { text: Look.tr("Free for everyone, made by DSnakes"); color: Look.dim }
                 }
             }
             Repeater {
                 model: [
-                    { title: qsTr("What is DSnakes?"), text: qsTr("A gaming community that a group of friends started in 2012, with its own TeamSpeak server. Today it is also the DSnakes Network: Social to stay in touch, Games to play in your browser, News that shows every side of a story, and our own Search, Tools and Music. Kenionek runs it today."), links: [["dsnakes.com", "https://dsnakes.com/"], ["DSnakes Social", "https://social.dsnakes.com/"]] },
-                    { title: qsTr("What is DsnakesOS?"), text: qsTr("A system for people who come from Windows, for gamers, and for people who make things. It works like you're used to, opens many Windows programs, and has the DSnakes Network built in. A DSnakes account is optional, and what you type in Start stays on this PC unless you choose to search with it."), links: [["Give feedback", "https://social.dsnakes.com/?feedback=os"]] },
-                    { title: qsTr("Built on CachyOS"), text: qsTr("DsnakesOS stands on the work of others. The base is CachyOS, a fast system built on Arch Linux: the kernel, the installer, the hardware support and most updates come from there. The desktop is KDE Plasma, and Windows programs run with Wine. Thank you to everyone who makes these. DsnakesOS is a separate project: please don't ask the CachyOS team for help with it, ask us."), links: [["cachyos.org", "https://cachyos.org/"], ["archlinux.org", "https://archlinux.org/"], ["kde.org", "https://kde.org/"], ["winehq.org", "https://www.winehq.org/"]] }
+                    { title: Look.tr("What is DSnakes?"), text: Look.tr("A gaming community that a group of friends started in 2012, with its own TeamSpeak server. Today it is also the DSnakes Network: Social to stay in touch, Games to play in your browser, News that shows every side of a story, and our own Search, Tools and Music. Kenionek runs it today."), links: [["dsnakes.com", "https://dsnakes.com/"], ["DSnakes Social", "https://social.dsnakes.com/"]] },
+                    { title: Look.tr("What is DsnakesOS?"), text: Look.tr("A system for people who come from Windows, for gamers, and for people who make things. It works like you're used to, opens many Windows programs, and has the DSnakes Network built in. A DSnakes account is optional, and what you type in Start stays on this PC unless you choose to search with it."), links: [["Give feedback", "https://social.dsnakes.com/?feedback=os"]] },
+                    { title: Look.tr("Built on CachyOS"), text: Look.tr("DsnakesOS stands on the work of others. The base is CachyOS, a fast system built on Arch Linux: the kernel, the installer, the hardware support and most updates come from there. The desktop is KDE Plasma, and Windows programs run with Wine. Thank you to everyone who makes these. DsnakesOS is a separate project: please don't ask the CachyOS team for help with it, ask us."), links: [["cachyos.org", "https://cachyos.org/"], ["archlinux.org", "https://archlinux.org/"], ["kde.org", "https://kde.org/"], ["winehq.org", "https://www.winehq.org/"]] }
                 ]
                 Rectangle {
                     id: story
@@ -301,8 +301,8 @@ ApplicationWindow {
                     Column {
                         id: telling
                         x: 24; y: 22; width: parent.width - 48; spacing: 10
-                        Txt { text: qsTr(story.modelData.title); font { pixelSize: 18; weight: Font.DemiBold } }
-                        Txt { width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.25; text: qsTr(story.modelData.text || "") }
+                        Txt { text: Look.tr(story.modelData.title); font { pixelSize: 18; weight: Font.DemiBold } }
+                        Txt { width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.25; text: Look.tr(story.modelData.text || "") }
                         Row {
                             visible: story.modelData.links.length > 0; spacing: 8; topPadding: 4
                             Repeater { model: story.modelData.links
@@ -329,9 +329,9 @@ ApplicationWindow {
         Column {
             anchors { left: parent.left; leftMargin: 64; right: mark.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
             Txt { width: parent.width; elide: Text.ElideRight; text: app.info.name }
-            Txt { width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: qsTr(app.info.text || ""); color: Look.dim; font.pixelSize: 12 }
+            Txt { width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: Look.tr(app.info.text || ""); color: Look.dim; font.pixelSize: 12 }
         }
-        Txt { id: mark; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: app.have ? (app.info.web ? qsTr("In Start") : qsTr("Installed")) : app.on ? "✓" : ""; color: app.have ? Look.dim : Look.good; font.pixelSize: app.have ? 12 : 18 }
+        Txt { id: mark; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: app.have ? (app.info.web ? Look.tr("In Start") : Look.tr("Installed")) : app.on ? "✓" : ""; color: app.have ? Look.dim : Look.good; font.pixelSize: app.have ? 12 : 18 }
         MouseArea { id: appArea; anchors.fill: parent; hoverEnabled: true; enabled: !app.have; cursorShape: Qt.PointingHandCursor; onClicked: win.pick([app.info.name], !app.on) }
     }
 
@@ -339,8 +339,8 @@ ApplicationWindow {
         id: allPacks
         Column {
             spacing: 10
-            Heading { text: qsTr("What do you use your PC for?") }
-            Sub { text: qsTr("Open a pack, take all of it or only what you like. You can use more than one."); bottomPadding: 6 }
+            Heading { text: Look.tr("What do you use your PC for?") }
+            Sub { text: Look.tr("Open a pack, take all of it or only what you like. You can use more than one."); bottomPadding: 6 }
             Grid {
                 id: packs
                 width: parent.width; columns: 2; spacing: 10
@@ -359,8 +359,8 @@ ApplicationWindow {
                         Image { x: 20; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(44, 44); source: "image://icon/" + card.modelData.icon }
                         Column {
                             anchors { left: parent.left; leftMargin: 82; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                            Txt { text: qsTr(card.modelData.title); font { pixelSize: 16; weight: Font.DemiBold } }
-                            Txt { width: parent.width; wrapMode: Text.WordWrap; text: qsTr(card.modelData.text); color: Look.dim; font.pixelSize: 13 }
+                            Txt { text: Look.tr(card.modelData.title); font { pixelSize: 16; weight: Font.DemiBold } }
+                            Txt { width: parent.width; wrapMode: Text.WordWrap; text: Look.tr(card.modelData.text); color: Look.dim; font.pixelSize: 13 }
                         }
                         MouseArea { id: cardArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.openPack(card.modelData) }
                     }
@@ -378,27 +378,27 @@ ApplicationWindow {
             spacing: 10
             Item {
                 width: parent.width; height: 44
-                Choice { id: back; objectName: "back"; anchors.verticalCenter: parent.verticalCenter; text: "‹"; width: 44; Accessible.name: qsTr("Back"); onClicked: win.openPack(null) }
-                Txt { anchors { left: back.right; leftMargin: 16; verticalCenter: parent.verticalCenter } text: win.pack ? qsTr(win.pack.title) : ""; font { pixelSize: 26; weight: Font.DemiBold } }
+                Choice { id: back; objectName: "back"; anchors.verticalCenter: parent.verticalCenter; text: "‹"; width: 44; Accessible.name: Look.tr("Back"); onClicked: win.openPack(null) }
+                Txt { anchors { left: back.right; leftMargin: 16; verticalCenter: parent.verticalCenter } text: win.pack ? Look.tr(win.pack.title) : ""; font { pixelSize: 26; weight: Font.DemiBold } }
                 Row {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 8
-                    Choice { objectName: "recommended"; text: qsTr("Choose recommended"); onClicked: { win.pick(opened.names("apps"), false); win.pick(opened.names("recommended"), true) } }
-                    Choice { objectName: "all"; text: qsTr("Choose all apps"); onClicked: win.pick(opened.names("apps"), true) }
+                    Choice { objectName: "recommended"; text: Look.tr("Choose recommended"); onClicked: { win.pick(opened.names("apps"), false); win.pick(opened.names("recommended"), true) } }
+                    Choice { objectName: "all"; text: Look.tr("Choose all apps"); onClicked: win.pick(opened.names("apps"), true) }
                 }
             }
             Row {
                 visible: !!win.pack && win.pack.levels.length > 1; spacing: 8
-                Repeater { model: win.pack ? win.pack.levels : []; Choice { required property var modelData; required property int index; objectName: "level" + index; text: qsTr(modelData.title); chosen: win.level === index; onClicked: win.level = index } }
+                Repeater { model: win.pack ? win.pack.levels : []; Choice { required property var modelData; required property int index; objectName: "level" + index; text: Look.tr(modelData.title); chosen: win.level === index; onClicked: win.level = index } }
             }
-            Sub { visible: text !== ""; text: qsTr(opened.size.text || "") }
+            Sub { visible: text !== ""; text: Look.tr(opened.size.text || "") }
             Repeater {
                 model: opened.size.parts
                 Column {
                     id: part
                     required property var modelData
                     width: parent.width; spacing: 8
-                    Part { text: qsTr(part.modelData.title) }
-                    Txt { visible: text !== ""; width: parent.width; wrapMode: Text.WordWrap; text: qsTr(part.modelData.text || ""); color: Look.dim; font.pixelSize: 13 }
+                    Part { text: Look.tr(part.modelData.title) }
+                    Txt { visible: text !== ""; width: parent.width; wrapMode: Text.WordWrap; text: Look.tr(part.modelData.text || ""); color: Look.dim; font.pixelSize: 13 }
                     Grid {
                         id: tiles
                         width: parent.width; columns: 2; spacing: 8
@@ -413,15 +413,15 @@ ApplicationWindow {
         id: apps
         Column {
             spacing: 10
-            Heading { text: qsTr("Get apps") }
-            Sub { text: qsTr("Tick what you want and install it all at once. Thousands more are in the App store.") }
+            Heading { text: Look.tr("Get apps") }
+            Sub { text: Look.tr("Tick what you want and install it all at once. Thousands more are in the App store.") }
             Repeater {
                 model: win.backend.apps
                 Column {
                     id: group
                     required property var modelData
                     width: parent.width; spacing: 8
-                    Part { text: qsTr(group.modelData.group) }
+                    Part { text: Look.tr(group.modelData.group) }
                     Grid {
                         id: grid
                         width: parent.width; columns: 2; spacing: 8
@@ -440,25 +440,25 @@ ApplicationWindow {
         visible: wanted
         anchors { left: side.right; right: parent.right; bottom: parent.bottom }
         height: 70; color: Look.side
-        Txt { x: 32; anchors.verticalCenter: parent.verticalCenter; text: win.pickedNames.length ? win.pickedNames.length + (win.pickedNames.length === 1 ? qsTr(" app chosen") : qsTr(" apps chosen")) : qsTr("Nothing chosen yet"); color: Look.dim }
+        Txt { x: 32; anchors.verticalCenter: parent.verticalCenter; text: win.pickedNames.length ? win.pickedNames.length + (win.pickedNames.length === 1 ? Look.tr(" app chosen") : Look.tr(" apps chosen")) : Look.tr("Nothing chosen yet"); color: Look.dim }
         Row {
             anchors { right: parent.right; rightMargin: 32; verticalCenter: parent.verticalCenter } spacing: 10
-            Choice { text: qsTr("App store"); onClicked: win.backend.run("App store") }
-            Choice { objectName: "install"; strong: true; enabled: win.pickedNames.length > 0; text: qsTr("Install"); onClicked: { win.backend.install(win.pickedNames); win.picked = ({}) } }
+            Choice { text: Look.tr("App store"); onClicked: win.backend.run("App store") }
+            Choice { objectName: "install"; strong: true; enabled: win.pickedNames.length > 0; text: Look.tr("Install"); onClicked: { win.backend.install(win.pickedNames); win.picked = ({}) } }
         }
     }
 
-    Component { id: games; Column { spacing: 10; Heading { text: qsTr("Gaming") } Sub { text: qsTr("Most Windows games on Steam run without any setup. Games with strict anti-cheat often don't: check yours first."); bottomPadding: 6 } Settings { of: "games" } } }
-    Component { id: windows; Column { spacing: 10; Heading { text: qsTr("Windows apps") } Sub { text: qsTr("Most everyday programs work. Those with their own drivers usually don't."); bottomPadding: 6 } Settings { of: "windows" } } }
-    Component { id: help; Column { spacing: 10; Heading { text: qsTr("Help") } Sub { text: qsTr("Short guides in plain language. They work without internet too."); bottomPadding: 6 } Settings { of: "help" } } }
-    Component { id: network; Column { spacing: 10; Heading { text: qsTr("DSnakes Network") } Sub { text: qsTr("An account is optional. Everything on this PC works without one."); bottomPadding: 6 } Settings { of: "network" } } }
+    Component { id: games; Column { spacing: 10; Heading { text: Look.tr("Gaming") } Sub { text: Look.tr("Most Windows games on Steam run without any setup. Games with strict anti-cheat often don't: check yours first."); bottomPadding: 6 } Settings { of: "games" } } }
+    Component { id: windows; Column { spacing: 10; Heading { text: Look.tr("Windows apps") } Sub { text: Look.tr("Most everyday programs work. Those with their own drivers usually don't."); bottomPadding: 6 } Settings { of: "windows" } } }
+    Component { id: help; Column { spacing: 10; Heading { text: Look.tr("Help") } Sub { text: Look.tr("Short guides in plain language. They work without internet too."); bottomPadding: 6 } Settings { of: "help" } } }
+    Component { id: network; Column { spacing: 10; Heading { text: Look.tr("DSnakes Network") } Sub { text: Look.tr("An account is optional. Everything on this PC works without one."); bottomPadding: 6 } Settings { of: "network" } } }
 
     Component {
         id: checkup
         Column {
             spacing: 8
-            Heading { text: win.backend.live ? qsTr("Will it work on this PC?") : qsTr("PC check-up") }
-            Sub { text: win.checking ? qsTr("Looking at your PC…") : win.checks ? (win.checks.every(c => c.good) ? (win.backend.live ? qsTr("This PC looks ready for DsnakesOS.") : qsTr("Everything looks good.")) : (win.backend.live ? qsTr("Look at these before you install.") : qsTr("Some things could be better."))) : ""; bottomPadding: 8 }
+            Heading { text: win.backend.live ? Look.tr("Will it work on this PC?") : Look.tr("PC check-up") }
+            Sub { text: win.checking ? Look.tr("Looking at your PC…") : win.checks ? (win.checks.every(c => c.good) ? (win.backend.live ? Look.tr("This PC looks ready for DsnakesOS.") : Look.tr("Everything looks good.")) : (win.backend.live ? Look.tr("Look at these before you install.") : Look.tr("Some things could be better."))) : ""; bottomPadding: 8 }
             Repeater {
                 model: win.checks || []
                 Rectangle {
@@ -473,21 +473,21 @@ ApplicationWindow {
                     Column {
                         id: resultText
                         anchors { left: parent.left; leftMargin: 66; right: fix.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                        Txt { text: qsTr(result.modelData.title) }
-                        Txt { width: parent.width; wrapMode: Text.WordWrap; text: qsTr(result.modelData.text || ""); color: Look.dim; font.pixelSize: 13 }
+                        Txt { text: Look.tr(result.modelData.title) }
+                        Txt { width: parent.width; wrapMode: Text.WordWrap; text: Look.tr(result.modelData.text || ""); color: Look.dim; font.pixelSize: 13 }
                     }
-                    Choice { id: fix; objectName: "fix"; visible: result.modelData.fix !== ""; width: visible ? 80 : 0; text: qsTr("Fix"); anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } onClicked: win.backend.run(result.modelData.fix) }
+                    Choice { id: fix; objectName: "fix"; visible: result.modelData.fix !== ""; width: visible ? 80 : 0; text: Look.tr("Fix"); anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } onClicked: win.backend.run(result.modelData.fix) }
                 }
             }
             Item { width: 1; height: 6 }
-            Choice { text: qsTr("Check again"); enabled: !win.checking; onClicked: win.check() }
+            Choice { text: Look.tr("Check again"); enabled: !win.checking; onClicked: win.check() }
         }
     }
 
     Ask { id: confirm; objectName: "confirm" }
     Connections {
         target: win.backend
-        function onMessage(text) { confirm.show(qsTr("DSnakes Hello"), text, null) }
+        function onMessage(text) { confirm.show(Look.tr("DSnakes Hello"), text, null) }
         function onChecked(rows) { win.checks = rows; win.checking = false }
     }
 }

@@ -118,8 +118,6 @@ from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 
 app = QGuiApplication([])
-words = ui.Words(os.environ.get("SHOW", "en"))
-app.installTranslator(words)
 
 
 def wait(ms=300):
@@ -145,6 +143,7 @@ def opened():
     engine.warnings.connect(lambda w: warnings.extend(x.toString() for x in w))
     engine.addImageProvider("icon", ui.Icons())
     engine.setInitialProperties({"backend": backend})
+    ui.speak(engine, os.environ.get("SHOW", "en"))
     engine.load(QUrl.fromLocalFile(str(ROOTFS / "usr/share/dsnakesos/control/Family.qml")))
     assert engine.rootObjects(), warnings
     wait()

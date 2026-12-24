@@ -17,8 +17,8 @@ Popup {
         Txt { width: parent.width; wrapMode: Text.WordWrap; text: ask.body; color: Look.dim }
         Row {
             anchors.right: parent.right; spacing: 10
-            Choice { visible: ask.yes !== null; text: qsTr("Cancel"); onClicked: ask.close() }
-            Choice { strong: true; text: ask.yes ? qsTr("Continue") : "OK"; onClicked: { var go = ask.yes; ask.close(); if (go) go() } }
+            Choice { visible: ask.yes !== null; text: Look.tr("Cancel"); onClicked: ask.close() }
+            Choice { strong: true; text: ask.yes ? Look.tr("Continue") : "OK"; onClicked: { var go = ask.yes; ask.close(); if (go) go() } }
         }
     }
 }

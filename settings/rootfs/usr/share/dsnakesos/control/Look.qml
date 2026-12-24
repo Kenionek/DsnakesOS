@@ -21,5 +21,33 @@ QtObject {
     readonly property color accentHover: Qt.lighter(system.highlight, 1.12)
     readonly property color accentSoft: Qt.alpha(system.highlight, 0.16)
     readonly property color onAccent: system.highlight.hslLightness > 0.42 ? "#08140a" : "#ffffff"
+    // Our texts in your language; the same rules as dsnakes_words.py. Here and
+    // not in a QTranslator in Python: Qt asks those from other threads while a
+    // window loads, and then the two can wait for each other forever.
+    readonly property var words: typeof translations === "string" ? JSON.parse(translations) : ({})
+    readonly property bool translated: Object.keys(words).length > 0
+    function tr(text) {
+        text = String(text === undefined || text === null ? "" : text)
+        const word = text.trim()
+        if (!translated || !word) return text
+        let found = words[word]
+        if (found === undefined) {
+            const number = /\d+(?:[.,]\d+)?/g, numbers = word.match(number)
+            if (numbers) {
+                found = words[word.replace(number, "#")]
+                if (found !== undefined) for (const n of numbers) found = found.replace("#", () => n)
+            }
+        }
+        if (found) return text.replace(word, () => found)
+        // Put together from lines or sentences: each on its own
+        const lines = text.split("\n")
+        if (lines.length > 1) return lines.map(tr).join("\n")
+        const sentences = []
+        let start = 0
+        for (let i = 1; i < text.length; i++)
+            if (text[i] === " " && ".!?…".indexOf(text[i - 1]) >= 0) { sentences.push(text.slice(start, i)); start = i + 1 }
+        sentences.push(text.slice(start))
+        return sentences.length > 1 ? sentences.map(tr).join(" ") : text
+    }
     readonly property color good: dark ? "#6fd474" : "#2e7d32"
 }

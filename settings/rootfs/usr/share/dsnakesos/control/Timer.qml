@@ -8,7 +8,7 @@ ApplicationWindow {
     property var ends: backend.ends
     width: 460; height: 600; minimumWidth: 400; minimumHeight: 560
     visible: true
-    title: qsTr("DSnakes Timer")
+    title: Look.tr("DSnakes Timer")
     color: Look.window
     Shortcut { sequence: "Esc"; onActivated: win.close() }
     Timer { interval: 500; repeat: true; running: win.visible && win.visibility !== Window.Minimized; onTriggered: win.now = Date.now() }
@@ -20,9 +20,9 @@ ApplicationWindow {
         spacing: 14
         Repeater {
             model: [
-                { id: "focus", title: qsTr("Focus"), text: qsTr("No pop-ups until it's over"), times: [15, 25, 50, 90] },
-                { id: "alarm", title: qsTr("Timer"), text: qsTr("Tells you when the time is up"), times: [5, 10, 30, 60] },
-                { id: "off", title: qsTr("Turn off this PC"), text: qsTr("Warns you a minute before, and you can still say no"), times: [15, 30, 60, 120] }
+                { id: "focus", title: Look.tr("Focus"), text: Look.tr("No pop-ups until it's over"), times: [15, 25, 50, 90] },
+                { id: "alarm", title: Look.tr("Timer"), text: Look.tr("Tells you when the time is up"), times: [5, 10, 30, 60] },
+                { id: "off", title: Look.tr("Turn off this PC"), text: Look.tr("Warns you a minute before, and you can still say no"), times: [15, 30, 60, 120] }
             ]
             Rectangle {
                 id: card
@@ -39,13 +39,13 @@ ApplicationWindow {
                         visible: !card.seconds; spacing: 8
                         Repeater {
                             model: card.modelData.times
-                            Choice { required property int modelData; objectName: card.modelData.id + modelData; width: 86; text: modelData < 60 ? modelData + qsTr(" min") : modelData / 60 + " h"; onClicked: win.backend.begin(card.modelData.id, modelData) }
+                            Choice { required property int modelData; objectName: card.modelData.id + modelData; width: 86; text: modelData < 60 ? modelData + Look.tr(" min") : modelData / 60 + " h"; onClicked: win.backend.begin(card.modelData.id, modelData) }
                         }
                     }
                     Row {
                         visible: card.seconds > 0; spacing: 20
                         Txt { width: 200; text: win.clock(card.seconds); font { pixelSize: 40; weight: Font.Bold; features: { "tnum": 1 } } }
-                        Choice { objectName: "stop-" + card.modelData.id; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Stop"); onClicked: win.backend.stop(card.modelData.id) }
+                        Choice { objectName: "stop-" + card.modelData.id; anchors.verticalCenter: parent.verticalCenter; text: Look.tr("Stop"); onClicked: win.backend.stop(card.modelData.id) }
                     }
                 }
             }

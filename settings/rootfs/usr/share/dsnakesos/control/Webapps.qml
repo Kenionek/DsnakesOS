@@ -7,7 +7,7 @@ ApplicationWindow {
     readonly property var urls: win.backend.mine.map(m => m.url)
     width: 620; height: 700; minimumWidth: 520; minimumHeight: 480
     visible: true
-    title: qsTr("Websites as apps")
+    title: Look.tr("Websites as apps")
     color: Look.window
     Shortcut { sequence: "Esc"; onActivated: win.close() }
 
@@ -25,13 +25,13 @@ ApplicationWindow {
         Column {
             id: all
             x: 24; y: 24; width: parent.width - 48; spacing: 14
-            Txt { text: qsTr("Websites as apps"); font { pixelSize: 24; weight: Font.DemiBold } }
-            Txt { width: parent.width; wrapMode: Text.WordWrap; color: Look.dim; text: qsTr("They get an icon in Start, and you can pin them to the taskbar.") }
+            Txt { text: Look.tr("Websites as apps"); font { pixelSize: 24; weight: Font.DemiBold } }
+            Txt { width: parent.width; wrapMode: Text.WordWrap; color: Look.dim; text: Look.tr("They get an icon in Start, and you can pin them to the taskbar.") }
             Rectangle {
                 visible: !win.backend.ownWindow
                 width: parent.width; height: hint.height + 28; radius: 16; color: Look.accentSoft
-                Txt { id: hint; anchors { left: parent.left; leftMargin: 18; right: more.left; rightMargin: 12; verticalCenter: parent.verticalCenter } wrapMode: Text.WordWrap; font.pixelSize: 14; text: qsTr("For a window of their own they need Chromium. Without it they open in your browser.") }
-                Choice { id: more; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: qsTr("Install Chromium"); onClicked: win.backend.install(["Chromium"]) }
+                Txt { id: hint; anchors { left: parent.left; leftMargin: 18; right: more.left; rightMargin: 12; verticalCenter: parent.verticalCenter } wrapMode: Text.WordWrap; font.pixelSize: 14; text: Look.tr("For a window of their own they need Chromium. Without it they open in your browser.") }
+                Choice { id: more; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: Look.tr("Install Chromium"); onClicked: win.backend.install(["Chromium"]) }
             }
             Flow {
                 width: parent.width; spacing: 8
@@ -40,14 +40,14 @@ ApplicationWindow {
                     Choice { required property var modelData; objectName: "ready"; readonly property bool there: win.urls.indexOf(modelData.url) >= 0; enabled: !there; text: (there ? "✓ " : "+ ") + modelData.name; onClicked: win.backend.add(modelData.name, modelData.url) }
                 }
             }
-            Txt { text: qsTr("Another website"); font.weight: Font.DemiBold }
+            Txt { text: Look.tr("Another website"); font.weight: Font.DemiBold }
             Row {
                 width: parent.width; spacing: 8
-                Field { id: name; objectName: "name"; width: 150; hint: qsTr("Name") }
+                Field { id: name; objectName: "name"; width: 150; hint: Look.tr("Name") }
                 Field { id: url; objectName: "url"; width: parent.width - 158 - addIt.width - 8; hint: "www.example.com"; input.onAccepted: addIt.clicked() }
-                Choice { id: addIt; objectName: "add"; height: 44; radius: 22; strong: true; text: qsTr("Add"); onClicked: if (win.backend.add(name.text, url.text)) { name.text = ""; url.text = "" } }
+                Choice { id: addIt; objectName: "add"; height: 44; radius: 22; strong: true; text: Look.tr("Add"); onClicked: if (win.backend.add(name.text, url.text)) { name.text = ""; url.text = "" } }
             }
-            Txt { visible: win.backend.mine.length > 0; text: qsTr("Yours"); font.weight: Font.DemiBold }
+            Txt { visible: win.backend.mine.length > 0; text: Look.tr("Yours"); font.weight: Font.DemiBold }
             Repeater {
                 model: win.backend.mine
                 Rectangle {
@@ -58,12 +58,12 @@ ApplicationWindow {
                         Txt { width: parent.width; elide: Text.ElideRight; text: site.modelData.name; font.weight: Font.DemiBold }
                         Txt { width: parent.width; elide: Text.ElideRight; text: site.modelData.url; color: Look.dim; font.pixelSize: 13 } }
                     Row { id: act; spacing: 8; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                        Choice { objectName: "open"; text: qsTr("Open"); onClicked: win.backend.openSite(site.modelData.url) }
-                        Choice { objectName: "remove"; text: qsTr("Remove"); onClicked: win.backend.remove(site.modelData.file) } }
+                        Choice { objectName: "open"; text: Look.tr("Open"); onClicked: win.backend.openSite(site.modelData.url) }
+                        Choice { objectName: "remove"; text: Look.tr("Remove"); onClicked: win.backend.remove(site.modelData.file) } }
                 }
             }
         }
     }
     Ask { id: note }
-    Connections { target: win.backend; function onMessage(text) { note.show(qsTr("Websites as apps"), text, null) } }
+    Connections { target: win.backend; function onMessage(text) { note.show(Look.tr("Websites as apps"), text, null) } }
 }

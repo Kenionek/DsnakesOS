@@ -2,6 +2,7 @@
 and can only start what is written in those files."""
 import glob
 import getpass
+import faulthandler
 import json
 import os
 import pwd
@@ -13,7 +14,7 @@ import threading
 import time
 
 import dsnakes_words
-from PySide6.QtCore import QObject, QSize, QUrl, Property, Signal, Slot, QTranslator
+from PySide6.QtCore import QObject, QSize, QUrl, Property, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtQml import QQmlApplicationEngine, QQmlNetworkAccessManagerFactory
@@ -24,18 +25,9 @@ GREETED = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("
 LIVE = os.path.exists("/run/archiso") and "DSNAKESOS_SHOW_ALL" not in os.environ
 
 
-class Words(QTranslator):
-    """Gives our windows the texts of dsnakes_words."""
-    def __init__(self, language=None, parent=None):
-        super().__init__(parent)
-        self.words = dsnakes_words.Dictionary([language] if language else None)
-        self.find = self.words.find
-
-    def isEmpty(self):
-        return not self.words.words
-
-    def translate(self, _context, text, _comment=None, _n=-1):
-        return self.find(text)
+def speak(engine, language=None):
+    """Gives a window its translations; Look.tr() in Look.qml uses them."""
+    engine.rootContext().setContextProperty("translations", json.dumps(dsnakes_words.Dictionary([language] if language else None).words))
 
 
 class Icons(QQuickImageProvider):
@@ -383,8 +375,6 @@ def show(app_id, qml, icon, backend_of, **properties):
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
     app = QGuiApplication(sys.argv[:1])
     app.setApplicationName(app_id)
-    words = Words(parent=app)
-    app.installTranslator(words)
     app.setDesktopFileName(app_id)
     app.setWindowIcon(QIcon.fromTheme(icon))
     backend = backend_of()
@@ -393,5 +383,10 @@ def show(app_id, qml, icon, backend_of, **properties):
     names = Names()  # kept until the window closes
     engine.setNetworkAccessManagerFactory(names)
     engine.setInitialProperties({"backend": backend, **properties})
+    speak(engine)
+    faulthandler.dump_traceback_later(20)  # says where, if a window ever hangs while it opens
     engine.load(QUrl.fromLocalFile(os.path.join(HOME, qml)))
+    faulthandler.cancel_dump_traceback_later()
+    if "DSNAKESOS_OPEN_ONLY" in os.environ:  # the installation test opens windows many times
+        os._exit(0 if engine.rootObjects() else 1)
     return app.exec() if engine.rootObjects() else 1
