@@ -69,11 +69,27 @@ button; [[ "$said" == "done" || "$said" == "done restart" ]] || bad "nothing to 
 step "Our server freezes halfway a package"
 # Set like CachyOS does it: wait for ever. The button must get past that.
 grep -q '^DisableDownloadTimeout' /etc/pacman.conf || sed -i 's/^\[options\]/&\nDisableDownloadTimeout/' /etc/pacman.conf
-release 3.5; down 8001
+release 3.5; down 8001; down 8002
 cat > /tmp/freeze.py <<'PY'
 import http.server
 import os
+import sys
 import time
+
+
+class Resume(http.server.SimpleHTTPRequestHandler):
+    """Goes on where a download stopped, like GitHub and the mirrors do."""
+    def do_GET(self):
+        if "Range" not in self.headers:
+            return super().do_GET()
+        with open(self.translate_path(self.path), "rb") as f:
+            data, start = f.read(), int(self.headers["Range"].split("=")[1].split("-")[0])
+        open("/tmp/resumed", "w").close()
+        self.send_response(206)
+        self.send_header("Content-Range", f"bytes {start}-{len(data) - 1}/{len(data)}")
+        self.send_header("Content-Length", str(len(data) - start))
+        self.end_headers()
+        self.wfile.write(data[start:])
 
 
 class Freeze(http.server.SimpleHTTPRequestHandler):
@@ -86,15 +102,17 @@ class Freeze(http.server.SimpleHTTPRequestHandler):
         time.sleep(3600)
 
 
-http.server.ThreadingHTTPServer(("127.0.0.1", 8001), lambda *a: Freeze(*a, directory="/tmp/one")).serve_forever()
+port = int(sys.argv[1])
+kind, place = {8001: (Freeze, "/tmp/one"), 8002: (Resume, "/tmp/two")}[port]
+http.server.ThreadingHTTPServer(("127.0.0.1", port), lambda *a: kind(*a, directory=place)).serve_forever()
 PY
-python3 /tmp/freeze.py > /dev/null 2>&1 & echo $! > /tmp/server-8001
+for port in 8001 8002; do python3 /tmp/freeze.py "$port" > /dev/null 2>&1 & echo $! > "/tmp/server-$port"; done
 sleep 1; began=$SECONDS
 rm -f /var/cache/pacman/pkg/dsnake*; timeout 240 /usr/lib/dsnakesos/update run || true
 said="$(cat /run/dsnakesos-update/state)"; echo "state: $said, $((SECONDS - began)) seconds"
-[ -e /tmp/frozen ] || bad "the server never froze, so this tested nothing"
+[ -e /tmp/frozen ] && [ -e /tmp/resumed ] || bad "no server froze or went on, so this tested nothing"
 if has 3.5; then ok "a server that freezes: the rest comes from the second place"; else bad "a server that freezes: $said"; fi
-down 8001; serve 8001 /tmp/one
+down 8001; down 8002; serve 8001 /tmp/one; serve 8002 /tmp/two
 
 step "Our server is down"
 release 4; down 8001; button

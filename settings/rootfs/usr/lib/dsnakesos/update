@@ -101,7 +101,8 @@ if [ "$total" -gt 0 ]; then
         return "${PIPESTATUS[0]}"
     }
     say "running download 0 $total"
-    if ! upgrade; then
+    # A failed download gets a second try: what came in stays, so it is quick
+    if ! upgrade && { [ -e "$work/began" ] || ! grep -q '^error: .*failed to retrieve some files' "$work/said" || { : > "$work/said"; ! upgrade; }; }; then
         # Something wrong with one of ours, and nothing installed yet
         if [ ! -e "$work/began" ] && [ "$conf" = /etc/pacman.conf ] && grep -qE '^(error|warning):.*dsnakes' "$work/said"; then
             without_ours; : > "$work/said"

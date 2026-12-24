@@ -40,7 +40,7 @@ export DSNAKESOS_CONTROL="$PWD/settings/rootfs/usr/share/dsnakesos/control"
 prepare=settings/live-rootfs/usr/bin/dsnakesos-prepare-installer
 "$prepare" "$r"; "$prepare" "$r"  # twice: people do restart the installer
 bash -n "$r/etc/calamares/scripts/pacstrap_calamares"
-# shellcheck disable=SC2034,SC2329 # used by the lines from that script
+# shellcheck disable=SC2034,SC2317,SC2329 # used by the lines from that script
 # The lines as they are in there now, with a pacman that fails twice
 tries="$(newroot=/x; pacman_args=(base); n=0; sleep() { :; }; die() { echo "gave up"; }; pacman() { n=$((n + 1)); echo "$n $*"; [ "$n" -ge "${WORKS_AT:-3}" ]; }
     eval "$(sed -n '/^install_base()/,/^fi$/p' "$r/etc/calamares/scripts/pacstrap_calamares")")"
