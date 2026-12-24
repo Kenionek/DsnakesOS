@@ -15,9 +15,18 @@ ParallelDownloads = 8
 $(for repo in core extra multilib; do echo "[$repo]"; echo "Server = https://archive.archlinux.org/repos/$day/$repo/os/x86_64"; done)
 CONF
     before="$(pacman -Q | sort)"
-    for _ in 1 2 3; do admin pacman --config /tmp/older.conf -Syyuu --noconfirm > /tmp/older.log 2>&1 && break; sleep 10; done
+    # CachyOS's own packages can't go back, so some of them miss the version they
+    # ask for until the update. The second try allows that.
+    : > /tmp/older.log
+    for loose in "" -dd -dd; do
+        echo "== set back $loose" >> /tmp/older.log
+        # shellcheck disable=SC2086
+        admin pacman --config /tmp/older.conf -Syyuu $loose --noconfirm >> /tmp/older.log 2>&1 && break
+        sleep 5
+    done
     admin pacman --config /tmp/older.conf -S --noconfirm linux >> /tmp/older.log 2>&1
     changed="$(comm -13 <(echo "$before") <(pacman -Q | sort) | wc -l)"
     echo "set back: $changed packages"; pacman -Q linux
-    if [ "$changed" -ge 100 ] && pacman -Q linux > /dev/null; then echo "ok   an old system"; else echo "BAD  an old system"; tail -n 40 /tmp/older.log; fi
+    if [ "$changed" -ge 100 ] && pacman -Q linux > /dev/null; then echo "ok   an old system"; else echo "BAD  an old system"; fi
+    grep -nE "^==|error|conflict|breaks|exists in filesystem|required by" /tmp/older.log | head -n 60
 } 2>&1 | curl -s --data-binary @- "$host/report/older"
