@@ -5,9 +5,9 @@ host=http://10.0.2.2:8000
 admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
 day="$(date -d '35 days ago' +%Y/%m/%d)"
 # CachyOS builds these itself and they must match each other: the core, drivers,
-# the desktop and what starts it. Old ones from Arch next to new ones from
+# the desktop and what starts it, and pacman, which knows their packages. Old ones from Arch next to new ones from
 # CachyOS don't work, and no real PC is like that. Over 700 others remain.
-stay="glibc* lib32-* gcc-libs* libgcc* libstdc++* libgomp* systemd* dbus* mesa* llvm* clang* compiler-rt* libdrm* libglvnd* egl-* vulkan*
+stay="pacman* glibc* lib32-* gcc-libs* libgcc* libstdc++* libgomp* systemd* dbus* mesa* llvm* clang* compiler-rt* libdrm* libglvnd* egl-* vulkan*
 spirv* glslang* wayland* libinput* libei* pam* polkit* python* pyside* shiboken* qt* k* plasma* libk* libplasma* layer-shell* breeze* aurorae*
 attica* baloo* bluedevil* discover* drkonqi* milou* powerdevil* print-manager* solid* sonnet* syntax* systemsettings* xdg-desktop-portal*
 oxygen* frameworkintegration* prison* purpose* threadweaver* modemmanager-qt* networkmanager-qt* icu* boost* xorg* libx* pipewire*
