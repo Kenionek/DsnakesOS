@@ -6,7 +6,7 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
 day="$(date -d '35 days ago' +%Y/%m/%d)"
 # CachyOS builds these itself and they must match each other: the core, drivers,
 # the desktop and what starts it. Old ones from Arch next to new ones from
-# CachyOS gave a black screen, which no real PC has. Over 700 others remain.
+# CachyOS don't work, and no real PC is like that. Over 700 others remain.
 stay="glibc* lib32-* gcc-libs* libgcc* libstdc++* libgomp* systemd* dbus* mesa* llvm* clang* compiler-rt* libdrm* libglvnd* egl-* vulkan*
 spirv* glslang* wayland* libinput* libei* pam* polkit* python* pyside* shiboken* qt* k* plasma* libk* libplasma* layer-shell* breeze* aurorae*
 attica* baloo* bluedevil* discover* drkonqi* milou* powerdevil* print-manager* solid* sonnet* syntax* systemsettings* xdg-desktop-portal*
@@ -39,9 +39,3 @@ CONF
     if [ "$changed" -ge 100 ] && pacman -Q linux > /dev/null; then echo "ok   an old system"; else echo "BAD  an old system"; fi
     grep -nE "^==|error|conflict|breaks|exists in filesystem|required by" /tmp/older.log | head -n 60
 } 2>&1 | curl -s --data-binary @- "$host/report/older"
-# The update takes longer than the screen lock waits, and the test must see it
-kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
-kwriteconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayWhenIdle false
-kwriteconfig6 --file powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0
-sync
-admin systemctl poweroff

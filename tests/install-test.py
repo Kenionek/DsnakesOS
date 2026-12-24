@@ -35,7 +35,7 @@ class Host(mock.Server):
     """What the virtual machine sees at 10.0.2.2: our scripts, a place for its
     reports, and the stand-in DSnakes server under /api."""
     def do_GET(self):
-        if self.path in ("/live", "/check", "/again", "/older", "/why", "/repair"):
+        if self.path in ("/live", "/check", "/again", "/older", "/repair"):
             data = (HERE.parent / "settings/live-rootfs/usr/bin/dsnakesos-repair-installer" if self.path == "/repair" else HERE / "install" / (self.path[1:] + ".sh")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Length", str(len(data)))
@@ -104,6 +104,7 @@ class Machine:
         self.stream = conn.makefile("rw")
         self.stream.readline()
         self.qmp("qmp_capabilities")
+        self.moved = time.monotonic()
 
     def qmp(self, command, **arguments):
         self.stream.write(json.dumps({"execute": command, "arguments": arguments}) + "\n")
@@ -150,6 +151,7 @@ class Machine:
             place = self.find(*phrases)
             if place:
                 return place
+            self.awake()
             time.sleep(every)
         self.stuck(f"never saw {phrases}")
 
@@ -175,6 +177,14 @@ class Machine:
                 self.qmp("input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
                 time.sleep(0.08)
         time.sleep(0.7)
+
+    def awake(self):
+        """Moves the pointer a little now and then, or the screen locks."""
+        if time.monotonic() - self.moved > 60:
+            self.moved = time.monotonic()
+            for x in (30, 34):
+                self.qmp("input-send-event", events=[{"type": "abs", "data": {"axis": a, "value": int(v * 32767 / m)}} for a, v, m in (("x", x, WIDTH), ("y", 700, HEIGHT))])
+                time.sleep(0.1)
 
     def keys(self, *names):
         self.qmp("send-key", keys=[{"type": "qcode", "data": n} for n in names])
@@ -210,6 +220,7 @@ def step(text):
 def reported(name, seconds):
     end = time.monotonic() + seconds
     while name not in reports and time.monotonic() < end:
+        machine.awake()
         time.sleep(1)
     if name not in reports:
         machine.stuck(f"no report '{name}' after {seconds} s")
@@ -327,24 +338,8 @@ try:
         step("set the system back five weeks")
         machine.terminal("curl -s 10.0.2.2:8000/older | bash")
         judge("older", 3600)
-        # It turns itself off: by now the screen is locked, so nothing can be typed
-        try:
-            machine.vm.wait(420)
-        except subprocess.TimeoutExpired:
-            print("note: the older system didn't turn off by itself", flush=True)
-            machine.vm.kill()
-            machine.vm.wait()
-        machine = Machine(cdrom=False)
-        time.sleep(60)
-        if not machine.words():  # black: ask it why, on a text screen
-            machine.keys("ctrl", "alt", "f3")
-            time.sleep(5)
-            for text in (USER, PASSWORD, "curl -s 10.0.2.2:8000/why | bash"):
-                machine.type(text)
-                time.sleep(5)
-            print(reported("why", 60), flush=True)
-            machine.stuck("the older system has a black screen")
-        sign_in_screen("older-login")
+        # No restart in between: old parts from Arch next to CachyOS's own don't
+        # start, and no real PC is like that. The one that counts comes after.
         machine.terminal("curl -s 10.0.2.2:8000/check | bash -s update")
     step("update with the button")
     judge("source", 240)
