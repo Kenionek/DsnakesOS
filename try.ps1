@@ -50,7 +50,6 @@ foreach ($dir in "$env:LOCALAPPDATA\Programs\DSnakes Browse", "C:\Users\Łukasz 
   # installs, and starts it again with the same profile.
   $helper = "$env:RUNNER_TEMP\update $tag ł"; New-Item -ItemType Directory $helper | Out-Null
   Copy-Item "$dir\dsnakes-browse.exe" "$helper\dsnakes-update.exe"; Copy-Item $new $helper
-  Copy-Item -Recurse "$profile" "$helper\kept"
   $main = (Running $dir | Where-Object { $_.CommandLine -notlike "*-contentproc*" } | Select-Object -First 1).ProcessId
   $before = Get-Date
   $sum = (Get-FileHash $new).Hash.ToLower()
