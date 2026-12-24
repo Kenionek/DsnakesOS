@@ -17,7 +17,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 ROOTFS = Path(__file__).parent.parent / "settings/rootfs"
 tmp = Path(tempfile.mkdtemp())
-for name in ("kcmshell6", "systemsettings", "konsole", "pkexec", "xdg-open", "plasma-discover", "dsnakesos-look", "dsnakesos-control", "dsnakesos-account"):
+for name in ("kcmshell6", "systemsettings", "konsole", "pkexec", "xdg-open", "plasma-discover", "dsnakesos-look", "dsnakesos-control", "dsnakesos-instead", "dsnakesos-account"):
     (tmp / name).write_text(f'#!/bin/bash\nprintf "%s\\n" "{name} $*" >> {tmp}/log\n' + (f'case $3 in *-on) touch {tmp}/$3;; *-off) rm -f {tmp}/${{3%-off}}-on;; esac; case $2 in *-on) touch {tmp}/$2;; *-off) rm -f {tmp}/${{2%-off}}-on;; esac\n' if name == "pkexec" else ""))
     (tmp / name).chmod(0o755)
 (tmp / "dsnakesos-webapps").write_text(f'#!/bin/bash\n[ "$1" = add ] && echo "$2 $3" >> {tmp}/web\n[ "$1" = add ]\n')
@@ -152,6 +152,14 @@ control.checkup = lambda: [{"title": "Updates", "good": True, "text": "Everythin
 backend.news = control_data("whatsnew.json")
 engine2, win = open_window("Hello.qml", page="home")
 shot("hello-home")
+press("tour")
+for n in range(6):
+    if n == 3:
+        shot("hello-tour")
+        press("try")
+        logged("dsnakesos-instead")
+    press("tour-next")
+assert visible(win.contentItem(), "tour"), "the tour ends on the first page"
 press("tab-about")
 shot("hello-about")
 press("tab-new")

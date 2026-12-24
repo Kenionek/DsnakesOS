@@ -2,6 +2,7 @@ import QtQuick
 
 // Today's game and headlines, shared by the desktop widget and the Start menu.
 // Only public pages are read; nothing about you or this PC is sent.
+// (The weather is separate, and off until you choose a town: Weather.qml)
 Item {
     id: data
     visible: false

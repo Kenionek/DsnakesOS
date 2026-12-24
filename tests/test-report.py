@@ -18,7 +18,8 @@ for name, body in {"notify-send": f'echo "$*" >> {tmp}/shown', "systemctl": "[ \
                    "pacman": 'echo "$2 1.0-1"', "plasmashell": "echo plasmashell 6.5"}.items():
     (tmp / name).write_text("#!/bin/bash\n" + body + "\n")
     (tmp / name).chmod(0o755)
-os.environ.update(PATH=f"{tmp}:{os.environ['PATH']}", XDG_CONFIG_HOME=str(tmp / "config"), DSNAKESOS_CONTROL=str(CONTROL), QT_QUICK_CONTROLS_STYLE="Basic")
+os.environ.update(PATH=f"{tmp}:{os.environ['PATH']}", XDG_CONFIG_HOME=str(tmp / "config"), DSNAKESOS_CONTROL=str(CONTROL), QT_QUICK_CONTROLS_STYLE="Basic", LC_ALL="C.UTF-8",
+                  PYTHONPATH=str(CONTROL.parent.parent.parent / "lib/dsnakesos"))
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOTFS / "usr/lib/dsnakesos"))
 import dsnakes_ui as ui  # noqa: E402

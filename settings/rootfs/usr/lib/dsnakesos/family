@@ -1,0 +1,205 @@
+#!/usr/bin/python3
+"""DSnakes Family, the part that runs as administrator.
+   family set USER JSON | off USER | more USER    asked by the window
+   family tick                                    every minute, by a timer
+   family tell LEFT                               a message, as the child
+Counts the minutes someone uses the PC, and locks their screen when the time is
+up. Kinds of apps are closed to them with a rule on the program itself."""
+import datetime
+import json
+import os
+import pwd
+import grp
+import re
+import subprocess
+import sys
+import time
+
+ROOT = os.environ.get("DSNAKESOS_FAMILY_ROOT", "") if os.geteuid() or "DSNAKESOS_TEST" in os.environ else ""
+RULES, STATE = ROOT + "/etc/dsnakesos/family.json", ROOT + "/var/lib/dsnakesos/family.json"
+BIN, FLATPAK = "/usr/bin/", "/var/lib/flatpak/app/"
+KINDS = {
+    "games": [BIN + n for n in ("steam", "steam-native", "lutris", "heroic", "prismlauncher", "retroarch", "dolphin-emu", "bottles")]
+    + [FLATPAK + n for n in ("com.valvesoftware.Steam", "net.lutris.Lutris", "com.heroicgameslauncher.hgl", "org.prismlauncher.PrismLauncher", "com.usebottles.bottles")],
+    "windows": [BIN + n for n in ("wine", "wine64", "wineconsole", "umu-run", "dsnakesos-wine-launch")],
+    "web": [BIN + n for n in ("firefox", "dsnakes-browse", "chromium", "brave", "google-chrome-stable", "vivaldi-stable", "falkon")],
+    "chat": [BIN + n for n in ("telegram-desktop", "Telegram", "signal-desktop", "element-desktop")] + [FLATPAK + "com.teamspeak.TeamSpeak"],
+    "store": [BIN + n for n in ("plasma-discover", "octopi", "konsole", "alacritty", "xterm", "dsnakesos-webapps")],
+}
+WARN = (10, 5, 1)
+LOCKS = 3  # after this many locks the child is signed out
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            found = json.load(f)
+        return found if isinstance(found, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write(path, what):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".new", "w", encoding="utf-8") as f:
+        json.dump(what, f, indent=1)
+    os.chmod(path + ".new", 0o644)
+    os.replace(path + ".new", path)
+
+
+def children():
+    """People on this PC who aren't administrators: only they can be limited."""
+    found = []
+    for p in pwd.getpwall():
+        if 1000 <= p.pw_uid < 60000 and not p.pw_shell.endswith(("nologin", "false")):
+            groups = {grp.getgrgid(g).gr_name for g in os.getgrouplist(p.pw_name, p.pw_gid) if g != p.pw_gid}
+            if not groups & {"wheel", "sudo"}:
+                found.append({"user": p.pw_name, "name": p.pw_gecos.split(",")[0] or p.pw_name, "uid": p.pw_uid})
+    return found
+
+
+def clean(rule):
+    """Only what we know, within sensible limits."""
+    def number(key, low, high):
+        value = rule.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+            raise ValueError(key)
+        return value
+    done = {"school": number("school", -1, 1440), "weekend": number("weekend", -1, 1440),  # minutes, -1 is no limit
+            "from": number("from", 0, 23), "until": number("until", 1, 24),
+            "block": sorted(k for k in KINDS if k in rule.get("block", []))}
+    if done["from"] >= done["until"]:
+        raise ValueError("until")
+    return done
+
+
+def left(rule, state, now):
+    """Minutes someone still has now. None is no limit."""
+    limits = []
+    minutes = rule["weekend" if now.weekday() >= 5 else "school"]
+    if minutes >= 0:
+        limits.append(minutes - state.get("used", 0))
+    clock = now.hour * 60 + now.minute
+    if rule["until"] < 24 or rule["from"] > 0:
+        limits.append(rule["until"] * 60 - clock if clock >= rule["from"] * 60 else 0)
+    if not limits:
+        return None
+    given = state.get("free_until", 0) - now.timestamp()
+    return max(0, min(limits), int(given // 60 + 1) if given > 0 else 0)
+
+
+def sessions(user):
+    """Their sessions on the screen now, that aren't locked."""
+    listed = subprocess.run(["loginctl", "list-sessions", "--no-legend"], capture_output=True, text=True, check=False).stdout
+    found = []
+    for ident in [line.split()[0] for line in listed.splitlines() if line.split()]:
+        said = subprocess.run(["loginctl", "show-session", ident, "-p", "Name", "-p", "Active", "-p", "Class", "-p", "LockedHint"], capture_output=True, text=True, check=False).stdout
+        about = dict(line.split("=", 1) for line in said.splitlines() if "=" in line)
+        if about.get("Name") == user and about.get("Active") == "yes" and about.get("Class", "").startswith("user") and about.get("LockedHint") != "yes":
+            found.append(ident)
+    return found
+
+
+def tell(uid, user, minutes):
+    subprocess.run(["runuser", "-u", user, "--", "env", f"XDG_RUNTIME_DIR=/run/user/{uid}", "systemd-run", "--user", "--collect", "--quiet",
+                    "/usr/lib/dsnakesos/family", "tell", str(minutes)], check=False)
+
+
+def close_apps(rules, state):
+    """Keeps the rules on the programs right, also after an update replaced them."""
+    wanted = {}
+    for user, rule in rules.items():
+        for kind in rule["block"]:
+            for path in KINDS[kind]:
+                if os.path.exists(ROOT + path):
+                    wanted.setdefault(ROOT + path, []).append(user)
+    known = state.setdefault("apps", {})
+    for path in {*known, *wanted}:
+        users, before = sorted(wanted.get(path, [])), known.get(path, {})
+        try:
+            now = os.stat(path)
+        except OSError:
+            known.pop(path, None)
+            continue
+        if before.get("users") == users and before.get("seen") == [now.st_ino, now.st_ctime_ns]:
+            continue
+        gone = [u for u in before.get("users", []) if u not in users]
+        args = [x for u in gone for x in ("-x", f"u:{u}")] + [x for u in users for x in ("-m", f"u:{u}:---")]
+        if args and subprocess.run(["setfacl", *args, path], check=False).returncode:
+            continue  # tried again in a minute
+        now = os.stat(path)
+        if users:
+            known[path] = {"users": users, "seen": [now.st_ino, now.st_ctime_ns]}
+        else:
+            known.pop(path, None)
+
+
+def tick(now=None, count=True):
+    now = now or datetime.datetime.now()
+    state, here = read(STATE), {c["user"]: c["uid"] for c in children()}
+    rules = {u: r for u, r in read(RULES).items() if u in here}
+    people = state.setdefault("people", {})
+    for user, rule in rules.items():
+        mine = people.setdefault(user, {})
+        if mine.get("day") != now.date().isoformat():
+            mine.clear()
+            mine.update(day=now.date().isoformat(), used=0)
+        using = sessions(user) if count else []
+        if not using:
+            continue
+        mine["used"] = mine.get("used", 0) + 1
+        rest = left(rule, mine, now)
+        if rest is None or rest > 0:
+            mine["locks"] = 0
+            step = next((w for w in reversed(WARN) if rest is not None and rest <= w), None)
+            if step and mine.get("told") != step:
+                tell(here[user], user, rest)
+            mine["told"] = step
+        else:
+            mine["locks"] = mine.get("locks", 0) + 1
+            for ident in using:
+                subprocess.run(["loginctl", "lock-session" if mine["locks"] <= LOCKS else "terminate-session", ident], check=False)
+    close_apps(rules, state)
+    write(STATE, state)
+    return state
+
+
+def change(words):
+    known = [c["user"] for c in children()]
+    if len(words) < 2 or words[1] not in known:
+        sys.exit("not a child on this PC")
+    what, user = words[:2]
+    if what == "more":
+        state = read(STATE)
+        mine = state.setdefault("people", {}).setdefault(user, {"day": datetime.date.today().isoformat(), "used": 0})
+        mine["free_until"] = max(time.time(), mine.get("free_until", 0)) + 1800
+        mine["locks"] = 0
+        write(STATE, state)
+        return
+    rules = read(RULES)
+    if what == "set":
+        rules[user] = clean(json.loads(words[2]))
+    else:
+        rules.pop(user, None)
+    write(RULES, rules)
+    tick(count=False)  # the rules on apps count right away
+    subprocess.run(["systemctl", "enable" if rules else "disable", "--now", "dsnakesos-family.timer"], check=True)
+
+
+def main(words):
+    if words[:1] == ["tell"] and len(words) == 2 and re.fullmatch(r"\d{1,4}", words[1]):
+        sys.path.insert(0, "/usr/lib/dsnakesos")
+        from dsnakes_words import tr
+        minutes = int(words[1])
+        subprocess.run(["notify-send", "--app-name=DSnakes Family", "--icon=dsnakes-family", "--urgency=critical", "--expire-time=20000",
+                        tr("1 minute left") if minutes == 1 else tr(f"{minutes} minutes left"), tr("Save your work. The screen locks when the time is up.")], check=False)
+    elif words == ["tick"]:
+        tick()
+    elif words[:1] in (["set"], ["off"], ["more"]):
+        change(words)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -15,7 +16,11 @@ for name in ("systemd-run", "systemctl", "busctl"):
 (tmp / "notify-send").write_text(f'#!/bin/sh\necho "notify $*" >> {tmp}/log\nif [ -f {tmp}/slow ]; then exec sleep 5; fi\ncat {tmp}/answer 2>/dev/null\n')
 for f in tmp.iterdir():
     f.chmod(0o755)
-os.environ.update(PATH=f"{tmp}:{os.environ['PATH']}", XDG_RUNTIME_DIR=str(tmp))
+os.environ.update(PATH=f"{tmp}:{os.environ['PATH']}", XDG_RUNTIME_DIR=str(tmp), LC_ALL="C.UTF-8")
+lib = str(Path(__file__).resolve().parent.parent / "settings/rootfs/usr/lib/dsnakesos")
+os.environ["PYTHONPATH"] = lib
+sys.path.insert(0, lib)
+sys.dont_write_bytecode = True
 path = Path(__file__).parent.parent / "settings/rootfs/usr/bin/dsnakesos-timer"
 loader = importlib.machinery.SourceFileLoader("timer", str(path))
 timer = importlib.util.module_from_spec(importlib.util.spec_from_loader("timer", loader))

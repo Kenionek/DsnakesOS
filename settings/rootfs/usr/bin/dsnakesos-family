@@ -1,0 +1,103 @@
+#!/usr/bin/python3
+"""DSnakes Family: screen time and closed apps for the children on this PC."""
+import datetime
+import importlib.machinery
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import threading
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, QTimer, Property, Signal, Slot  # noqa: E402
+
+HELPER = os.path.join(os.path.dirname(ui.__file__), "family")
+loader = importlib.machinery.SourceFileLoader("family", HELPER)
+family = importlib.util.module_from_spec(importlib.util.spec_from_loader("family", loader))
+loader.exec_module(family)
+DNS = "/etc/systemd/resolved.conf.d/90-dsnakesos-dns.conf"
+START = {"school": 60, "weekend": 120, "from": 7, "until": 20, "block": []}
+
+
+class Family(QObject):
+    changed = Signal()
+    done = Signal(bool, str)
+    said = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self._busy = False
+        self.done.connect(self._done)
+        self._clock = QTimer(self, interval=30000)
+        self._clock.timeout.connect(self.changed)
+        self._clock.start()
+
+    def _children(self):
+        rules, people = family.read(family.RULES), family.read(family.STATE).get("people", {})
+        now, found = datetime.datetime.now(), []
+        for c in family.children():
+            mine = people.get(c["user"], {})
+            if mine.get("day") != now.date().isoformat():
+                mine = {}
+            rule = rules.get(c["user"])
+            rest = family.left(rule, mine, now) if rule else None
+            found.append({"user": c["user"], "name": c["name"], "on": bool(rule), "rule": rule or START,
+                          "used": mine.get("used", 0), "left": -1 if rest is None else rest})
+        return found
+
+    def _filter(self):
+        try:
+            with open(DNS, encoding="utf-8") as f:
+                return "family." in f.read()
+        except OSError:
+            return False
+
+    children = Property("QVariant", _children, notify=changed)
+    filter = Property(bool, _filter, notify=changed)
+    busy = Property(bool, lambda self: self._busy, notify=changed)
+
+    def _run(self, good, *args):
+        if self._busy:
+            return
+        self._busy = True
+        self.changed.emit()
+
+        def work():
+            code = subprocess.run(["pkexec", *args], check=False).returncode
+            # 126 and 127: no password given
+            self.done.emit(code == 0, good if code == 0 else "" if code in (126, 127) else "That didn't work. Nothing was changed.")
+        threading.Thread(target=work, daemon=True).start()
+
+    def _done(self, _good, text):
+        self._busy = False
+        self.changed.emit()
+        if text:
+            self.said.emit(text)
+
+    @Slot(str, "QVariant")
+    def save(self, user, rule):
+        rule = rule.toVariant() if hasattr(rule, "toVariant") else rule
+        rule = {k: v if k == "block" else int(v) for k, v in rule.items()}
+        self._run("Saved. The limits count from now on.", HELPER, "set", user, json.dumps(family.clean(rule)))
+
+    @Slot(str)
+    def off(self, user):
+        self._run("The limits are off.", HELPER, "off", user)
+
+    @Slot(str)
+    def more(self, user):
+        self._run("Half an hour extra, starting now.", HELPER, "more", user)
+
+    @Slot(bool)
+    def setFilter(self, on):
+        self._run("Adult websites are blocked on this PC." if on else "The website filter is off.", os.path.join(os.path.dirname(HELPER), "admin"), "family-dns-on" if on else "dns-off")
+
+    @Slot()
+    def accounts(self):
+        subprocess.Popen(["kcmshell6", "kcm_users"])
+
+
+if __name__ == "__main__":
+    sys.exit(ui.show("dsnakesos-family", "Family.qml", "dsnakes-family", Family))

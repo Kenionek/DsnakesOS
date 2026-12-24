@@ -6,11 +6,14 @@ when it stops, or crashes, the PC goes back to normal by itself."""
 import subprocess
 import sys
 
+sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import tr  # noqa: E402
+
 UNIT = "dsnakesos-gamemode.service"
 
 
 def note(text, icon):
-    subprocess.run(["notify-send", "--app-name=Game Mode", f"--icon={icon}", "--expire-time=3000", "Game Mode", text], check=False)
+    subprocess.run(["notify-send", "--app-name=Game Mode", f"--icon={icon}", "--expire-time=3000", tr("Game Mode"), tr(text)], check=False)
 
 
 def systemctl(*args):

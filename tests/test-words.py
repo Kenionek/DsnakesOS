@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOTFS / "usr/lib/dsnakesos"))
 import dsnakes_ui as ui  # noqa: E402
 
 source = ""
-for f in [*(ROOTFS / "usr/share/dsnakesos/control").glob("*.[jq]*"), *(ROOTFS / "usr/bin").glob("dsnakesos-*"), ROOTFS / "usr/lib/dsnakesos/dsnakes_ui.py"]:
+for f in [*(ROOTFS / "usr/share/dsnakesos/control").glob("*.[jq]*"), *(p for p in (ROOTFS / "usr/bin").glob("dsnakesos-*")), ROOTFS / "usr/lib/dsnakesos/dsnakes_ui.py"]:
     source += f.read_text().replace('\\"', '"').replace("\\n", "\n") + "\n"
 flat = re.sub(r"\{[^{}\"]*\}", "#", source)  # a number that is filled in
 languages = {p.stem: json.loads(p.read_text()) for p in (ROOTFS / "usr/share/dsnakesos/i18n").glob("*.json")}
@@ -33,6 +33,12 @@ for name, words in languages.items():
 
 dutch, polish = ui.Words("nl_NL"), ui.Words("pl")
 assert dutch.find("Settings") == "Instellingen" and polish.find("Settings") == "Ustawienia"
+os.environ.update(LC_ALL="", LC_MESSAGES="", LANG="pl_PL.UTF-8", LANGUAGE="")
+assert ui.dsnakes_words.Dictionary().find("25 minutes without pop-ups. Good luck!") == "25 minut bez powiadomień. Powodzenia!"
+os.environ["LANGUAGE"] = "en_GB:pl"
+assert not ui.dsnakes_words.Dictionary().words
+os.environ.update(LANG="C.UTF-8", LANGUAGE="nl")
+assert not ui.dsnakes_words.Dictionary().words, "C means English, whatever else is set"
 assert dutch.find("Settings ") == "Instellingen " and dutch.find("Not in there") == "Not in there"
 assert dutch.find("12 GB of 500 GB is free") == "12 GB van 500 GB is vrij"
 assert dutch.find("Downloading 3 of 41\nYou can keep working and close this window. Don't turn off the PC.") == \

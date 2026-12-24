@@ -22,6 +22,21 @@
     "preferences-desktop-locale",
     "Dutch and Polish",
     "Settings, Hello and our other windows follow the language of your PC."
+   ],
+   [
+    "dsnakes-family",
+    "DSnakes Family",
+    "Screen time, bedtime and closed apps for your children"
+   ],
+   [
+    "weather-few-clouds",
+    "Weather on the desktop",
+    "Choose your town in Settings and see the weather on the desktop."
+   ],
+   [
+    "dsnakes-hello",
+    "A short tour",
+    "Six steps in Hello that show where everything is."
    ]
   ]
  },

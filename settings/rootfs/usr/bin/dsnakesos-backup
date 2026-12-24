@@ -17,6 +17,7 @@ from getpass import getuser
 from pathlib import Path
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import tr  # noqa: E402
 
 STATE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "dsnakesos-backup.json"
 MEMORY = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "dsnakesos/backup.json"
@@ -118,8 +119,8 @@ def finish(code, problems, target, kind):
         if kind == "copy":
             save(MEMORY, {**load(MEMORY), "when": time.time(), "problems": problems})
         say("done", kind=kind, problems=problems)
-        run("notify-send", "--app-name=DSnakes Backup", "--icon=dsnakes-backup", "Your files are copied" if kind == "copy" else "Your files are back",
-            f"{problems} files couldn't be copied." if problems else "Everything went well.")
+        run("notify-send", "--app-name=DSnakes Backup", "--icon=dsnakes-backup", tr("Your files are copied" if kind == "copy" else "Your files are back"),
+            tr(f"{problems} files couldn't be copied." if problems else "Everything went well."))
         return 0
     full = code == 11 and shutil.disk_usage(target).free < 50 * 10**6
     say("failed", why="full" if full else "gone" if not os.path.isdir(target) else "other")

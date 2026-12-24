@@ -10,6 +10,9 @@ import subprocess
 import sys
 import threading
 
+sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import tr  # noqa: E402
+
 STATE = os.environ.get("DSNAKESOS_UPDATE_STATE", "/run/dsnakesos-update/state")
 LOG = "/var/log/dsnakesos-update.log"
 TOLD = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "dsnakesos", "update-told")
@@ -59,8 +62,8 @@ def look():
         f.write(key)
     names = " and ".join(OURS[n] for n, _ in news)
     try:
-        answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--icon=system-software-update", "--action=default=Update", f"New version of {names}",
-                                 "Update when it suits you. It updates the rest of the PC too."], capture_output=True, text=True, check=False, timeout=3600).stdout.strip()
+        answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--icon=system-software-update", f"--action=default={tr('Update')}", tr(f"New version of {names}"),
+                                 tr("Update when it suits you. It updates the rest of the PC too.")], capture_output=True, text=True, check=False, timeout=3600).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return False
     return answer == "default"
@@ -69,7 +72,6 @@ def look():
 if __name__ == "__main__" and "--look" in sys.argv[1:] and not look():
     sys.exit(0)
 
-sys.path.insert(0, "/usr/lib/dsnakesos")
 import dsnakes_ui as ui  # noqa: E402
 from PySide6.QtCore import QObject, QProcess, QTimer, Property, Signal, Slot  # noqa: E402
 

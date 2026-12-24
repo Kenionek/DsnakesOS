@@ -39,6 +39,14 @@ case "${1:-}" in
         # Without this link programs keep asking the router directly
         ln -sfn ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
         systemctl try-reload-or-restart NetworkManager ;;
+    family-dns-on)
+        # The same, with servers that leave out adult and dangerous sites
+        mkdir -p "$(dirname "$dns")"
+        printf '# Written by DSnakes Family: no adult websites\n[Resolve]\nDNS=1.1.1.3#family.cloudflare-dns.com 1.0.0.3#family.cloudflare-dns.com 2606:4700:4700::1113#family.cloudflare-dns.com\nDNSOverTLS=yes\nDomains=~.\n' > "$dns"
+        systemctl enable --now systemd-resolved
+        systemctl restart systemd-resolved
+        ln -sfn ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+        systemctl try-reload-or-restart NetworkManager ;;
     dns-off) rm -f "$dns"; systemctl try-restart systemd-resolved ;;
     ananicy-on) pacman -Q ananicy-cpp >/dev/null 2>&1 || pacman -S --noconfirm ananicy-cpp; systemctl enable --now ananicy-cpp ;;
     ananicy-off) systemctl disable --now ananicy-cpp ;;

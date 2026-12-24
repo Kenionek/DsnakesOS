@@ -25,4 +25,15 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dsnakesos/update</annotate>
   </action>
+  <action id="com.dsnakes.os.family">
+    <description>Change the limits of a child</description>
+    <message>Your password is needed to change the limits of a child</message>
+    <icon_name>dsnakes-family</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dsnakesos/family</annotate>
+  </action>
 </policyconfig>

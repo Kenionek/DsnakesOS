@@ -12,7 +12,8 @@ import sys
 import threading
 import time
 
-from PySide6.QtCore import QObject, QSize, QUrl, Property, Signal, Slot, QLocale, QTranslator
+import dsnakes_words
+from PySide6.QtCore import QObject, QSize, QUrl, Property, Signal, Slot, QTranslator
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtQml import QQmlApplicationEngine, QQmlNetworkAccessManagerFactory
@@ -24,40 +25,14 @@ LIVE = os.path.exists("/run/archiso") and "DSNAKESOS_SHOW_ALL" not in os.environ
 
 
 class Words(QTranslator):
-    """Our windows in your language, from i18n/LANGUAGE.json: English text to
-    translated text, with # for a number. What isn't there stays English."""
+    """Gives our windows the texts of dsnakes_words."""
     def __init__(self, language=None, parent=None):
         super().__init__(parent)
-        self.words = {}
-        for name in [language] if language else QLocale().uiLanguages():
-            code = name.replace("_", "-").split("-")[0]
-            if code == "en":
-                break
-            path = os.path.join(os.path.dirname(HOME), "i18n", code + ".json")
-            if os.path.exists(path):
-                with open(path, encoding="utf-8") as f:
-                    self.words = json.load(f)
-                break
+        self.words = dsnakes_words.Dictionary([language] if language else None)
+        self.find = self.words.find
 
     def isEmpty(self):
-        return not self.words
-
-    def find(self, text):
-        word = text.strip()
-        found = self.words.get(word)
-        if found is None and word:
-            numbers = re.findall(r"\d+(?:[.,]\d+)?", word)
-            found = self.words.get(re.sub(r"\d+(?:[.,]\d+)?", "#", word)) if numbers else None
-            for n in numbers if found else ():
-                found = found.replace("#", n, 1)
-        if found:
-            return text.replace(word, found, 1)
-        # Put together from lines or sentences: each on its own
-        for cut in (r"(\n)", r"(?<=[.!?…])( )"):
-            parts = re.split(cut, text)
-            if len(parts) > 1:
-                return "".join(self.find(p) if p.strip() else p for p in parts)
-        return text
+        return not self.words.words
 
     def translate(self, _context, text, _comment=None, _n=-1):
         return self.find(text)

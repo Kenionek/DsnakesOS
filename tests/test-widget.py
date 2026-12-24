@@ -4,7 +4,9 @@
 import http.server
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
@@ -30,7 +32,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         requests.append(self.path)
         agents.add(self.headers.get("User-Agent"))
-        body = {"challenge": {"game_id": game}} if "daily" in self.path else \
+        if "latitude" in self.path:
+            body = {"current": {"temperature_2m": 6.6, "weather_code": 61}, "daily": {"temperature_2m_max": [8.2], "temperature_2m_min": [-0.4], "precipitation_probability_max": [70]}}
+        elif "name=" in self.path:
+            body = {"results": [{"name": "Utrecht", "latitude": 52.09083, "longitude": 5.12222, "country": "Nederland", "admin1": "Provincie Utrecht"},
+                                {"name": "Utrecht", "latitude": -27.6, "longitude": 30.3, "country": "South Africa"}]} if "Utrecht" in self.path else {}
+        else:
+            body = {"challenge": {"game_id": game}} if "daily" in self.path else \
             {"stories": [{"id": i + 1, "title": t, "outlets": [1, 2]} for i, t in enumerate(TITLES)]}
         data = json.dumps(body).encode()
         self.send_response(200 if up else 503)
@@ -45,12 +53,12 @@ app = QGuiApplication([])
 base = f"http://127.0.0.1:{server.server_port}"
 
 
-def show(language):
+def show(language, **more):
     view = QQuickView()
     views.append(view)  # Qt deletes it otherwise
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setColor("#0c1a12")
-    view.setInitialProperties({"gamesApi": base, "newsApi": base, "language": language})
+    view.setInitialProperties({"gamesApi": base, "newsApi": base, "weatherApi": base + "/forecast", "language": language, **more})
     view.setSource(QUrl.fromLocalFile(str(QML)))
     assert view.status() == QQuickView.Status.Ready, view.errors()
     view.resize(380, 460)
@@ -72,7 +80,38 @@ if len(sys.argv) > 1:
 assert show("ja").rootObject().property("siteLanguage") == "en"
 game = "../evil"
 assert show("en").rootObject().property("game") is None, "odd ids must not end up in a link"
+assert not any("latitude" in r for r in requests), "no town, no weather request"
+sunny = show("nl", town="Utrecht", place="52.09,5.12")
+assert sunny.rootObject().property("weather").toVariant() == {"now": 7, "high": 8, "low": 0, "rain": 70, "kind": 4}
+if len(sys.argv) > 1:
+    sunny.grabWindow().save(sys.argv[1].replace(".png", "-weather.png"))
+sent = len(requests)
+assert show("nl", town="x", place="52.09,5.12&evil=1").rootObject().property("weather") is None
+assert not any("evil" in r for r in requests[sent:])
+
+# The program that asks for the town
+tmp = Path(tempfile.mkdtemp())
+for name, text in {"kdialog": 'echo "$*" >> LOG; case "$*" in *inputbox*) echo "$TOWN";; *menu*) echo 0;; esac', "busctl": 'echo "$*" >> LOG'}.items():
+    (tmp / name).write_text("#!/bin/sh\n" + text.replace("LOG", f"{tmp}/log"))
+    (tmp / name).chmod(0o755)
+weather = QML.parents[6] / "bin/dsnakesos-weather"
+env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}", "XDG_CONFIG_HOME": str(tmp), "DSNAKESOS_TOWNS": base + "/search",
+       "PYTHONPATH": str(QML.parents[6] / "lib/dsnakesos"), "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C.UTF-8", "no_proxy": "127.0.0.1"}
+
+
+def town(*args, **more):
+    (tmp / "log").write_text("")
+    done = subprocess.run([sys.executable, weather, *args], env={**env, **more}, check=False, timeout=30).returncode
+    return done, (tmp / "log").read_text(), json.loads((tmp / "dsnakesos/weather.json").read_text())
+
+
+code, log, saved = town(TOWN="Utrecht")
+assert code == 0 and saved == {"town": "Utrecht", "place": "52.09,5.12"} and "South Africa" in log and '52.09,5.12' in log, log
+assert town(TOWN="Nowhere")[0] == 1 and "No town found" in town(TOWN="Nowhere")[1]
+assert town("off")[2] == {}
+assert town("Utrecht")[2]["place"] == "52.09,5.12"
 up = False
+assert "Can't reach" in town(TOWN="Utrecht")[1]
 off = show("en")
 assert off.rootObject().property("failed")
 if len(sys.argv) > 1:

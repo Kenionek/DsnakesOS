@@ -1,0 +1,90 @@
+#!/usr/bin/python3
+"""The weather in the DSnakes Today widget, from open-meteo.com.
+   dsnakesos-weather           asks for your town
+   dsnakesos-weather TOWN      takes the first town with that name
+   dsnakesos-weather off
+Off until you choose a town. Only the place, rounded to about a kilometre, is sent."""
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import languages, tr  # noqa: E402
+
+SAVED = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "dsnakesos/weather.json")
+SEARCH = os.environ.get("DSNAKESOS_TOWNS", "https://geocoding-api.open-meteo.com/v1/search")
+
+
+def dialog(*args):
+    done = subprocess.run(["kdialog", "--icon", "weather-few-clouds", "--title", tr("Weather"), *args], stdout=subprocess.PIPE, text=True, check=False)
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def towns(name):
+    code = languages()[0][:2].lower()
+    query = urllib.parse.urlencode({"name": name, "count": 8, "language": code, "format": "json"})
+    asked = urllib.request.Request(f"{SEARCH}?{query}", headers={"User-Agent": "DsnakesOS/0.2"})
+    with urllib.request.urlopen(asked, timeout=15) as answer:
+        found = json.load(answer).get("results") or []
+    return [{"town": str(t["name"])[:60], "place": f"{float(t['latitude']):.2f},{float(t['longitude']):.2f}",
+             "where": ", ".join(str(t[k]) for k in ("name", "admin1", "country") if t.get(k))} for t in found]
+
+
+def show():
+    """Puts the saved town into the widget."""
+    try:
+        with open(SAVED, encoding="utf-8") as f:
+            saved = json.load(f)
+    except (OSError, ValueError):
+        saved = {}
+    write = "".join(f"w.writeConfig('{k}', {json.dumps(str(saved.get(k, '')))}); " for k in ("town", "place"))
+    script = "desktops().forEach(d => d.widgets('com.dsnakes.today').forEach(w => { w.currentConfigGroup = ['General']; " + write + "w.reloadConfig(); }))"
+    return subprocess.run(["busctl", "--user", "--quiet", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell",
+                           "evaluateScript", "s", script], check=False).returncode
+
+
+def save(town):
+    os.makedirs(os.path.dirname(SAVED), exist_ok=True)
+    with open(SAVED, "w", encoding="utf-8") as f:
+        json.dump({k: town[k] for k in ("town", "place")} if town else {}, f)
+    return show()
+
+
+def ask():
+    name = dialog("--inputbox", tr("Which town do you want the weather for? Leave it empty to turn the weather off."))
+    if name is None:
+        return 0
+    if not name:
+        return save(None)
+    try:
+        found = towns(name)
+    except (OSError, ValueError, KeyError):
+        dialog("--sorry", tr("Can't reach the weather service. Try again later."))
+        return 1
+    if not found:
+        dialog("--sorry", tr("No town found with that name."))
+        return 1
+    pick = "0"
+    if len(found) > 1:
+        pick = dialog("--menu", tr("Which one do you mean?"), *(x for n, t in enumerate(found) for x in (str(n), t["where"])))
+    return save(found[int(pick)]) if pick else 0
+
+
+def main(words):
+    if not words:
+        return ask()
+    if words == ["off"]:
+        return save(None)
+    if words == ["show"]:
+        return show()
+    if words[0].startswith("-"):
+        sys.exit(__doc__)
+    found = towns(" ".join(words))
+    return save(found[0]) if found else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Family
+Comment=Screen time and closed apps for your children
+Comment[nl]=Schermtijd en gesloten apps voor je kinderen
+Comment[pl]=Czas przed ekranem i zablokowane aplikacje dla dzieci
+Exec=dsnakesos-family
+Icon=dsnakes-family
+Categories=Settings;Utility;
+Keywords=parental controls;kids;child;screen time;bedtime;ouderlijk toezicht;kontrola rodzicielska;
+StartupNotify=true

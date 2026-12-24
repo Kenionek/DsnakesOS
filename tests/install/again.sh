@@ -18,6 +18,20 @@ is() { local what="$1"; shift; if "$@" > /dev/null 2>&1; then echo "ok   $what";
         is "the new kernel is in the start menu" bash -c 'echo snake-disk-42 | sudo -S -p "" grep -qE "linux( |$|/)" /boot/limine.conf'
         echo snake-disk-42 | sudo -S -p "" grep -E "^ *//|^default" /boot/limine.conf | head -12
     fi
+    if [ -x /usr/lib/dsnakesos/family ]; then
+        admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
+        admin useradd -m kid
+        kid() { admin runuser -u kid -- "$@"; }
+        is "a child can use Firefox" kid test -x /usr/bin/firefox
+        is "a child can get limits" admin /usr/lib/dsnakesos/family set kid '{"school":60,"weekend":60,"from":7,"until":20,"block":["web"]}'
+        is "Firefox is closed for the child" bash -c '! echo snake-disk-42 | sudo -S -p "" runuser -u kid -- test -x /usr/bin/firefox'
+        is "and still open for you" test -x /usr/bin/firefox
+        is "the clock for screen time runs" systemctl is-active dsnakesos-family.timer
+        is "an administrator can't be limited" bash -c '! echo snake-disk-42 | sudo -S -p "" /usr/lib/dsnakesos/family set "$USER" "{}"'
+        is "the limits can go off" admin /usr/lib/dsnakesos/family off kid
+        is "Firefox is open for the child again" kid test -x /usr/bin/firefox
+        is "the clock for screen time stopped" bash -c '! systemctl is-active dsnakesos-family.timer'
+    fi
     if command -v dsnakes-browse > /dev/null; then
         setsid dsnakes-browse > /dev/null 2>&1 &
         sleep 20

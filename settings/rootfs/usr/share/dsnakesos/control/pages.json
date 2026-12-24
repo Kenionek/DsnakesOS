@@ -264,6 +264,16 @@
     "words": "taskbar left centre size small large accent theme neon gaming light dark live moving wallpaper"
    },
    {
+    "title": "Weather on the desktop",
+    "text": "In the DSnakes Today widget, for the town you choose. Off until you choose one",
+    "icon": "weather-few-clouds",
+    "run": [
+     "dsnakesos-weather"
+    ],
+    "button": "Choose",
+    "words": "widget rain temperature town city forecast"
+   },
+   {
     "title": "Colours",
     "text": "Light, dark and accent colour",
     "icon": "preferences-desktop-color",
@@ -885,6 +895,16 @@
     ],
     "button": "Open",
     "words": "login sign in social"
+   },
+   {
+    "title": "DSnakes Family",
+    "text": "Screen time, bedtime and closed apps for your children",
+    "icon": "dsnakes-family",
+    "run": [
+     "dsnakesos-family"
+    ],
+    "button": "Open",
+    "words": "parental controls kids child children screen time bedtime limit block"
    },
    {
     "title": "Your name, picture and password",

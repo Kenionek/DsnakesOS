@@ -11,6 +11,7 @@ import sys
 import time
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import tr  # noqa: E402
 
 KINDS = ("focus", "alarm", "off")
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "dsnakesos-timers.json")
@@ -22,7 +23,7 @@ def run(*command, **more):
 
 
 def note(title, text, *more, **options):
-    return run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", *more, title, text, **options)
+    return run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", *more, tr(title), tr(text), **options)
 
 
 def running():
@@ -84,7 +85,7 @@ def ring(kind):
         return
     ends = time.monotonic() + WARNING
     try:
-        said = note("This PC turns off in one minute", "Save your work.", "--urgency=critical", "--action=stay=Keep it on", timeout=WARNING).stdout.strip()
+        said = note("This PC turns off in one minute", "Save your work.", "--urgency=critical", f"--action=stay={tr('Keep it on')}", timeout=WARNING).stdout.strip()
     except subprocess.TimeoutExpired:
         said = ""
     if said == "stay":

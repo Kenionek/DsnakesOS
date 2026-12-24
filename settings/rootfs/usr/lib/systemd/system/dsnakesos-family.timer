@@ -1,0 +1,11 @@
+# Turned on by DSnakes Family as soon as someone has limits
+[Unit]
+Description=DSnakes Family: screen time
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

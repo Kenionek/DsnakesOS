@@ -55,7 +55,8 @@ case "${1:-} ${2:-}" in
     "today off")
         plasma "desktops().forEach(d => d.widgets('com.dsnakes.today').forEach(w => w.remove()))" ;;
     "today on")
-        plasma "const d = desktops().filter(d => d.screen === 0)[0]; if (d && !d.widgets('com.dsnakes.today').length) d.addWidget('com.dsnakes.today', screenGeometry(0).width - 400, 20, 380, 460);" ;;
+        plasma "const d = desktops().filter(d => d.screen === 0)[0]; if (d && !d.widgets('com.dsnakes.today').length) d.addWidget('com.dsnakes.today', screenGeometry(0).width - 400, 20, 380, 460);"
+        dsnakesos-weather show || true ;;
     *) usage ;;
 esac
 # Remembered so the same look can be used on your other PCs (dsnakesos-sync)

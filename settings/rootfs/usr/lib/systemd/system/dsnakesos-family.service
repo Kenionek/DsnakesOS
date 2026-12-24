@@ -1,0 +1,7 @@
+[Unit]
+Description=DSnakes Family: screen time
+ConditionPathExists=/etc/dsnakesos/family.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/dsnakesos/family tick

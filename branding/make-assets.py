@@ -118,6 +118,12 @@ def symbol(kind, top, bottom, size=1024):
         d.rectangle(box(16, 74, 84, 84), fill=255)
         d.rectangle(box(44, 14, 56, 42), fill=255)
         d.polygon(box(29, 40, 71, 40, 50, 64), fill=255)
+    elif kind == "family":  # a grown-up and a child
+        d.ellipse(box(22, 14, 50, 42), fill=255)
+        d.pieslice(box(9, 47, 63, 123), 180, 360, fill=255)
+        d.ellipse(box(62, 40, 82, 60), fill=255)
+        d.pieslice(box(54, 64, 92, 106), 180, 360, fill=0)
+        d.pieslice(box(56, 64, 90, 106), 180, 360, fill=255)
     elif kind == "phone":
         d.rounded_rectangle(box(27, 9, 73, 91), radius=9 * k, fill=255)
         d.rectangle(box(34, 20, 66, 73), fill=0)
@@ -204,6 +210,7 @@ def main():
              "dsnakes-timer": symbol("timer", (98, 126, 234), (62, 80, 190)),
              "dsnakes-backup": symbol("backup", (38, 178, 150), (16, 126, 112)),
              "dsnakes-phone": symbol("phone", (240, 98, 128), (204, 60, 100)),
+             "dsnakes-family": symbol("family", (255, 146, 76), (228, 96, 48)),
              "dsnakes-friends": symbol("friends", (72, 190, 92), (34, 140, 62)),
              "dsnakes-gamemode": symbol("bolt", (150, 110, 255), (108, 70, 226))}
     for name, art in icons.items():

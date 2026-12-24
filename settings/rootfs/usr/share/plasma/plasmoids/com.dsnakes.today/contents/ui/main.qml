@@ -13,6 +13,8 @@ PlasmoidItem {
 
     fullRepresentation: Today {
         dark: Kirigami.Theme.backgroundColor.hslLightness < 0.5
+        town: Plasmoid.configuration.town || ""
+        place: Plasmoid.configuration.place || ""
         accent: Kirigami.Theme.highlightColor
         Layout.minimumWidth: 260
         Layout.minimumHeight: 240

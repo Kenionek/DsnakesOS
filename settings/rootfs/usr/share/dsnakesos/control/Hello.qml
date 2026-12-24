@@ -24,6 +24,7 @@ ApplicationWindow {
     ].filter(p => !backend.live || ["packs", "apps", "games", "windows"].indexOf(p.id) < 0)
     function items(id) { return (backend.pages.find(p => p.id === id) || { items: [] }).items.filter(i => i.title && i.title !== "DSnakes Hello") }
     function go(id) { page = id; flick.contentY = 0; if (id === "check" && !checks) check(); if (basket.wanted) backend.findInstalled(); pack = null }
+    property int step: 0 // of the tour
     property var pack: null // the opened pack, and which of its sizes
     property int level: 0
     function pick(names, on) { var p = Object.assign({}, picked); names.forEach(n => p[n] = on && backend.installed.indexOf(n) < 0); picked = p }
@@ -102,7 +103,7 @@ ApplicationWindow {
         Loader {
             id: body
             x: 32; y: 28; width: flick.width - 64
-            sourceComponent: ({ home: home, look: look, packs: win.pack ? onePack : allPacks, apps: apps, games: games, windows: windows, network: network, check: checkup, help: help, about: aboutPage, new: newPage })[win.page]
+            sourceComponent: ({ home: home, look: look, packs: win.pack ? onePack : allPacks, apps: apps, games: games, windows: windows, network: network, check: checkup, tour: tour, help: help, about: aboutPage, new: newPage })[win.page]
         }
     }
 
@@ -127,6 +128,7 @@ ApplicationWindow {
                         text: win.backend.live ? qsTr("Install DsnakesOS") : qsTr("Choose your look"); strong: true
                         onClicked: win.backend.live ? win.backend.run("Install DsnakesOS") : win.go("look")
                     }
+                    Choice { objectName: "tour"; visible: !win.backend.live; text: qsTr("Take the tour"); onClicked: { win.step = 0; win.go("tour") } }
                     Choice { visible: win.backend.live; text: qsTr("Will it work on this PC?"); onClicked: win.go("check") }
                 }
                 Image { id: snake; anchors { right: parent.right; rightMargin: 30; verticalCenter: parent.verticalCenter } width: 170; height: 170; mipmap: true; sourceSize: Qt.size(256, 256); source: "image://icon/dsnakes" }
@@ -160,6 +162,45 @@ ApplicationWindow {
                 }
             }
             AboutPc { width: parent.width; about: win.backend.about; onSecret: win.backend.secret() }
+        }
+    }
+
+    Component {
+        id: tour
+        Column {
+            id: walk
+            spacing: 14
+            readonly property var stops: [
+                { icon: "dsnakes", title: qsTr("The Start menu"), text: qsTr("Press the Windows key, or click the snake on the taskbar. Then just type: an app, a file, a setting, or a DSnakes game such as “tetris”. Your most used apps are pinned at the top.") },
+                { icon: "system-file-manager", title: qsTr("Your files"), text: qsTr("The green folder on the taskbar opens your files. Documents, Pictures and Downloads are on the left, and so are USB sticks and other disks. There is no C: drive: everything of yours is under Home.") },
+                { icon: "plasmadiscover", title: qsTr("New apps"), text: qsTr("Get apps from App packs, Get apps or the App store. You don't have to look for downloads on websites, and they update by themselves with the rest of the PC."), button: qsTr("App store"), run: "App store" },
+                { icon: "dsnakes-windows", title: qsTr("Windows programs"), text: qsTr("Double-click an .exe or .msi file and it opens. Not sure what to use instead of a program you know? Look it up."), button: qsTr("Look it up"), run: "Find my Windows app" },
+                { icon: "system-software-update", title: qsTr("One button for updates"), text: qsTr("Open Update in the Start menu now and then. It updates the system and your apps together, and never restarts the PC by itself."), button: qsTr("Update"), run: "Install updates" },
+                { icon: "dsnakes-backup", title: qsTr("Keep your files safe"), text: qsTr("Plug in a USB disk once in a while and make a backup. And if you are stuck, Help is always here and in the Start menu."), button: qsTr("DSnakes Backup"), run: "Back up your files" }
+            ]
+            readonly property var stop: stops[win.step]
+            Heading { text: qsTr("A short tour") }
+            Sub { text: qsTr("Six things, two minutes. You can stop at any time.") }
+            Rectangle {
+                width: parent.width; height: stopText.height + 64; radius: 26; color: Look.card
+                Image { id: picture; x: 32; y: 32; sourceSize: Qt.size(96, 96); source: "image://icon/" + walk.stop.icon }
+                Column {
+                    id: stopText
+                    x: 160; y: 32; width: parent.width - 192; spacing: 12
+                    Txt { objectName: "stop"; width: parent.width; wrapMode: Text.WordWrap; text: walk.stop.title; font { pixelSize: 21; weight: Font.DemiBold } }
+                    Txt { width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.3; text: walk.stop.text }
+                    Choice { objectName: "try"; visible: walk.stop.run !== undefined; text: walk.stop.button || ""; onClicked: win.backend.run(walk.stop.run) }
+                }
+            }
+            Row {
+                spacing: 10
+                Choice { objectName: "tour-back"; enabled: win.step > 0; text: qsTr("Back"); onClicked: win.step-- }
+                Choice { objectName: "tour-next"; strong: true; text: win.step < walk.stops.length - 1 ? qsTr("Next") : qsTr("Done"); onClicked: win.step < walk.stops.length - 1 ? win.step++ : win.go("home") }
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; spacing: 8
+                    Repeater { model: walk.stops.length; Rectangle { required property int index; width: 8; height: 8; radius: 4; color: index === win.step ? Look.accent : Look.track } }
+                }
+            }
         }
     }
 
@@ -224,8 +265,8 @@ ApplicationWindow {
                             Image { x: 18; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(36, 36); source: "image://icon/" + piece.modelData[0] }
                             Column {
                                 anchors { left: parent.left; leftMargin: 72; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                                Txt { text: piece.modelData[1]; font.weight: Font.DemiBold }
-                                Txt { width: parent.width; elide: Text.ElideRight; text: piece.modelData[2]; color: Look.dim; font.pixelSize: 13 }
+                                Txt { text: qsTr(piece.modelData[1]); font.weight: Font.DemiBold }
+                                Txt { width: parent.width; elide: Text.ElideRight; text: qsTr(piece.modelData[2]); color: Look.dim; font.pixelSize: 13 }
                             }
                         }
                     }
@@ -288,7 +329,7 @@ ApplicationWindow {
         Column {
             anchors { left: parent.left; leftMargin: 64; right: mark.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
             Txt { width: parent.width; elide: Text.ElideRight; text: app.info.name }
-            Txt { width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: app.info.text; color: Look.dim; font.pixelSize: 12 }
+            Txt { width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: qsTr(app.info.text || ""); color: Look.dim; font.pixelSize: 12 }
         }
         Txt { id: mark; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: app.have ? (app.info.web ? qsTr("In Start") : qsTr("Installed")) : app.on ? "✓" : ""; color: app.have ? Look.dim : Look.good; font.pixelSize: app.have ? 12 : 18 }
         MouseArea { id: appArea; anchors.fill: parent; hoverEnabled: true; enabled: !app.have; cursorShape: Qt.PointingHandCursor; onClicked: win.pick([app.info.name], !app.on) }
@@ -349,7 +390,7 @@ ApplicationWindow {
                 visible: !!win.pack && win.pack.levels.length > 1; spacing: 8
                 Repeater { model: win.pack ? win.pack.levels : []; Choice { required property var modelData; required property int index; objectName: "level" + index; text: qsTr(modelData.title); chosen: win.level === index; onClicked: win.level = index } }
             }
-            Sub { visible: text !== ""; text: opened.size.text }
+            Sub { visible: text !== ""; text: qsTr(opened.size.text || "") }
             Repeater {
                 model: opened.size.parts
                 Column {
@@ -380,7 +421,7 @@ ApplicationWindow {
                     id: group
                     required property var modelData
                     width: parent.width; spacing: 8
-                    Part { text: group.modelData.group }
+                    Part { text: qsTr(group.modelData.group) }
                     Grid {
                         id: grid
                         width: parent.width; columns: 2; spacing: 8

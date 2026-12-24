@@ -11,6 +11,11 @@ Rectangle {
     readonly property alias failed: source.failed
     readonly property alias loading: source.loading
     TodayData { id: source }
+    property alias town: sky.town
+    property alias place: sky.place
+    property alias weatherApi: sky.api
+    readonly property alias weather: sky.now
+    Weather { id: sky }
     signal opened(string url)
 
     readonly property var texts: ({
@@ -50,6 +55,19 @@ Rectangle {
         id: column
         anchors { fill: parent; margins: 18 }
         spacing: 12
+
+        Item {
+            objectName: "weather"
+            visible: today.weather !== null
+            width: parent.width; height: 44
+            Text { id: degrees; anchors.verticalCenter: parent.verticalCenter; text: today.weather ? today.weather.now + "°" : ""; color: today.ink; font { pixelSize: 34; weight: Font.DemiBold } }
+            Column {
+                anchors { left: degrees.right; leftMargin: 12; right: parent.right; verticalCenter: parent.verticalCenter }
+                spacing: 2
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: today.ink; font.pixelSize: 14; text: today.weather ? sky.words[today.siteLanguage][today.weather.kind] + " · " + today.town : "" }
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: today.soft; font.pixelSize: 12; text: today.weather ? "↑ " + today.weather.high + "°  ↓ " + today.weather.low + "°  ☂ " + today.weather.rain + "%  ·  Open-Meteo.com" : "" }
+            }
+        }
 
         Rectangle {
             visible: today.game !== null

@@ -5,12 +5,13 @@ import sys
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
 import dsnakes_ui as ui  # noqa: E402
+from dsnakes_words import tr  # noqa: E402
 
 # Being offline, or without Windows apps, is not worth a message
 rows = [r for r in ui.checkup() if not r["good"] and r["title"] in ("Updates", "Disk space", "Background services", "Restart", "Firewall", "Drivers")
         and (r["title"] == "Drivers" or not r["text"].startswith("Couldn't"))]
 if rows:
-    done = subprocess.run(["notify-send", "--app-name=PC check-up", "--icon=dsnakes", "--action=default=Open", "Your PC could use a minute",
-                           "\n".join(f"{r['title']}: {r['text']}" for r in rows)], capture_output=True, text=True, check=False, timeout=3600)
+    done = subprocess.run(["notify-send", "--app-name=PC check-up", "--icon=dsnakes", f"--action=default={tr('Open')}", tr("Your PC could use a minute"),
+                           "\n".join(f"{tr(r['title'])}: {tr(r['text'])}" for r in rows)], capture_output=True, text=True, check=False, timeout=3600)
     if done.stdout.strip() == "default":
         subprocess.run(["dsnakesos-hello", "check"], check=False)
