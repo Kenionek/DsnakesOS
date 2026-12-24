@@ -12,7 +12,12 @@ is() { local what="$1"; shift; if "$@" > /dev/null 2>&1; then echo "ok   $what";
     systemctl --user show-environment | grep DSNAKES
     journalctl --user -b -u dsnakesos-notify-sync --no-pager -n 8
     echo "failed services:"; systemctl --failed --no-legend --plain
-    uname -r
+    uname -r; pacman -Q | grep -E '^(linux|linux-cachyos|glibc|plasma-workspace|qt6-base) '
+    if pacman -Q linux > /dev/null 2>&1; then  # the test with a big update
+        is "the new kernel has its files" bash -c 'ls -d /usr/lib/modules/*/pkgbase | xargs grep -lx linux'
+        is "the new kernel is in the start menu" bash -c 'echo snake-disk-42 | sudo -S -p "" grep -qE "linux( |$|/)" /boot/limine.conf'
+        echo snake-disk-42 | sudo -S -p "" grep -E "^ *//|^default" /boot/limine.conf | head -12
+    fi
     if command -v dsnakes-browse > /dev/null; then
         setsid dsnakes-browse > /dev/null 2>&1 &
         sleep 20

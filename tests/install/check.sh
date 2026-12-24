@@ -1,11 +1,13 @@
 #!/bin/bash
-# Runs on the freshly installed desktop, as the new user.
+# Runs on the freshly installed desktop, as the new user. "look" is
+# only the look at the system, "update" everything after that.
 host=http://10.0.2.2:8000
 export LC_ALL=C.UTF-8
 send() { curl -s --data-binary @- "$host/report/$1"; }
 is() { local what="$1"; shift; if "$@" > /dev/null 2>&1; then echo "ok   $what"; else echo "BAD  $what"; fi; }
 gone() { ! "$@"; }
 admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
+[ "${1:-}" = update ] ||
 {
     # shellcheck disable=SC2016
     is "it calls itself DsnakesOS" bash -c '. /etc/os-release; [[ $NAME == DsnakesOS ]]'
@@ -29,6 +31,7 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     echo; echo "failed services:"; systemctl --failed --no-legend --plain; systemctl --user --failed --no-legend --plain
     echo; uname -r; free -h | head -2; df -h / | tail -1; systemd-analyze | head -1
 } 2>&1 | send system
+[ "${1:-}" != look ] || exit 0
 {
     pacman -Q dsnakesos-settings dsnakes-browse
     # An image that knows the real source uses the test's one from here on
@@ -40,7 +43,7 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
 } | send source
 # The Update window; the test clicks the button and types the password
 setsid dsnakesos-update > /tmp/window.log 2>&1 &
-for _ in $(seq 1500); do
+for _ in $(seq 3300); do
     grep -qE '^(done|failed)' /run/dsnakesos-update/state 2>/dev/null && break
     sleep 1
 done
@@ -52,7 +55,7 @@ sleep 12  # the test takes a picture of the result
     is "it got the newer DsnakesOS" bash -c 'pacman -Q dsnakesos-settings | grep -q -- -999999999999'
     is "it got the newer DSnakes Browse" bash -c 'pacman -Q dsnakes-browse | grep -q -- -99'
     is "nothing is left to update" bash -c '[ "$(checkupdates 2>/dev/null | wc -l)" -lt 5 ]'
-    cat /tmp/window.log; tail -n 30 /var/log/dsnakesos-update.log
+    cat /tmp/window.log; grep -c "^NEW " /var/log/dsnakesos-update.log; grep -E "^(error|warning)|==> (ERROR|WARNING)|pacnew" /var/log/dsnakesos-update.log | sort | uniq -c | head -20; tail -n 30 /var/log/dsnakesos-update.log
 } | send update
 pkill -f /usr/bin/dsnakesos-update
 export DSNAKES_API=$host/api DSNAKES_SOCIAL_API=$host/api

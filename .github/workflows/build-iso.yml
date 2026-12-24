@@ -16,6 +16,13 @@ on:
         description: Put DSnakes Browse on the image (off only for a test build, never released)
         type: boolean
         default: true
+      image:
+        description: Only test the installation of this released image, such as image-20261224-0955 (empty = build one)
+        default: ''
+      big:
+        description: Installation test with a big update (set back five weeks first)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,32 +53,49 @@ jobs:
           git clone -q --depth 1 --branch browse-files "https://github.com/$GITHUB_REPOSITORY.git" /tmp/browse
           mv /tmp/browse/*.tar.zst packaging/dsnakes-browse/
 
+      - name: Get the released image
+        if: inputs.image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.image }}
+        run: |
+          mkdir -p packaging/out/iso && cd packaging/out/iso
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.iso.part*' --pattern '*.sha256'
+          name="$(basename ./*.sha256 .sha256)"
+          for part in "$name".part*; do cat "$part" >> "$name"; rm "$part"; done
+          sha256sum -c ./*.sha256
+
       - name: Build
         id: build
+        if: ${{ !inputs.image }}
         run: docker run --rm --privileged -e WITH_BROWSE=${{ inputs.browse && 1 || 0 }} -v "$PWD:/repo" archlinux:base-devel /repo/packaging/build-iso.sh
 
       - name: Release before the tests
-        if: inputs.release && inputs.browse && inputs.before_tests
+        if: inputs.release && inputs.browse && !inputs.image && inputs.before_tests
         env:
           GH_TOKEN: ${{ github.token }}
         run: packaging/release-image.sh
 
-      - name: Boot it in a virtual machine
+      - name: Get the virtual machine
         run: |
           sudo rm -rf packaging/profile
           sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 qemu-system-gui qemu-utils ovmf tesseract-ocr imagemagick
+
+      - name: Boot it in a virtual machine
+        if: ${{ !inputs.image }}
+        run: |
           sudo python3 tests/boot-test.py packaging/out/iso/*.iso boot-test
           sudo chmod -R a+rX boot-test
 
       - name: Newer packages for the installation test
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && (steps.build.outcome == 'success' || inputs.image) }}
         run: docker run --rm -v "$PWD:/repo" archlinux:base-devel /repo/tests/make-test-source.sh
 
       # From an empty disk to an updated, restarted system: tests/install-test.py
       - name: Install it in a virtual machine
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && (steps.build.outcome == 'success' || inputs.image) }}
         run: |
-          sudo python3 tests/install-test.py packaging/out/iso/*.iso install-test
+          sudo env BIG=${{ inputs.big && 1 || 0 }} python3 tests/install-test.py packaging/out/iso/*.iso install-test
           sudo chmod -R a+rX install-test
 
       - name: Upload screenshots
@@ -87,7 +111,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Release
-        if: inputs.release && inputs.browse && !inputs.before_tests
+        if: inputs.release && inputs.browse && !inputs.image && !inputs.before_tests
         env:
           GH_TOKEN: ${{ github.token }}
         run: packaging/release-image.sh

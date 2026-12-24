@@ -2,7 +2,8 @@
 """Installs DsnakesOS on an empty disk in QEMU, the way a person does it: reads
 the screen, clicks and types. Then starts from that disk, updates it, signs in
 against a stand-in for the DSnakes server, and starts it once more.
-install-test.py ISO OUTPUT_DIR"""
+install-test.py ISO OUTPUT_DIR
+With BIG=1 the system is set back five weeks first, so the update is a big one."""
 import base64
 import csv
 import http.server
@@ -34,7 +35,7 @@ class Host(mock.Server):
     """What the virtual machine sees at 10.0.2.2: our scripts, a place for its
     reports, and the stand-in DSnakes server under /api."""
     def do_GET(self):
-        if self.path in ("/live", "/check", "/again", "/repair"):
+        if self.path in ("/live", "/check", "/again", "/older", "/repair"):
             data = (HERE.parent / "settings/live-rootfs/usr/bin/dsnakesos-repair-installer" if self.path == "/repair" else HERE / "install" / (self.path[1:] + ".sh")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Length", str(len(data)))
@@ -320,8 +321,18 @@ try:
         machine.shot(f"first-start-{second:02d}s")
     sign_in_screen("first-login")
     machine.tell("first-desktop")
-    machine.terminal("curl -s 10.0.2.2:8000/check | bash")
+    machine.terminal("curl -s 10.0.2.2:8000/check | bash" + (" -s look" if os.environ.get("BIG") == "1" else ""))
     judge("system", 90)
+    if os.environ.get("BIG") == "1":
+        step("set the system back five weeks")
+        machine.terminal("curl -s 10.0.2.2:8000/older | bash")
+        judge("older", 3600)
+        machine.terminal("systemctl poweroff")
+        machine.vm.wait(180)
+        machine = Machine(cdrom=False)
+        time.sleep(15)
+        sign_in_screen("older-login")
+        machine.terminal("curl -s 10.0.2.2:8000/check | bash -s update")
     step("update with the button")
     judge("source", 240)
     # Its button can't be read (a ring around it), so it is found from the text above
@@ -335,7 +346,7 @@ try:
     machine.type(PASSWORD)
     time.sleep(8)
     machine.tell("updating")
-    machine.wait("restart to finish", "up to date", "try again", seconds=1500, every=5)
+    machine.wait("restart to finish", "up to date", "try again", seconds=3300, every=5)
     machine.tell("update-result")
     judge("update", 120)
     step("sign in to the stand-in DSnakes")
