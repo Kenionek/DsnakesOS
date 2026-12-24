@@ -63,6 +63,10 @@ jobs:
           sudo python3 tests/boot-test.py packaging/out/iso/*.iso boot-test
           sudo chmod -R a+rX boot-test
 
+      - name: Newer packages for the installation test
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: docker run --rm -v "$PWD:/repo" archlinux:base-devel /repo/tests/make-test-source.sh
+
       # From an empty disk to an updated, restarted system: tests/install-test.py
       - name: Install it in a virtual machine
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

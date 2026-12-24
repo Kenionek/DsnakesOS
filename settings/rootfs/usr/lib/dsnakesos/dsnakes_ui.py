@@ -1,5 +1,6 @@
 """What DSnakes Settings and DSnakes Hello share: they show plain data files
 and can only start what is written in those files."""
+import glob
 import getpass
 import json
 import os
@@ -92,11 +93,11 @@ def checkup():
         found = subprocess.run(["checkupdates"], capture_output=True, text=True, check=False, timeout=90)
         count = len(found.stdout.splitlines())
         if found.returncode in (0, 2):  # 2: nothing to update
-            rows.append(row("Updates", count == 0, f"{count} updates are waiting" if count else "Everything is up to date", "Update from the terminal"))
+            rows.append(row("Updates", count == 0, f"{count} updates are waiting" if count else "Everything is up to date", "Install updates"))
         else:
             rows.append(row("Updates", False, "Couldn't look for updates. Are you online?", "Wi-Fi and internet"))
     except (OSError, subprocess.TimeoutExpired):
-        rows.append(row("Updates", False, "Couldn't look for updates", "Updates and apps"))
+        rows.append(row("Updates", False, "Couldn't look for updates", "Install updates"))
     disk = shutil.disk_usage("/")
     rows.append(row("Disk space", disk.free > max(disk.total * 0.1, 5 * 10**9), f"{disk.free // 10**9} GB of {disk.total // 10**9} GB is free", "Clean up"))
     active = output("systemctl", "is-active", "ufw") == "active"
@@ -119,6 +120,10 @@ def checkup():
     windows = shutil.which("wine") is not None
     rows.append(row("Windows apps", windows, "Ready: double-click an .exe or .msi" if windows else "Not installed yet", "Install a Windows program"))
     return rows
+
+
+# Pages that a coming version of KDE calls differently
+RENAMED = {"kcm_kwintabbox": "kcm_kwin_taskswitching"}
 
 
 class Backend(QObject):
@@ -201,7 +206,10 @@ class Backend(QObject):
         item = self._items[title]
         if "kcm" in item:
             # Only this page in its own window, not the whole settings app around it
-            self._start(["kcmshell6" if shutil.which("kcmshell6") else "systemsettings", item["kcm"]])
+            page = item["kcm"]
+            if page in RENAMED and not glob.glob(f"/usr/lib/qt6/plugins/plasma/kcms/**/{page}.so", recursive=True):
+                page = RENAMED[page]
+            self._start(["kcmshell6" if shutil.which("kcmshell6") else "systemsettings", page])
         elif "terminal" in item:
             self._terminal(item["terminal"])
         elif "run" in item:

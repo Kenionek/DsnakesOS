@@ -44,7 +44,9 @@ case "${1:-}" in
     fix-keys)
         rm -rf /etc/pacman.d/gnupg
         pacman-key --init
-        pacman-key --populate archlinux cachyos
-        pacman -Sy archlinux-keyring cachyos-keyring ;;
+        # Every key this PC came with, ours too
+        pacman-key --populate
+        # The newest keys first, then everything else with them
+        pacman -Sy --needed archlinux-keyring cachyos-keyring && pacman -Su ;;
     *) echo "unknown action" >&2; exit 2 ;;
 esac

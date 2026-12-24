@@ -40,7 +40,7 @@ If upstream changes something we hook into, the build stops with a message sayin
 
 ## Not there yet
 
-- **Updates for our own package are built but not switched on.** See below.
+- **Updates for our own packages are built and rehearsed, but not switched on.** See below.
 - ARM.
 
 ## Start menu, Settings, Hello and help pages
@@ -51,11 +51,25 @@ If upstream changes something we hook into, the build stops with a message sayin
 - Switches that need administrator rights go through `/usr/lib/dsnakesos/admin`, which only accepts a fixed list of words.
 - The help pages are written in `docs/guide/`. Run `settings/make-help.py` after changing it.
 
-## Updates for DsnakesOS itself
+## Updates
 
-CachyOS's sources update everything except our own package. That one comes from `https://os.dsnakes.com/repo`:
+**The Update button.** `dsnakesos-update` is only a window. After the password question it starts `dsnakesos-update.service`, which runs `/usr/lib/dsnakesos/update` as a system service: closing the window or updating the desktop can't stop it halfway, and turning the PC off waits for it. It first looks in a copy of the package lists, checks the free space, and then does one full `pacman -Syu`, followed by the store apps. It never updates single packages. The log is `/var/log/dsnakesos-update.log`.
 
-1. `packaging/make-key.sh` makes the signing key, once. The public half goes in the package. The private half is never in this repository.
-2. The workflow *Release DsnakesOS packages* builds, signs and publishes a release here, from `main` only.
-3. The update server puts a release online only if every file has our signature.
-4. The installer adds the source to new PCs, but **only when the public key is in the package**. The order matters: a source that doesn't answer stops *all* updates on a PC. So first the server, then an image with the key.
+**Who tells about updates.** The weekly check-up, and `dsnakesos-update --look` when DSnakes Browse or DsnakesOS has a new version. CachyOS's tray icon and Discover's message are switched off by `dsnakesos-branding`.
+
+**DsnakesOS and DSnakes Browse** come from our own source, `update-source.conf`:
+
+1. `packaging/make-key.sh` makes two keys, once: one for signing, one in reserve. The public halves go in the package. The private halves are never in this repository.
+2. The workflow *Release DsnakesOS packages* builds, waits for approval, signs, tries the result with pacman, and publishes. Only the signing step sees the key.
+3. The files are online twice: on `os.dsnakes.com` and as the latest release on GitHub. PCs use the second when the first doesn't answer. Both hold the same signed files, and a PC refuses everything without our signature, so neither place has to be trusted.
+4. When both are down or wrong, the Update button updates everything else and says that ours were skipped. Plain `pacman -Syu` in a terminal stops in that case.
+5. The installer adds the source to new PCs, but **only when the public keys are in the package**. So first the packages online, then an image with the keys.
+6. PCs with an older DsnakesOS use `get-updates.sh`, which is published with the packages.
+
+`tests/rehearse-updates.sh` tries all of this on a clean system with keys made for the test. The installation test does it once more with the real window.
+
+**A new version of DSnakes Browse:** put the Linux file in the branch `browse-files`, change `pkgver` and `sha256sums` in `packaging/dsnakes-browse/PKGBUILD` (and `pkgrel` to 1), merge to `main`, and run the workflow. Browse in `/opt` doesn't update itself; the system does.
+
+**The signing key is lost:** put the reserve key in its place and release again. PCs trust it already. Then make a new reserve key and add its public half to `dsnakesos.gpg` and `dsnakesos-trusted`.
+
+**The signing key is stolen:** the same, and in that release also put the fingerprint of the stolen key in `settings/rootfs/usr/share/pacman/keyrings/dsnakesos-revoked`. Every PC that installs it refuses the old key from then on. Also replace the key ring on the update server, and tell people to update.

@@ -36,7 +36,16 @@ There is no public release yet.
 - The image is packed with zstd: faster to build and to use.
 - Builds boot the image in a virtual machine and save screenshots.
 
+### Added (December 24, 2026)
+- **Update**: one button for the system, DsnakesOS, DSnakes Browse and store apps, without a terminal. It checks for space and internet first, says what to do when something is wrong, and never restarts by itself.
+- Signed updates for DsnakesOS and DSnakes Browse from two places, so a server that is down doesn't hold back other updates. Not switched on yet.
+
 ### Fixed (December 23, 2026)
+- "Install updates" opened the App store, which only knows its own apps.
+- Repair package keys now also restores our own keys.
+- Printers, Disk health and App permissions in Settings open their page; the packages for them were missing.
+- The installer no longer has a page to choose a desktop: there is only one.
+- DSnakes Browse comes along in our own update source.
 - Tried in Hyper-V: a bigger screen for the installer, "Virtual machine" instead of "Graphics: Unknown", and Hello no longer says "USB stick" there.
 - The installer warns when the disk is smaller than 40 GB.
 - Without Firefox the taskbar shows DSnakes Browse once.

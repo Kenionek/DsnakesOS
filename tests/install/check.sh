@@ -22,15 +22,39 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     is "DSnakes picture for the user" test -s "$HOME/.face.icon"
     # shellcheck disable=SC2016
     is "24-hour clock" bash -c '[[ "$(date +%X)" != *[AP]M* ]]'
-    pages="$(kcmshell6 --list 2>/dev/null)"
-    for page in $(grep -oE '"kcm_[a-zA-Z_-]+"' /usr/share/dsnakesos/control/pages.json | tr -d '"' | sort -u); do grep -q "^$page " <<< "$pages" || echo "note: no settings page $page"; done
+    # Every button in Settings must have its page; by file, as some aren't in kcmshell6 --list
+    for page in $(grep -oE '"kcm_[a-zA-Z_-]+"' /usr/share/dsnakesos/control/pages.json | tr -d '"' | sort -u); do
+        compgen -G "/usr/lib/qt6/plugins/plasma/kcms/*/$page.so" > /dev/null || compgen -G "/usr/lib/qt6/plugins/plasma/kcms/$page.so" > /dev/null || [ "$page/$(compgen -G '/usr/lib/qt6/plugins/plasma/kcms/*/kcm_kwin_taskswitching.so' | wc -l)" = kcm_kwintabbox/1 ] || echo "BAD  no settings page $page"
+    done
     echo; echo "failed services:"; systemctl --failed --no-legend --plain; systemctl --user --failed --no-legend --plain
     echo; uname -r; free -h | head -2; df -h / | tail -1; systemd-analyze | head -1
 } 2>&1 | send system
 {
-    if admin pacman -Syu --noconfirm > /tmp/update.log 2>&1; then echo "ok   pacman -Syu"; else echo "BAD  pacman -Syu"; fi
-    tail -n 25 /tmp/update.log
+    pacman -Q dsnakesos-settings dsnakes-browse
+    # An image that knows the real source uses the test's one from here on
+    awk '/^\[/ { skip = ($0 ~ /^\[dsnakesos\]/) } !skip' /etc/pacman.conf > /tmp/pacman.conf && admin cp /tmp/pacman.conf /etc/pacman.conf
+    curl -s "$host/source/get-updates.sh" > /tmp/get-updates.sh
+    is "a PC from before our update source can add it" admin bash /tmp/get-updates.sh --yes
+    echo; echo "who else tells about updates:"; ls ~/.config/autostart 2>/dev/null; grep -lE 'arch-update|cachy-update|discover' /etc/xdg/autostart/* | xargs -r grep -H Hidden
+    pgrep -af 'arch-update|cachy-update|DiscoverNotifier' | cut -c1-120
+} | send source
+# The Update window; the test clicks the button and types the password
+setsid dsnakesos-update > /tmp/window.log 2>&1 &
+for _ in $(seq 1500); do
+    grep -qE '^(done|failed)' /run/dsnakesos-update/state 2>/dev/null && break
+    sleep 1
+done
+sleep 12  # the test takes a picture of the result
+{
+    echo "state: $(cat /run/dsnakesos-update/state)"
+    is "the Update button updates the PC" grep -q '^done' /run/dsnakesos-update/state
+    is "it didn't skip ours" gone grep -q no-dsnakes /run/dsnakesos-update/state
+    is "it got the newer DsnakesOS" bash -c 'pacman -Q dsnakesos-settings | grep -q -- -999999999999'
+    is "it got the newer DSnakes Browse" bash -c 'pacman -Q dsnakes-browse | grep -q -- -99'
+    is "nothing is left to update" bash -c '[ "$(checkupdates 2>/dev/null | wc -l)" -lt 5 ]'
+    cat /tmp/window.log; tail -n 30 /var/log/dsnakesos-update.log
 } | send update
+pkill -f /usr/bin/dsnakesos-update
 export DSNAKES_API=$host/api DSNAKES_SOCIAL_API=$host/api
 # Also for what runs in the background after the next start: the real server
 # would refuse this made-up sign-in, and then the PC rightly forgets it.

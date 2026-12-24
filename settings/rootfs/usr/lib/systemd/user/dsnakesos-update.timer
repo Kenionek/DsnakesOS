@@ -1,0 +1,8 @@
+# All other updates wait for the weekly check-up; a new browser doesn't.
+[Unit]
+Description=Look for a new DSnakes Browse or DsnakesOS
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=8h
+RandomizedDelaySec=30min

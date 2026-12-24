@@ -1,0 +1,7 @@
+# Trusts the keys in this package, so a new or withdrawn key arrives as an update
+post_install() {
+    if [ -s usr/share/pacman/keyrings/dsnakesos.gpg ] && [ -s etc/pacman.d/gnupg/pubring.gpg ]; then
+        usr/bin/pacman-key --populate dsnakesos || true
+    fi
+}
+post_upgrade() { post_install; }

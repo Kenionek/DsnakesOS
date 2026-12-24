@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Updates the whole PC: the system, DsnakesOS, DSnakes Browse and the store apps.
+#   update start   what the window asks for, after the password question
+#   update run     the work itself, only as dsnakesos-update.service, so closing
+#                  the window or restarting the desktop can't stop it halfway
+# Where it is stands in $dir/state, for the window. Nothing changes on the PC
+# before everything is downloaded and checked.
+set -uo pipefail
+export PATH=/usr/bin LC_ALL=C
+dir=/run/dsnakesos-update
+log=/var/log/dsnakesos-update.log
+db=/var/lib/pacman
+conf=/etc/pacman.conf
+
+say() { echo "$*" > "$dir/state.new" && mv -f "$dir/state.new" "$dir/state"; }
+failed() { echo "stopped: $1"; say "failed $1"; exit 1; }
+# Why pacman stopped, from what it said. Only its complaints: "keyring" and
+# "conflict" are also in its normal lines.
+reason() {
+    local said; said="$(grep -E '^(error|warning): |are in conflict|invalid or corrupted|exists in filesystem|breaks dependency' "$1")"
+    has() { grep -qiE "$1" <<< "$said"; }
+    if has 'no space left|not enough free disk space|disk quota'; then echo full
+    elif has 'unable to lock database'; then echo busy
+    elif has 'signature|PGP|corrupted|unknown trust|keyring'; then echo keys
+    elif has 'could not resolve|network is unreachable|could not connect|couldn.t connect'; then echo offline
+    elif has 'failed retrieving|failed to synchronize|failed to retrieve|timed? ?out'; then echo servers
+    elif has 'conflict|exists in filesystem|dependency|could not satisfy'; then echo question
+    else echo other; fi
+}
+
+case "${1:-}" in
+start)
+    install -d -m 755 "$dir"
+    if ! systemctl is-active --quiet dsnakesos-update.service; then say "running check 0 0"; fi
+    exec systemctl start --no-block dsnakesos-update.service ;;
+run) ;;
+*) echo "usage: update start|run" >&2; exit 2 ;;
+esac
+
+install -d -m 755 "$dir"
+exec > "$log" 2>&1 < /dev/null || { say "failed full"; exit 1; }
+chmod 644 "$log"; date
+say "running check 0 0"
+
+# Another update? pacman holds its lock file open while it works. A lock nobody
+# holds is left from a power cut, and updating again is what repairs that.
+if [ -e "$db/db.lck" ]; then
+    if [ -n "$(find /proc/[0-9]*/fd -lname "$db/db.lck" -print -quit 2>/dev/null)" ]; then failed busy; fi
+    echo "removing the lock of an update that was cut off"; rm -f "$db/db.lck"
+fi
+
+# Look first in a copy of the package lists: when this fails, nothing changed
+work="$(mktemp -d /var/tmp/dsnakesos-update.XXXXXX)" || failed full
+trap 'rm -rf "$work"' EXIT
+chmod 755 "$work"; ln -s "$db/local" "$work/local"
+flags=""
+without_ours() {
+    awk '/^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*\[dsnakesos\]/) } !skip' /etc/pacman.conf > "$work/pacman.conf" || failed full
+    conf="$work/pacman.conf"; flags=" no-dsnakes"
+    echo "the DsnakesOS source can't be used now; updating everything else"
+}
+look() { pacman --config "$conf" --dbpath "$work" --logfile /dev/null -Sy --noconfirm > "$work/out" 2>&1; local rc=$?; cat "$work/out"; return "$rc"; }
+if ! look; then
+    why="$(reason "$work/out")"
+    # Our own server must never keep other (security) updates away. The checks
+    # on those stay exactly as they are.
+    if [ "$conf" = /etc/pacman.conf ] && grep -q '^\[dsnakesos\]' "$conf"; then
+        without_ours; look || failed "$(reason "$work/out")"
+    else failed "$why"; fi
+fi
+if ! pacman --config "$conf" --dbpath "$work" --logfile /dev/null -Su --print --print-format 'NEW %n %v %s' --noconfirm > "$work/out" 2>&1; then
+    cat "$work/out"; failed "$(reason "$work/out")"
+fi
+grep '^NEW ' "$work/out" > "$work/list"; cat "$work/list"
+total="$(wc -l < "$work/list")"
+size="$(awk '{ s += $4 } END { printf "%d", s }' "$work/list")"
+
+if [ "$total" -gt 0 ]; then
+    # Packed, unpacked, and room to breathe: a full disk halfway is the worst
+    free="$(df -B1 --output=avail /var/cache/pacman/pkg | tail -n 1)"
+    echo "download $size, free $free"
+    [ "$free" -ge $((size * 3 + 1073741824)) ] || failed full
+    if grep -qE '^NEW linux' "$work/list" && mountpoint -q /boot; then
+        [ "$(df -B1 --output=avail /boot | tail -n 1)" -ge 209715200 ] || failed boot
+    fi
+
+    upgrade() {
+        local got=0 put=0 line
+        pacman --config "$conf" -Syu --noconfirm 2>&1 | while IFS= read -r line; do
+            printf '%s\n' "$line"; printf '%s\n' "$line" >> "$work/said"
+            case "$line" in
+                *" downloading...") got=$((got + 1)); say "running download $got $total" ;;
+                "upgrading "*|"installing "*|"reinstalling "*|"downgrading "*) put=$((put + 1)); touch "$work/began"; say "running install $put $total" ;;
+                ":: Running post-transaction hooks"*) say "running finish $total $total" ;;
+            esac
+        done
+        return "${PIPESTATUS[0]}"
+    }
+    say "running download 0 $total"
+    if ! upgrade; then
+        # Something wrong with one of ours, and nothing installed yet
+        if [ ! -e "$work/began" ] && [ "$conf" = /etc/pacman.conf ] && grep -qE '^(error|warning):.*dsnakes' "$work/said"; then
+            without_ours; : > "$work/said"
+            upgrade || { [ ! -e "$work/began" ] || failed halfway; failed "$(reason "$work/said")"; }
+        else
+            [ ! -e "$work/began" ] || failed halfway
+            failed "$(reason "$work/said")"
+        fi
+    fi
+    # What starts the PC is made by the last steps: say so when one went wrong
+    if grep -qE '^==> ERROR|^error: command .*failed' "$work/said"; then flags+=" warning"; fi
+fi
+
+if command -v flatpak > /dev/null; then
+    say "running apps $total $total"
+    timeout 1800 flatpak update --system --noninteractive -y || flags+=" no-apps"
+fi
+
+# These are only used after a restart
+if [ ! -d "/usr/lib/modules/$(uname -r)" ] || grep -qE '^NEW (linux[a-z0-9-]*|systemd|glibc|dbus[a-z-]*|mesa|nvidia[a-z0-9-]*|[a-z]+-ucode|plasma-workspace|kwin|qt6-base|dsnakesos-settings) ' "$work/list"; then flags+=" restart"; fi
+echo "done:$flags"
+say "done$flags"

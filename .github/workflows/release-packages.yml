@@ -1,17 +1,18 @@
 name: Release DsnakesOS packages
 
 # Started by hand, from main only: Actions tab > Release DsnakesOS packages >
-# Run workflow. The server picks the result up within the hour.
+# Run workflow. It waits for approval before it signs (environment "packages").
+# Every DsnakesOS PC gets the result as a normal update.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: release-packages
 
 jobs:
-  release:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -20,17 +21,84 @@ jobs:
         with:
           persist-credentials: false
 
+      # The same file as on browse.dsnakes.com, which doesn't let build machines
+      # in. makepkg checks its SHA-256 (packaging/dsnakes-browse/PKGBUILD).
+      - name: Get DSnakes Browse
+        run: |
+          git clone -q --depth 1 --branch browse-files https://github.com/Kenionek/DsnakesOS.git /tmp/browse
+          mv /tmp/browse/*.tar.zst packaging/dsnakes-browse/
+
       - name: Build
         run: docker run --rm -v "$PWD:/repo" archlinux:base-devel sh -c 'pacman -Sy --noconfirm --needed git && /repo/packaging/build-packages.sh'
 
+      # Read these before approving: exactly this is signed
+      - name: What will be signed
+        run: |
+          cd packaging/out/repo
+          sudo rm -f dsnakesos-live-* dsnakesos.db* dsnakesos.files*
+          { echo '### Waiting to be signed'; echo '```'; sha256sum ./*.pkg.tar.zst; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: packaging/out/repo/
+          retention-days: 7
+
+  # The only job that can see the key, and only its one step does. It installs
+  # nothing and can't write to the repository.
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: packages
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: packages
+          path: packaging/out/repo/
       - name: Sign
         env:
           PACKAGE_SIGNING_KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
-        run: docker run --rm -e PACKAGE_SIGNING_KEY -v "$PWD:/repo" archlinux:base-devel /repo/packaging/sign-repo.sh
+        run: docker run --rm --network none -e PACKAGE_SIGNING_KEY -v "$PWD:/repo" archlinux:base-devel /repo/packaging/sign-repo.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed
+          path: packaging/out/dsnakesos-repo.tar
+          retention-days: 7
 
-      - name: Release
+  publish:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: signed
+          path: signed/
+      # With pacman itself and the public keys, before any PC sees it
+      - name: Would a PC accept it?
+        run: |
+          tar -C signed -xf signed/dsnakesos-repo.tar
+          docker run --rm -v "$PWD:/repo:ro" archlinux:base sh -euc '
+            cp /repo/settings/rootfs/usr/share/pacman/keyrings/dsnakesos* /usr/share/pacman/keyrings/
+            pacman-key --init; pacman-key --populate dsnakesos
+            printf "[options]\nArchitecture = x86_64\nSigLevel = Required\n[dsnakesos]\nSigLevel = Required\nServer = file:///repo/signed/x86_64\n" > /tmp/pacman.conf
+            mkdir -p /tmp/db /tmp/cache; chmod 755 /tmp/db
+            pacman --config /tmp/pacman.conf --dbpath /tmp/db --cachedir /tmp/cache --noconfirm -Syddw dsnakesos-settings dsnakes-browse'
+      # "latest" is where PCs look when os.dsnakes.com doesn't answer. Images are
+      # pre-releases, so they never take that place.
+      - name: Put it online
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="packages-$(date -u +%Y%m%d-%H%M)"
-          gh release create "$tag" packaging/out/dsnakesos-repo.tar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$tag" --notes "DsnakesOS packages for the update server"
+          gh release create "$tag" signed/dsnakesos-repo.tar signed/x86_64/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "$tag" --notes "Signed DsnakesOS packages. PCs with DsnakesOS get them as a normal update; there is nothing to download by hand."

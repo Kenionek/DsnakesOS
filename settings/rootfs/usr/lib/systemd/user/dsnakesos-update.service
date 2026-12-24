@@ -1,0 +1,8 @@
+[Unit]
+Description=Look for a new DSnakes Browse or DsnakesOS
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dsnakesos-update --look
+TimeoutStartSec=65min
