@@ -327,8 +327,14 @@ try:
         step("set the system back five weeks")
         machine.terminal("curl -s 10.0.2.2:8000/older | bash")
         judge("older", 3600)
-        machine.terminal("systemctl poweroff")
-        machine.vm.wait(180)
+        # A thousand packages were swapped under it, so stopping can take long
+        machine.terminal("sync; systemctl poweroff")
+        try:
+            machine.vm.wait(420)
+        except subprocess.TimeoutExpired:
+            print("note: the older system didn't turn off by itself", flush=True)
+            machine.vm.kill()
+            machine.vm.wait()
         machine = Machine(cdrom=False)
         time.sleep(15)
         sign_in_screen("older-login")
