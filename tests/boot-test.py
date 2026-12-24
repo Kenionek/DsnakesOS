@@ -7,9 +7,41 @@ import socket
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 iso, out = sys.argv[1:]
 os.makedirs(out, exist_ok=True)
+# What must be readable in a picture; a window that didn't open fails the test
+EXPECTED = {
+    "09-settings": "Settings", "11-hello-look": "Your look", "12-hello-help": "Short guides", "15-theme-gaming": "Your look",
+    "15-theme-light": "Your look", "17-about": "What is DSnakes", "17-new": "DSnakes Family", "17-packs": "What do you use",
+    "17-instead": "What did you use", "17-webapps": "Websites as apps", "17-report": "Report a problem", "17-timer": "Focus",
+    "17-tour-polish": "Menu Start", "17-family": "DSnakes Family", "17-weather": "Amsterdam", "17-pc-check": "Will it work on this PC",
+    "17-backup": "Back up your files", "17-phone": "Connect your phone", "17-dutch": "Systeem", "17-friends": "DSnakes Friends",
+    "18-music": "DSnakes Music"}
+
+
+def readable(name):
+    picture = subprocess.run(["convert", f"{out}/{name}.png", "-colorspace", "Gray", "-resize", "200%", "-negate", "png:-"], capture_output=True, check=True).stdout
+    text = subprocess.run(["tesseract", "-", "-", "--psm", "11"], input=picture, capture_output=True, check=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout.decode()
+    return EXPECTED[name].lower() in " ".join(text.split()).lower()
+
+
+def light(name):
+    return float(subprocess.run(["convert", f"{out}/{name}.png", "-colorspace", "Gray", "-format", "%[fx:mean]", "info:"], capture_output=True, text=True, check=True).stdout) > 0.5
+
+
+def judge():
+    with ThreadPoolExecutor(4) as pool:
+        problems = [f"{name}: '{EXPECTED[name]}' isn't on the screen" for name, fine in zip(EXPECTED, pool.map(readable, EXPECTED), strict=True) if not fine]
+    if not light("15-theme-light"):
+        problems.append("15-theme-light: the light theme isn't light")
+    print(*(problems or ["ok   every window opened"]), sep="\n", flush=True)
+    return problems
+
+
+if iso == "--judge":  # only look at pictures that are there already
+    sys.exit(1 if judge() else 0)
 sock = os.path.join(out, "qmp.sock")
 firmware = next(p for p in ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd") if os.path.exists(p))
 vm = subprocess.Popen([
@@ -98,6 +130,10 @@ try:
     shot("08-terminal")
 
     def command(text):
+        # A menu that is still closing can eat the first key: a space does no harm
+        time.sleep(1)
+        keys("spc")
+        time.sleep(0.5)
         for c in text:
             if c.isupper() or c == "_":
                 keys("shift", "minus" if c == "_" else c.lower())
@@ -247,7 +283,7 @@ try:
     command("LC_ALL=nl_NL.UTF-8 LANGUAGE=nl dsnakesos-control system")
     time.sleep(8)
     shot("17-dutch")
-    keys("esc")
+    keys("alt", "f4")  # Esc empties the search box there
     time.sleep(2)
     command("dsnakesos-friends")
     time.sleep(8)
@@ -265,3 +301,4 @@ finally:
     vm.kill()
     vm.wait()
     os.path.exists(sock) and os.unlink(sock)
+sys.exit(1 if judge() else 0)
