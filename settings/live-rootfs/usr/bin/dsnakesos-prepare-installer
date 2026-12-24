@@ -40,6 +40,18 @@ drivers="$root/usr/lib/calamares/modules/chwd/main.py"
 sed -i 's|\["arch-chroot", root_mount_point, "chwd", "--autoconfigure"\]|["dsnakesos-install-drivers", root_mount_point]|' "$drivers"
 grep -q dsnakesos-install-drivers "$drivers" || die "driver step not changed"
 
+# The base system: three tries. What was downloaded stays, so a next try goes on
+# where the last one stopped.
+base="$root/etc/calamares/scripts/pacstrap_calamares"
+[ -f "$base" ] || die "missing $base"
+# shellcheck disable=SC2016
+sed -i 's/^if ! pacman --sysroot "$newroot" -Sy "${pacman_args\[@\]}"; then$/install_base() { pacman --sysroot "$newroot" -Sy "${pacman_args[@]}"; }\nif ! { install_base || { sleep 10; install_base; } || { sleep 30; install_base; }; }; then/' "$base"
+grep -q '^if ! { install_base ||' "$base" || die "base system step not changed"
+# The desktop has its tries already, but would wait for ever on a dead download
+packages="$root/etc/calamares/modules/packages_online.conf"
+[ -f "$packages" ] || die "missing $packages"
+sed -i -E 's/^( *disable_download_timeout:).*/\1 false/' "$packages"
+
 # The start menu (Limine). The installer writes one empty entry by name and the
 # kernels go under the entry with the system's own name: with "CachyOS" there,
 # line 2, the default, is no kernel and the PC waits in the menu for ever.

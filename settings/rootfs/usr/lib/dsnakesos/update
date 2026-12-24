@@ -49,6 +49,10 @@ if [ -e "$db/db.lck" ]; then
     echo "removing the lock of an update that was cut off"; rm -f "$db/db.lck"
 fi
 
+# CachyOS makes pacman wait for ever on a connection that died. Without this
+# line it takes the next server after 10 seconds.
+if grep -q '^DisableDownloadTimeout' "$conf"; then sed -i 's/^DisableDownloadTimeout/#&/' "$conf"; fi
+
 # Look first in a copy of the package lists: when this fails, nothing changed
 work="$(mktemp -d /var/tmp/dsnakesos-update.XXXXXX)" || failed full
 trap 'rm -rf "$work"' EXIT

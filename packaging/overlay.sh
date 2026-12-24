@@ -33,6 +33,16 @@ need "$start" "$anchor"
 sed -i 's|^\( *\)sudo cp "/usr/share/calamares/settings_${mode}.conf".*|\1{ sudo dsnakesos-repair-installer \&\& sudo dsnakesos-prepare-installer; } \|\| { read -rp "The installer could not be prepared. Press Enter to close."; exit 1; }\n&|' "$start"
 need "$start" 'sudo dsnakesos-repair-installer && sudo dsnakesos-prepare-installer'
 
+# Upstream lets pacman wait for ever on a connection that died: the installer
+# then stands still, and later so do updates (pacman-more.conf goes to the
+# installed PC). Normally pacman gives up after 10 seconds without a byte and
+# goes on with the next server.
+echo "==> Downloads that got stuck"
+for f in pacman.conf pacman-more.conf; do
+    need "$root/etc/$f" '^ParallelDownloads'
+    sed -i '/^DisableDownloadTimeout/d' "$root/etc/$f"
+done
+
 echo "==> Names and boot menu"
 need "$iso/profiledef.sh" '^iso_label="COS_'
 # iso_name stays: buildiso.sh looks for the image under that name. CI renames it.

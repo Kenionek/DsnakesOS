@@ -19,6 +19,7 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     for app in firefox plasma-discover flatpak gwenview kcalc kolourpaint okular spectacle dsnakesos-hello dsnakesos-control; do is "$app is there" command -v "$app"; done
     is "links open in Firefox for now" bash -c '[ "$(xdg-settings get default-web-browser)" = firefox.desktop ]'
     is "it can be an administrator" admin true
+    is "a dead download is not waited for" gone grep -q "^DisableDownloadTimeout" /etc/pacman.conf
     is "the firewall is on" admin systemctl is-active ufw
     is "no CachyOS welcome window" gone test -e "$HOME/.config/autostart/cachyos-hello.desktop"
     is "DSnakes picture for the user" test -s "$HOME/.face.icon"

@@ -66,6 +66,36 @@ release 3; button
 if has 3 && [[ "$said" == done* && "$said" != *no-dsnakes* ]]; then ok "the button brings version 3"; else bad "button: $said"; fi
 button; [[ "$said" == "done" || "$said" == "done restart" ]] || bad "nothing to do: $said"
 
+step "Our server freezes halfway a package"
+# Set like CachyOS does it: wait for ever. The button must get past that.
+grep -q '^DisableDownloadTimeout' /etc/pacman.conf || sed -i 's/^\[options\]/&\nDisableDownloadTimeout/' /etc/pacman.conf
+release 3.5; down 8001
+cat > /tmp/freeze.py <<'PY'
+import http.server
+import os
+import time
+
+
+class Freeze(http.server.SimpleHTTPRequestHandler):
+    def copyfile(self, source, outputfile):
+        if not self.path.endswith(".pkg.tar.zst"):
+            return super().copyfile(source, outputfile)
+        outputfile.write(source.read(os.fstat(source.fileno()).st_size // 2))
+        outputfile.flush()
+        open("/tmp/frozen", "w").close()
+        time.sleep(3600)
+
+
+http.server.ThreadingHTTPServer(("127.0.0.1", 8001), lambda *a: Freeze(*a, directory="/tmp/one")).serve_forever()
+PY
+python3 /tmp/freeze.py > /dev/null 2>&1 & echo $! > /tmp/server-8001
+sleep 1; began=$SECONDS
+rm -f /var/cache/pacman/pkg/dsnake*; timeout 240 /usr/lib/dsnakesos/update run || true
+said="$(cat /run/dsnakesos-update/state)"; echo "state: $said, $((SECONDS - began)) seconds"
+[ -e /tmp/frozen ] || bad "the server never froze, so this tested nothing"
+if has 3.5; then ok "a server that freezes: the rest comes from the second place"; else bad "a server that freezes: $said"; fi
+down 8001; serve 8001 /tmp/one
+
 step "Our server is down"
 release 4; down 8001; button
 if has 4 && [[ "$said" != *no-dsnakes* ]]; then ok "our server down: version 4 comes from the second place"; else bad "second place: $said"; fi

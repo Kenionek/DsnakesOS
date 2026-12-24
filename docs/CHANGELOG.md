@@ -16,6 +16,7 @@ There is no public release yet.
 - **DSnakes Backup**: your files to a USB disk with one button, older versions kept, and back again. It also shows how to go back to before an update.
 - **DSnakes Phone**: files, messages and the clipboard between the PC and your phone, with KDE Connect.
 - **Dutch and Polish** in Settings, Hello, Update, Backup, Phone, Friends, Music and the Timer. The help pages, Move in from Windows and the Wine questions are still English.
+- **Fixed: a download that dies no longer freezes the installer or an update.** It goes on with the next server after 10 seconds, and the installer tries three times.
 - **A short tour** in Hello for people who are new here.
 - **DSnakes Family:** screen time, hours and closed apps for a child with their own account, and a filter for adult websites.
 - **Weather on the desktop**, from Open-Meteo, for the town you choose. Off until you choose one.

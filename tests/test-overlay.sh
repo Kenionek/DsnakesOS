@@ -25,15 +25,26 @@ line() { grep -n "$1" "$tmp/iso/archiso/airootfs/usr/local/bin/calamares-online.
 grep -q '^HOOKS=(base udev plymouth ' "$tmp/iso/archiso/airootfs/etc/mkinitcpio.conf.d/archiso.conf" || fail "no start-up animation"
 ! grep -qE 'nomodeset.*splash|splash.*nomodeset' "$tmp/iso/archiso/grub/grub.cfg" || fail "fallback entry hides its messages"
 
+for f in pacman.conf pacman-more.conf; do
+    ! grep -q '^DisableDownloadTimeout' "$tmp/iso/archiso/airootfs/etc/$f" || fail "a dead download is waited for in $f"
+done
+
 # --- the installer, laid out like the cachyos-calamares package installs it
 r="$tmp/root"; mkdir -p "$r/usr/share/calamares" "$r/etc/calamares/modules"
 cp "$tmp"/cala/settings_*.conf "$r/usr/share/calamares/"
 cp "$tmp"/cala/src/modules/*/*.conf "$tmp/cala/src/modules/netinstall/netinstall.yaml" "$r/etc/calamares/modules/"
 mkdir -p "$r/usr/lib/calamares/modules/bootloader"; cp "$tmp/cala/src/modules/bootloader/main.py" "$r/usr/lib/calamares/modules/bootloader/"
 mkdir -p "$r/usr/lib/calamares/modules/chwd"; cp "$tmp/cala/src/modules/chwd/main.py" "$r/usr/lib/calamares/modules/chwd/"
+mkdir -p "$r/etc/calamares/scripts"; cp "$tmp/cala/src/scripts/pacstrap_calamares" "$r/etc/calamares/scripts/"
 export DSNAKESOS_CONTROL="$PWD/settings/rootfs/usr/share/dsnakesos/control"
 prepare=settings/live-rootfs/usr/bin/dsnakesos-prepare-installer
 "$prepare" "$r"; "$prepare" "$r"  # twice: people do restart the installer
+bash -n "$r/etc/calamares/scripts/pacstrap_calamares"
+# shellcheck disable=SC2034,SC2329 # used by the lines from that script
+# The lines as they are in there now, with a pacman that fails twice
+tries="$(newroot=/x; pacman_args=(base); n=0; sleep() { :; }; die() { echo "gave up"; }; pacman() { n=$((n + 1)); echo "$n $*"; [ "$n" -ge "${WORKS_AT:-3}" ]; }
+    eval "$(sed -n '/^install_base()/,/^fi$/p' "$r/etc/calamares/scripts/pacstrap_calamares")")"
+[ "$tries" = $'1 --sysroot /x -Sy base\n2 --sysroot /x -Sy base\n3 --sysroot /x -Sy base' ] || fail "base system isn't tried three times: $tries"
 python3 - "$r" "$tmp/cala" <<'PY'
 import sys, yaml
 r, cala = sys.argv[1:]
@@ -50,6 +61,8 @@ ply = load(f"{r}/etc/calamares/modules/plymouthcfg.conf")
 assert ply["plymouth_theme"] == "dsnakesos" and "plymouth_theme_amdgpu" not in ply
 assert "plymouth" in [p for g in groups_of(r) for p in g.get("packages") or []]
 assert s["branding"] == "dsnakesos"
+pac = load(f"{r}/etc/calamares/modules/packages_online.conf")["pacman"]
+assert pac["disable_download_timeout"] is False and pac["num_retries"] >= 2, pac
 need = load(f"{r}/etc/calamares/modules/welcome_online.conf")["requirements"]
 assert need["requiredStorage"] == 40 and "storage" in need["check"] and "storage" not in need["required"], need  # a warning, not a stop
 assert not any(k.startswith("sidebar") for k in load(f"{r}/etc/calamares/modules/netinstall.conf")["label"])
