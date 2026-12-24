@@ -67,7 +67,8 @@ foreach ($dir in "$env:LOCALAPPDATA\Programs\DSnakes Browse", "C:\Users\Łukasz 
 
   # A changed installer must not run
   Add-Content "$helper\$(Split-Path $new -Leaf)" "x"; Remove-Item "$helper\result"
-  Start-Process "$helper\dsnakes-update.exe" ($line -replace " $main ", " 999999 ") -Wait
+  # Not -Wait: that would also wait for the browser it starts again
+  $h = Start-Process "$helper\dsnakes-update.exe" ($line -replace " $main ", " 999999 ") -PassThru; [void]$h.WaitForExit(90000)
   Check ((Get-Content "$helper\result") -eq "changed") "a changed installer is refused"
   $w = Window $dir; Check $w "and the browser starts anyway"
   [void](CloseAll $dir)
