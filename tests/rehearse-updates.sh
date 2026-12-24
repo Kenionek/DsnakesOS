@@ -110,7 +110,7 @@ for port in 8001 8002; do python3 /tmp/freeze.py "$port" > /dev/null 2>&1 & echo
 sleep 1; began=$SECONDS
 rm -f /var/cache/pacman/pkg/dsnake*; timeout 240 /usr/lib/dsnakesos/update run || true
 said="$(cat /run/dsnakesos-update/state)"; echo "state: $said, $((SECONDS - began)) seconds"
-[ -e /tmp/frozen ] && [ -e /tmp/resumed ] || bad "no server froze or went on, so this tested nothing"
+if ! [ -e /tmp/frozen ] || ! [ -e /tmp/resumed ]; then bad "no server froze or went on, so this tested nothing"; fi
 if has 3.5; then ok "a server that freezes: the rest comes from the second place"; else bad "a server that freezes: $said"; fi
 down 8001; down 8002; serve 8001 /tmp/one; serve 8002 /tmp/two
 
