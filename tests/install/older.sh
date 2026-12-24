@@ -30,3 +30,9 @@ CONF
     if [ "$changed" -ge 100 ] && pacman -Q linux > /dev/null; then echo "ok   an old system"; else echo "BAD  an old system"; fi
     grep -nE "^==|error|conflict|breaks|exists in filesystem|required by" /tmp/older.log | head -n 60
 } 2>&1 | curl -s --data-binary @- "$host/report/older"
+# The update takes longer than the screen lock waits, and the test must see it
+kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
+kwriteconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayWhenIdle false
+kwriteconfig6 --file powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0
+sync
+admin systemctl poweroff

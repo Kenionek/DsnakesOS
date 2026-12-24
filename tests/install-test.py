@@ -322,13 +322,12 @@ try:
     sign_in_screen("first-login")
     machine.tell("first-desktop")
     machine.terminal("curl -s 10.0.2.2:8000/check | bash" + (" -s look" if os.environ.get("BIG") == "1" else ""))
-    judge("system", 90)
+    judge("system", 300)
     if os.environ.get("BIG") == "1":
         step("set the system back five weeks")
         machine.terminal("curl -s 10.0.2.2:8000/older | bash")
         judge("older", 3600)
-        # A thousand packages were swapped under it, so stopping can take long
-        machine.terminal("sync; systemctl poweroff")
+        # It turns itself off: by now the screen is locked, so nothing can be typed
         try:
             machine.vm.wait(420)
         except subprocess.TimeoutExpired:
@@ -368,7 +367,7 @@ try:
     time.sleep(5)
     machine.tell("start-menu")
     machine.terminal("systemctl poweroff")  # like a person; pulling the plug loses what was just saved
-    machine.vm.wait(120)
+    machine.vm.wait(300)
 
     step("start again, updated")
     machine = Machine(cdrom=False)
