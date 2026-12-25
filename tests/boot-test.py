@@ -137,6 +137,7 @@ try:
         time.sleep(1)
         keys("spc")
         time.sleep(0.5)
+        assert not set(text) - set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ /.="), f"this test can't type all of: {text}"
         for c in text:
             if c.isupper() or c == "_":
                 keys("shift", "minus" if c == "_" else c.lower())
@@ -298,8 +299,10 @@ try:
     shot("18-music")
     keys("alt", "f4")
     time.sleep(2)
-    for name, start in (("watch", "dsnakesos-watch"), ("tutorials", "dsnakesos-watch tutorials"), ("live", "dsnakesos-stream"), ("games", "dsnakesos-games"),
-                        ("share-film", "ffmpeg -f lavfi -i testsrc2=s=1280x720 -t 8 -pix_fmt yuv420p /tmp/clip.mp4; dsnakesos-share /tmp/clip.mp4")):
+    for name, start in (("watch", "dsnakesos-watch"), ("tutorials", "dsnakesos-watch tutorials"), ("live", "dsnakesos-stream"), ("games", "dsnakesos-games"), ("share-film", "dsnakesos-share /tmp/clip.mp4")):
+        if name == "share-film":
+            command("ffmpeg -y -f lavfi -i testsrc2=s=1280x720 -t 8 -pix_fmt yuv420p /tmp/clip.mp4")
+            time.sleep(8)
         command(start)
         time.sleep(12)
         shot(f"18-{name}")
