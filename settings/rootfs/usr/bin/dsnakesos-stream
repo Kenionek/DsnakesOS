@@ -8,6 +8,7 @@ The picture is made by stream-engine, a program of its own."""
 import json
 import os
 import re
+import socket
 import struct
 import subprocess
 import sys
@@ -23,9 +24,9 @@ import dsnakes_network as network  # noqa: E402
 import dsnakes_studio as studio  # noqa: E402
 import dsnakes_ui as ui  # noqa: E402
 from dsnakes_words import tr  # noqa: E402
-from PySide6.QtCore import QCoreApplication, QObject, QStandardPaths, Qt, QTimer, QUrl, Property, Signal, Slot  # noqa: E402
+from PySide6.QtCore import QObject, QStandardPaths, Qt, QTimer, QUrl, Property, Signal, Slot  # noqa: E402
 from PySide6.QtGui import QImage  # noqa: E402
-from PySide6.QtNetwork import QLocalServer, QLocalSocket  # noqa: E402
+from PySide6.QtNetwork import QLocalServer  # noqa: E402
 from PySide6.QtQuick import QQuickImageProvider  # noqa: E402
 
 ENGINE = os.environ.get("DSNAKES_STREAM_ENGINE", "/usr/lib/dsnakesos/stream-engine")
@@ -1271,20 +1272,19 @@ class Live(QObject):
 
 def ask_open(words):
     """The studio that is open already does it."""
-    door = QLocalSocket()
-    door.connectToServer(DOOR)
-    if not door.waitForConnected(500):
+    # Without Qt: it takes only one application per program, and that is the window's
+    try:
+        with socket.socket(socket.AF_UNIX) as door:
+            door.settimeout(1)
+            door.connect(DOOR)
+            door.sendall(" ".join(words).encode())
+        return True
+    except OSError:
         return False
-    door.write(" ".join(words).encode())
-    door.waitForBytesWritten(500)
-    door.disconnectFromServer()
-    return True
 
 
 def main():
-    app = QCoreApplication(sys.argv[:1])
     there = ask_open(sys.argv[1:] or ["open"])
-    del app
     if there or len(sys.argv) > 1:
         return 0 if there else 1
     made = []

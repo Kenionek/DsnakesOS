@@ -26,6 +26,10 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
     is "our windows open every time" bash -c 'for n in $(seq 20); do for page in look home; do
         DSNAKESOS_OPEN_ONLY=1 LC_ALL=pl_PL.UTF-8 timeout 25 dsnakesos-hello "$page" > /tmp/window.log 2>&1 || exit 1; done; done'
     grep -A12 "most recent call" /tmp/window.log
+    for one in stream watch games friends music family backup phone update timer report instead webapps "share /usr/share/dsnakesos/control/diamond.png"; do
+        # shellcheck disable=SC2086
+        is "it opens: ${one%% *}" env DSNAKESOS_OPEN_ONLY=1 timeout 25 dsnakesos-$one
+    done
     # shellcheck disable=SC2016
     is "it can copy files as a service" python3 - <<'PY'
 import importlib.machinery, importlib.util, os, time

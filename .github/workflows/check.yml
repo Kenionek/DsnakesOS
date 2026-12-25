@@ -22,7 +22,7 @@ jobs:
       - run: RUNNER_PYTHON=/usr/bin/python3 tests/test-runner.sh
       - run: python3 tests/test-move-in.py && python3 tests/test-timer.py
       - run: tests/test-overlay.sh
-      - run: pip install -q pyside6-essentials pyyaml && sudo apt-get install -y -q libegl1 && python3 tests/test-widget.py && python3 tests/test-start.py && python3 tests/test-control.py && python3 tests/test-apps.py && python3 tests/test-network.py && python3 tests/test-report.py && python3 tests/test-switch.py && python3 tests/test-update.py && python3 tests/test-backup.py && python3 tests/test-family.py && python3 tests/test-games.py && python3 tests/test-words.py && RUNNER_PYTHON=/usr/bin/python3 python3 tests/test-stream.py && tests/test-look.sh
+      - run: pip install -q pyside6-essentials pyyaml && sudo apt-get install -y -q libegl1 && python3 tests/test-widget.py && python3 tests/test-start.py && python3 tests/test-control.py && python3 tests/test-apps.py && python3 tests/test-network.py && python3 tests/test-report.py && python3 tests/test-switch.py && python3 tests/test-update.py && python3 tests/test-backup.py && python3 tests/test-family.py && python3 tests/test-games.py && python3 tests/test-open.py && python3 tests/test-words.py && RUNNER_PYTHON=/usr/bin/python3 python3 tests/test-stream.py && tests/test-look.sh
       # In a minute here, instead of after half an hour of building an image.
       - name: Does every app we offer exist?
         run: |
