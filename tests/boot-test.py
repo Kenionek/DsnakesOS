@@ -18,7 +18,7 @@ EXPECTED = {
     "17-instead": "What did you use", "17-webapps": "Websites as apps", "17-report": "Report a problem", "17-timer": "Focus",
     "17-tour-polish": "Menu Start", "17-family": "DSnakes Family", "17-weather": "Amsterdam", "17-pc-check": "Will it work on this PC",
     "17-backup": "Back up your files", "17-phone": "Connect your phone", "17-dutch": "Systeem", "17-friends": "DSnakes Friends",
-    "18-music": "DSnakes Music"}
+    "18-music": "DSnakes Music", "18-watch": "Shorts", "18-tutorials": "What do you want to learn", "18-live": "Screen or window"}
 
 
 def readable(name):
@@ -295,6 +295,12 @@ try:
     shot("18-music")
     keys("alt", "f4")
     time.sleep(2)
+    for name, start in (("watch", "dsnakesos-watch"), ("tutorials", "dsnakesos-watch tutorials"), ("live", "dsnakesos-stream")):
+        command(start)
+        time.sleep(12)
+        shot(f"18-{name}")
+        keys("alt", "f4")
+        time.sleep(2)
     if vm.poll() is not None:
         sys.exit("the virtual machine stopped by itself")
 finally:

@@ -8,7 +8,9 @@ import os
 import re
 import subprocess
 from datetime import timezone
-from urllib.parse import urljoin, urlsplit
+from html import escape
+from html.parser import HTMLParser
+from urllib.parse import urlencode, urljoin, urlsplit
 
 import dsnakes_account as account
 from dsnakes_account import ApiError
@@ -146,6 +148,145 @@ def live():
             out.append({"username": name, "name": str(s.get("displayName") or name), "picture": picture(s.get("avatarUrl"), account.API),
                         "title": str(s.get("title") or ""), "viewers": int(s.get("viewerCount") or 0)})
     return out
+
+
+# --- going live ----------------------------------------------------------------
+
+LIVE_KINDS = ("gaming", "irl", "music", "talk", "other")
+
+
+def my_stream():
+    """Your place to stream on Social, made the first time you need it. Holds
+    the secret key: whoever has that can go live as you."""
+    data = social("/live/me").get("stream")
+    if not data:
+        account.call("POST", "/live/me", {}, account.SOCIAL)
+        data = social("/live/me").get("stream") or {}
+    server, key = str(data.get("rtmpUrl") or ""), str(data.get("stream_key") or "")
+    if not re.fullmatch(r"rtmps?://[A-Za-z0-9.-]+(:\d{1,5})?/[A-Za-z0-9_/-]+", server) or not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", key):
+        raise ApiError("DSnakes didn't say where to send the stream.")
+    return {"server": server, "key": key, "live": data.get("status") == "live", "viewers": int(data.get("viewerCount") or 0), "title": str(data.get("title") or ""),
+            "kind": data.get("category") if data.get("category") in LIVE_KINDS else "other", "save": bool(data.get("save_vod")), "canSave": bool(data.get("ffmpegAvailable"))}
+
+
+def describe_stream(title, kind, save):
+    account.call("PATCH", "/live/me", {"title": title, "category": kind, "saveVod": save}, account.SOCIAL)
+
+
+def end_stream():
+    account.call("POST", "/live/me/end", {}, account.SOCIAL)
+
+
+# --- videos and tutorials: public, so without your account ---------------------
+
+def uploaded(path):
+    """The full address of something people uploaded to Social, or nothing."""
+    base = account.SOCIAL.split("/api/")[0] + "/"
+    url = urljoin(base, str(path or ""))
+    a, b = urlsplit(url), urlsplit(base)
+    return url if path and (a.scheme, a.netloc) == (b.scheme, b.netloc) and a.path.startswith("/uploads/") and ".." not in a.path else ""
+
+
+def public(path, **query):
+    query = {k: v for k, v in query.items() if v not in (None, "")}
+    return account.request("GET", path + ("?" + urlencode(query) if query else ""), api=account.SOCIAL)
+
+
+def token_of(row):
+    token = str(row.get("slug_suffix") or row.get("id") or "")
+    return token if re.fullmatch(r"[A-Za-z0-9]{1,40}", token) else ""
+
+
+def video(row):
+    return {"token": token_of(row), "title": str(row.get("title") or "Untitled"), "text": str(row.get("description") or ""), "name": str(row.get("author_name") or row.get("author_username") or ""),
+            "picture": uploaded(row.get("thumbnail_url")), "url": uploaded(row.get("video_url")), "seconds": int(row.get("duration_seconds") or 0), "views": int(row.get("views_count") or 0)}
+
+
+def videos(kind, after=None):
+    page = public("/videos", type=kind, next=after)
+    # Not the ones marked for adults: this window can't ask how old you are
+    good = [video(v) for v in page.get("videos") or [] if not v.get("is_mature") and v.get("status") in (None, "ready", "published")]
+    return [v for v in good if v["url"] and v["token"]], page.get("next")
+
+
+def watched(token):
+    with contextlib.suppress(ApiError):
+        account.request("POST", f"/videos/{token}/view", {}, api=account.SOCIAL)
+
+
+def tutorial(row):
+    return {"token": token_of(row), "title": str(row.get("title") or "Untitled"), "text": str(row.get("excerpt") or ""), "name": str(row.get("author_name") or row.get("author_username") or ""),
+            "picture": uploaded(row.get("cover_url")), "minutes": int(row.get("reading_minutes") or 1)}
+
+
+def topics(language):
+    return [{"slug": str(c["slug"]), "name": str(c["name"])} for c in public("/tutorials/categories", lang=language).get("categories") or []]
+
+
+def tutorials(topic, words, page, language):
+    data = public("/tutorials", q=words, category=None if words else topic, page=page, lang=language)
+    rows = data.get("tutorials")
+    if rows is None:  # no topic chosen: the best one, then the newest of all
+        rows, seen = [data["top"]] if data.get("top") else [], set()
+        for part in (data.get("categories") or {}).values():
+            rows += part.get("tutorials") or []
+        rows = [r for r in rows if not (r["id"] in seen or seen.add(r["id"]))]
+    return [t for t in map(tutorial, rows) if t["token"]], bool(data.get("hasMore"))
+
+
+class _Page(HTMLParser):
+    """Keeps the plain shape of a tutorial and drops everything else: scripts,
+    styles, forms, and pictures that aren't on DSnakes."""
+    KEEP = {"p", "br", "h1", "h2", "h3", "h4", "ul", "ol", "li", "b", "strong", "i", "em", "u", "s", "pre", "code", "blockquote", "table", "tr", "td", "th", "hr", "div"}
+    DROP = {"script", "style", "select", "textarea", "iframe", "svg", "button", "title"}
+
+    def __init__(self):
+        super().__init__()
+        self.out, self.hidden, self.links = [], 0, []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in self.DROP:
+            self.hidden += 1
+        elif self.hidden:
+            return
+        elif tag == "a":
+            href = attrs.get("href") or ""
+            good = href.startswith(("https://", "http://")) or href.startswith("/") and not href.startswith("//")
+            self.links.append(good)
+            if good:
+                self.out.append(f'<a href="{escape(urljoin("https://social.dsnakes.com/", href))}">')
+        elif tag == "img":
+            if uploaded(attrs.get("src")):
+                self.out.append(f'<br><img src="{escape(uploaded(attrs.get("src")))}" width="560"><br>')
+        elif tag in self.KEEP:
+            self.out.append(f"<{tag}>")
+
+    def handle_endtag(self, tag):
+        if tag in self.DROP:
+            self.hidden = max(0, self.hidden - 1)
+        elif not self.hidden and tag == "a" and self.links:
+            if self.links.pop():
+                self.out.append("</a>")
+        elif not self.hidden and tag in self.KEEP and tag not in ("br", "hr"):
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.out.append(escape(data))
+
+
+def read_tutorial(token, language):
+    row = public(f"/tutorials/{token}", lang=language)
+    body = str(row.get("body") or "")
+    if re.search(r"<(p|div|h[1-6]|ul|ol|br|pre)\b", body, re.I):
+        page = _Page()
+        page.feed(body)
+        page.close()
+        body = "".join(page.out)
+    else:  # the older ones are plain text
+        body = "<p>" + escape(body).replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
+    return {**tutorial(row), "body": body}
 
 
 def streak_reminder(now, me):

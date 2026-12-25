@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Tutorials
+Comment=Guides from DSnakes Social
+Exec=dsnakesos-watch tutorials
+Icon=dsnakes-tutorials
+Categories=Education;
+Keywords=dsnakes;tutorial;guide;learn;how to;
+StartupNotify=true
+StartupWMClass=dsnakesos-watch

@@ -753,6 +753,24 @@
     "words": "chat messages teamspeak voice"
    },
    {
+    "title": "Ring for calls",
+    "text": "When a friend calls you on DSnakes Social, this PC rings. You answer in your browser",
+    "icon": "call-start",
+    "check": [
+     "dsnakesos-calls",
+     "status"
+    ],
+    "on": [
+     "dsnakesos-calls",
+     "on"
+    ],
+    "off": [
+     "dsnakesos-calls",
+     "off"
+    ],
+    "words": "video call voice phone telephone"
+   },
+   {
     "title": "Remind me of my Daily streak",
     "text": "One message in the evening, only when you would lose your DSnakes Daily streak",
     "icon": "dsnakes-games",
@@ -866,6 +884,37 @@
     ],
     "button": "Open",
     "words": "kenionek songs player"
+   },
+   {
+    "title": "DSnakes Watch",
+    "text": "Videos and shorts from DSnakes Social, and who is live now",
+    "icon": "dsnakes-watch",
+    "run": [
+     "dsnakesos-watch"
+    ],
+    "button": "Open",
+    "words": "video shorts youtube watch"
+   },
+   {
+    "title": "DSnakes Tutorials",
+    "text": "Guides from DSnakes Social, to read or search",
+    "icon": "dsnakes-tutorials",
+    "run": [
+     "dsnakesos-watch",
+     "tutorials"
+    ],
+    "button": "Open",
+    "words": "learn guide how to lesson"
+   },
+   {
+    "title": "DSnakes Live",
+    "text": "Show your screen, game or camera live on DSnakes Social",
+    "icon": "dsnakes-live",
+    "run": [
+     "dsnakesos-stream"
+    ],
+    "button": "Open",
+    "words": "stream streaming broadcast obs twitch record"
    },
    {
     "title": "Account and privacy",

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Live
+Comment=Go live on DSnakes Social with your screen, game or camera
+Exec=dsnakesos-stream
+Icon=dsnakes-live
+Categories=AudioVideo;Recorder;
+Keywords=dsnakes;live;stream;streaming;broadcast;camera;screen;
+StartupNotify=true
+StartupWMClass=dsnakesos-stream

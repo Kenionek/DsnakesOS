@@ -22,7 +22,7 @@ KINDS = {
     "games": [BIN + n for n in ("steam", "steam-native", "lutris", "heroic", "prismlauncher", "retroarch", "dolphin-emu", "bottles")]
     + [FLATPAK + n for n in ("com.valvesoftware.Steam", "net.lutris.Lutris", "com.heroicgameslauncher.hgl", "org.prismlauncher.PrismLauncher", "com.usebottles.bottles")],
     "windows": [BIN + n for n in ("wine", "wine64", "wineconsole", "umu-run", "dsnakesos-wine-launch")],
-    "web": [BIN + n for n in ("firefox", "dsnakes-browse", "chromium", "brave", "google-chrome-stable", "vivaldi-stable", "falkon")],
+    "web": [BIN + n for n in ("firefox", "dsnakes-browse", "chromium", "brave", "google-chrome-stable", "vivaldi-stable", "falkon", "dsnakesos-watch", "dsnakesos-stream")],
     "chat": [BIN + n for n in ("telegram-desktop", "Telegram", "signal-desktop", "element-desktop")] + [FLATPAK + "com.teamspeak.TeamSpeak"],
     "store": [BIN + n for n in ("plasma-discover", "octopi", "konsole", "alacritty", "xterm", "dsnakesos-webapps")],
 }

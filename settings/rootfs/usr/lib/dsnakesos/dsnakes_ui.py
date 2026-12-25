@@ -371,7 +371,7 @@ def load(name):
         return json.load(f)
 
 
-def show(app_id, qml, icon, backend_of, **properties):
+def show(app_id, qml, icon, backend_of, providers=None, **properties):
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
     app = QGuiApplication(sys.argv[:1])
     app.setApplicationName(app_id)
@@ -380,6 +380,8 @@ def show(app_id, qml, icon, backend_of, **properties):
     backend = backend_of()
     engine = QQmlApplicationEngine()
     engine.addImageProvider("icon", Icons())
+    for name, provider in (providers(backend) if providers else {}).items():
+        engine.addImageProvider(name, provider)
     names = Names()  # kept until the window closes
     engine.setNetworkAccessManagerFactory(names)
     engine.setInitialProperties({"backend": backend, **properties})

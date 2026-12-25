@@ -208,6 +208,7 @@ def sounds():
     mix([tone(D5, .5, 0, .6), tone(A5, .8, .09, .6)], "message-new-instant", .42)
     mix([tone(D5, .5, 0, .6), tone(Fs5, .5, .08, .5), tone(A5, .8, .16, .5)], "message-new-email", .42)
     mix([tone(A5, .28, 0, .5), tone(D6, .4, .05, .4)], "message-sent-instant", .3)
+    mix([tone(n, .9, start + k * .16, .55) for start in (0, .8) for k, n in enumerate((D5, Fs5, A5, D6))] + [tone(D4, 1.4, start, .35, kind="low") for start in (0, .8)], "phone-incoming-call", .5)
     mix([tone(A4, .5, 0, .6), tone(D5, .8, .10, .6)], "message-attention", .45)
     mix([tone(D5, .4, 0, .5, kind="wood"), tone(A5, .7, .07, .5)], "message-contact-in", .35)
     mix([tone(A5, .4, 0, .5, kind="wood"), tone(D5, .7, .07, .5)], "message-contact-out", .35)

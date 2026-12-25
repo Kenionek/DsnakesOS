@@ -12,11 +12,13 @@ options=(!strip !debug)
 
 package_dsnakesos-settings() {
     pkgdesc="DsnakesOS desktop, DSnakes Network defaults and tools"
-    depends=(acl cachyos-kde-settings cachyos-hooks inter-font kdialog konsole pyside6 qt6-multimedia
+    depends=(acl cachyos-kde-settings cachyos-hooks gst-plugin-pipewire gst-plugins-bad gst-plugins-base
+             gst-plugins-good gst-plugins-ugly gstreamer inter-font kdialog konsole pyside6 qt6-multimedia
              qt6-multimedia-ffmpeg ocean-sound-theme libnotify libsecret pacman-contrib polkit
              plasma-systemmonitor python python-dbus python-gobject rsync xdg-user-dirs xdg-utils)
     optdepends=('firefox: web browser, set up with DSnakes Search'
-                'wine: run Windows apps')
+                'wine: run Windows apps'
+                'gst-plugin-va: DSnakes Live uses the video chip of Intel and AMD graphics')
     install=dsnakesos-settings.install
     cp -a --no-preserve=ownership "$startdir/../../settings/rootfs/." "$pkgdir/"
 }

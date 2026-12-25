@@ -1,0 +1,117 @@
+#!/usr/bin/python3
+"""DSnakes Watch: the videos, shorts and tutorials of DSnakes Social, and who is
+live. No account needed.   dsnakesos-watch [videos|shorts|tutorials|live]"""
+import re
+import subprocess
+import sys
+import threading
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_network as network  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+import dsnakes_words  # noqa: E402
+from PySide6.QtCore import QObject, Property, Signal, Slot  # noqa: E402
+
+PAGES = ("videos", "shorts", "tutorials", "live")
+SITE = "https://social.dsnakes.com/"
+
+
+class Watch(QObject):
+    changed = Signal()
+    arrived = Signal(int, object, str)  # which question, what to change, problem
+
+    def __init__(self):
+        super().__init__()
+        self._language = re.split(r"[-_.@]", dsnakes_words.languages()[0])[0]
+        self._have = {"items": [], "topics": [], "reading": None, "more": False, "problem": "", "busy": False}
+        self._asked, self._next, self._where = 0, None, ("videos", "", "")
+        self.arrived.connect(self._arrived)
+
+    def _work(self, job):
+        self._asked += 1
+        number = self._asked
+        self._have.update(busy=True, problem="")
+        self.changed.emit()
+
+        def run():
+            try:
+                self.arrived.emit(number, job(), "")
+            except account.SignedOut:
+                self.arrived.emit(number, {}, "Sign in to see this.")
+            except account.ApiError as e:
+                self.arrived.emit(number, {}, "DSnakes doesn't let apps in yet. You can watch in your browser." if e.status == 403 else str(e))
+        threading.Thread(target=run, daemon=True).start()
+
+    def _arrived(self, number, found, problem):
+        if number != self._asked:  # you went somewhere else meanwhile
+            return
+        self._next = found.pop("next", self._next)
+        if found.pop("add", False):
+            known = {i["token"] for i in self._have["items"]}
+            found["items"] = self._have["items"] + [i for i in found["items"] if i["token"] not in known]
+        self._have.update(found, busy=False, problem=problem)
+        self.changed.emit()
+
+    def _load(self, page, topic, words, after):
+        def job():
+            if page == "live":
+                return {"items": [{**s, "token": s["username"]} for s in network.live()], "more": False}
+            if page == "tutorials":
+                number = int(after or 1)
+                topics = self._have["topics"] or network.topics(self._language)
+                items, more = network.tutorials(topic, words, number, self._language)
+                return {"items": items, "topics": topics, "more": more, "next": number + 1, "add": bool(after)}
+            items, following = network.videos("short" if page == "shorts" else "longform", after)
+            return {"items": items, "more": bool(following), "next": following, "add": bool(after)}
+        self._work(job)
+
+    @Slot(str, str, str)
+    def open(self, page, topic, words):
+        if page in PAGES:
+            self._where, self._next = (page, topic, words.strip()[:80]), None
+            self._have.update(items=[], more=False, reading=None)
+            self._load(*self._where, None)
+
+    @Slot()
+    def more(self):
+        if self._have["more"] and not self._have["busy"]:
+            self._load(*self._where, self._next)
+
+    @Slot(str)
+    def read(self, token):
+        self._work(lambda: {"reading": network.read_tutorial(token, self._language)})
+
+    @Slot()
+    def back(self):
+        self._asked += 1  # an answer that is still on its way comes too late
+        self._have.update(reading=None, busy=False, problem="")
+        self.changed.emit()
+
+    @Slot(str)
+    def watched(self, token):
+        threading.Thread(target=network.watched, args=(token,), daemon=True).start()
+
+    @Slot(str, str)
+    def site(self, page, token):
+        """The same thing in the browser: to like it, to write something, or to watch live."""
+        if page in PAGES and re.fullmatch(r"[A-Za-z0-9_-]{0,40}", token):
+            folder = "videos" if page == "shorts" else page
+            # A tutorial's address names its topic first; any name will do there
+            subprocess.Popen(["xdg-open", SITE + (f"tutorials/desktop/{token}" if page == "tutorials" and token else f"{folder}/{token}" if token or page != "live" else "").rstrip("/")], start_new_session=True)
+
+    @Slot(str)
+    def link(self, url):
+        if url.startswith(("https://", "http://")):
+            subprocess.Popen(["xdg-open", url], start_new_session=True)
+
+    items = Property("QVariant", lambda s: s._have["items"], notify=changed)
+    topics = Property("QVariant", lambda s: s._have["topics"], notify=changed)
+    reading = Property("QVariant", lambda s: s._have["reading"], notify=changed)
+    problem = Property(str, lambda s: s._have["problem"], notify=changed)
+    busy = Property(bool, lambda s: s._have["busy"], notify=changed)
+
+
+if __name__ == "__main__":
+    first = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in PAGES else "videos"
+    sys.exit(ui.show("dsnakesos-watch", "Watch.qml", "dsnakes-watch", Watch, page=first))

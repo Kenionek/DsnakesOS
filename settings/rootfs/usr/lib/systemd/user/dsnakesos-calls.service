@@ -1,0 +1,15 @@
+# Switched on in DSnakes Settings; ends by itself when no account is signed in.
+[Unit]
+Description=Ring for calls on DSnakes Social
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/dsnakesos-calls
+Restart=on-failure
+RestartSec=30
+MemoryMax=120M
+Nice=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,5 +1,31 @@
 [
  {
+  "id": "2026-12-26",
+  "title": "Watch, learn and go live",
+  "items": [
+   [
+    "dsnakes-live",
+    "DSnakes Live",
+    "Put your screen, camera, pictures and text together and go live on DSnakes Social."
+   ],
+   [
+    "dsnakes-watch",
+    "DSnakes Watch",
+    "Videos and shorts from DSnakes Social in a window of their own."
+   ],
+   [
+    "dsnakes-tutorials",
+    "DSnakes Tutorials",
+    "Read and search the guides on DSnakes."
+   ],
+   [
+    "call-start",
+    "Ring for calls",
+    "Switch it on in Settings and this PC rings when a friend calls you on Social."
+   ]
+  ]
+ },
+ {
   "id": "2026-12-25",
   "title": "Your files and your phone",
   "items": [

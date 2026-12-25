@@ -118,6 +118,21 @@ def symbol(kind, top, bottom, size=1024):
         d.rectangle(box(16, 74, 84, 84), fill=255)
         d.rectangle(box(44, 14, 56, 42), fill=255)
         d.polygon(box(29, 40, 71, 40, 50, 64), fill=255)
+    elif kind == "watch":  # a screen with a play sign
+        d.rounded_rectangle(box(12, 20, 88, 72), 9 * k, fill=255)
+        d.polygon(box(42, 33, 42, 59, 64, 46), fill=0)
+        d.rounded_rectangle(box(32, 78, 68, 85), 3 * k, fill=255)
+    elif kind == "book":  # an open book
+        d.polygon(box(12, 24, 47, 32, 47, 82, 12, 72), fill=255)
+        d.polygon(box(88, 24, 53, 32, 53, 82, 88, 72), fill=255)
+        for y0 in (40, 51):
+            d.line(box(20, y0, 39, y0 + 4), fill=0, width=round(4 * k))
+            d.line(box(80, y0, 61, y0 + 4), fill=0, width=round(4 * k))
+    elif kind == "live":  # a dot that sends out waves
+        d.ellipse(box(41, 41, 59, 59), fill=255)
+        for r in (24, 39):
+            for start in (-48, 132):
+                d.arc(box(50 - r, 50 - r, 50 + r, 50 + r), start, start + 96, fill=255, width=round(7.5 * k))
     elif kind == "family":  # a grown-up and a child
         d.ellipse(box(22, 14, 50, 42), fill=255)
         d.pieslice(box(9, 47, 63, 123), 180, 360, fill=255)
@@ -211,6 +226,9 @@ def main():
              "dsnakes-backup": symbol("backup", (38, 178, 150), (16, 126, 112)),
              "dsnakes-phone": symbol("phone", (240, 98, 128), (204, 60, 100)),
              "dsnakes-family": symbol("family", (255, 146, 76), (228, 96, 48)),
+             "dsnakes-watch": symbol("watch", (255, 92, 92), (214, 48, 74)),
+             "dsnakes-live": symbol("live", (236, 72, 153), (176, 38, 190)),
+             "dsnakes-tutorials": symbol("book", (48, 176, 199), (22, 124, 168)),
              "dsnakes-friends": symbol("friends", (72, 190, 92), (34, 140, 62)),
              "dsnakes-gamemode": symbol("bolt", (150, 110, 255), (108, 70, 226))}
     for name, art in icons.items():

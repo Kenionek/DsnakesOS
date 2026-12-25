@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Watch
+Comment=Videos and shorts from DSnakes Social
+Exec=dsnakesos-watch
+Icon=dsnakes-watch
+Categories=AudioVideo;Video;Player;
+Keywords=dsnakes;video;shorts;watch;live;
+StartupNotify=true
+StartupWMClass=dsnakesos-watch

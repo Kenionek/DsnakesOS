@@ -9,10 +9,13 @@ There is no public release yet.
 
 ## Unreleased (0.2.0)
 
-- **Give feedback** in DSnakes Hello (Help and About) opens the feedback page on DSnakes Social. "Report a problem" leads there too.
 - **Fixed: DsnakesOS now survives installation.** Before, only the live USB was customised and an installed PC was plain CachyOS.
 - **Fixed:** the Windows Mode desktop was never applied (wrong setting name), `.exe` files didn't open with Wine (outdated file type), and .NET support was switched off in new Wine setups.
 - DSnakes Social, Games and News on the taskbar; Search, Tools and Music in the Start menu.
+- **DSnakes Live:** go live on DSnakes Social with your screen, a game, camera, pictures and text, without other programs.
+- **DSnakes Watch and Tutorials:** videos, shorts and guides from DSnakes Social in their own window.
+- **Ring for calls:** the PC rings when a friend calls you on DSnakes Social. Off until you switch it on.
+- One message instead of two when an update needs a restart.
 - **DSnakes Backup**: your files to a USB disk with one button, older versions kept, and back again. It also shows how to go back to before an update.
 - **DSnakes Phone**: files, messages and the clipboard between the PC and your phone, with KDE Connect.
 - **Dutch and Polish** in Settings, Hello, Update, Backup, Phone, Friends, Music and the Timer. The help pages, Move in from Windows and the Wine questions are still English.

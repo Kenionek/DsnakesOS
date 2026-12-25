@@ -41,6 +41,21 @@ for _ in range(30):
         break
 assert os.path.exists(f"/var/tmp/disk/{backup.FOLDER}/{backup.mine()}/Files/backup-me.txt")
 PY
+    # DSnakes Live without its window: a picture with sound, made into H.264
+    is "it can make a stream" python3 - <<'PY'
+import json, os, struct, subprocess, time
+r, w = os.pipe()
+engine = subprocess.Popen(["/usr/lib/dsnakesos/stream-engine", str(w)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, pass_fds=[w], text=True, env={**os.environ, "DSNAKES_LIVE_TEST": "1"})
+os.close(w)
+engine.stdin.write(json.dumps({"do": "test", "name": "screen"}) + "\n")
+engine.stdin.flush()
+with os.fdopen(r, "rb") as frames:
+    for _ in range(10):
+        assert frames.read(struct.unpack(">I", frames.read(4))[0])[:2] == b"\xff\xd8"
+engine.stdin.close()
+engine.wait(10)
+PY
+    for part in x264enc flvmux rtmp2sink v4l2src pipewiresrc pulsesrc voaacenc avenc_aac fdkaacenc; do gst-inspect-1.0 "$part" > /dev/null 2>&1 && echo "stream part: $part" || echo "stream part missing: $part"; done
     is "it can connect a phone" command -v kdeconnect-cli
     is "24-hour clock" bash -c '[[ "$(date +%X)" != *[AP]M* ]]'
     # Every button in Settings must have its page; by file, as some aren't in kcmshell6 --list

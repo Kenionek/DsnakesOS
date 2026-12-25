@@ -9,6 +9,7 @@ import dsnakes_network as network  # noqa: E402
 
 TITLE = "DSnakes account"
 TIMER = "dsnakesos-notify-sync.timer"
+CALLS = "dsnakesos-calls.service"
 
 
 def dialog(*args):
@@ -51,12 +52,15 @@ def sign_in():
     except (account.SignedOut, account.ApiError):
         pass  # the timer tries again
     notifications(True)
+    if subprocess.run(["dsnakesos-calls", "status"], check=False).returncode == 0:
+        subprocess.run(["systemctl", "--user", "restart", CALLS], check=False)
     dialog("--msgbox", "You're signed in. Your level is in the Start menu, and notifications, friends and messages work on this PC.")
     return 0
 
 
 def sign_out():
     account.logout()
+    subprocess.run(["systemctl", "--user", "stop", CALLS], check=False)
     network.forget()
     notifications(False)
     return 0

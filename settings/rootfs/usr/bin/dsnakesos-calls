@@ -1,0 +1,153 @@
+#!/usr/bin/python3
+"""Rings when somebody calls you on DSnakes Social. Answering opens the call in
+your browser.   dsnakesos-calls on|off|status, or nothing to listen
+
+Speaks the little of Socket.IO that it needs over ordinary web requests: one
+question that the server answers when there is news, or after half a minute."""
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+from dsnakes_words import tr  # noqa: E402
+
+UNIT = "dsnakesos-calls.service"
+SITE = "https://social.dsnakes.com/"
+RING = "/usr/share/sounds/dsnakes/stereo/phone-incoming-call.oga"
+RING_SECONDS = 45
+
+
+class Lost(Exception):
+    """The connection ended; start a new one."""
+
+
+class Line:
+    def __init__(self):
+        self.url = account.SOCIAL.split("/api/")[0] + "/socket.io/?EIO=4&transport=polling"
+        hello = self.ask()
+        if not hello.startswith("0"):
+            raise Lost
+        self.url += "&sid=" + re.sub(r"[^A-Za-z0-9_-]", "", json.loads(hello[1:])["sid"])
+        # ringOnly: this PC can ring, but the call itself is in the browser
+        self.say("40" + json.dumps({"token": account.access_token(), "ringOnly": True}))
+
+    def ask(self, data=None):
+        request = urllib.request.Request(self.url, data=data, headers={"User-Agent": account.USER_AGENT, **({"Content-Type": "text/plain;charset=UTF-8"} if data else {})})
+        try:
+            with urllib.request.urlopen(request, timeout=70) as answer:
+                return answer.read(1 << 20).decode("utf-8", "replace")
+        except (OSError, ValueError) as e:
+            raise Lost(getattr(e, "code", 0)) from None
+
+    def say(self, text):
+        self.ask(text.encode())
+
+    def news(self):
+        """What the server says, one event at a time."""
+        while True:
+            for packet in self.ask().split("\x1e"):
+                if packet == "2":
+                    self.say("3")
+                elif packet.startswith(("1", "41")):
+                    raise Lost
+                elif packet.startswith("40"):  # let in: is anyone calling already?
+                    self.say('42["call:pending"]')
+                elif packet.startswith("44"):  # not let in: the token was too old
+                    account.access_token(force=True)
+                    raise Lost
+                elif packet.startswith("42"):
+                    try:
+                        name, *rest = json.loads(packet[2:])
+                        yield name, rest[0] if rest and isinstance(rest[0], dict) else {}
+                    except (ValueError, TypeError):
+                        pass
+
+
+class Phone:
+    def __init__(self):
+        self.ringing = {}  # chat: the pop-up
+        self.lock = threading.Lock()
+
+    def quiet(self):
+        """Do not disturb is on: the pop-up waits in the list, without sound."""
+        out = subprocess.run(["busctl", "--user", "get-property", "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Inhibited"],
+                             capture_output=True, text=True, check=False).stdout
+        return "true" in out
+
+    def ring(self, line, chat, name, video):
+        with self.lock:
+            if chat in self.ringing:
+                return
+            popup = subprocess.Popen(["notify-send", "--app-name=DSnakes Social", "--icon=dsnakes-social", "--category=call.incoming", f"--expire-time={RING_SECONDS * 1000}",
+                                      f"--action=answer={tr('Answer')}", f"--action=decline={tr('Decline')}", "--", tr("Video call") if video else tr("Voice call"), name], stdout=subprocess.PIPE, text=True)
+            self.ringing[chat] = popup
+
+        def sound():
+            quiet = self.quiet()
+            end = time.monotonic() + RING_SECONDS
+            while popup.poll() is None and time.monotonic() < end:
+                if not quiet:
+                    subprocess.run(["pw-play", "--media-role=Notification", RING], capture_output=True, check=False, timeout=20)
+                time.sleep(1)
+            if popup.poll() is None:
+                popup.terminate()
+
+        def wait():
+            choice = (popup.communicate()[0] or "").strip()
+            with self.lock:
+                ours = self.ringing.pop(chat, None) is popup
+            if ours and choice == "answer":
+                subprocess.Popen(["xdg-open", SITE], start_new_session=True)
+            elif ours and choice == "decline":
+                try:
+                    line.say("42" + json.dumps(["call:decline", {"chatId": chat}]))
+                except Lost:
+                    pass
+        for job in (sound, wait):
+            threading.Thread(target=job, daemon=True).start()
+
+    def stop(self, chat=None):
+        with self.lock:
+            for one in [chat] if chat is not None else list(self.ringing):
+                popup = self.ringing.pop(one, None)
+                if popup:
+                    popup.terminate()
+
+
+def listen():
+    phone, pause = Phone(), 5
+    while True:
+        try:
+            line = Line()
+            for name, what in line.news():
+                pause = 5
+                chat = what.get("chatId")
+                if not isinstance(chat, (int, str)):
+                    continue
+                if name == "call:incoming":
+                    phone.ring(line, chat, str(what.get("fromName") or tr("Somebody"))[:80], bool(what.get("video")))
+                elif name == "call:handled-elsewhere" or name == "call:participant-left" and what.get("reason") == "cancelled":
+                    phone.stop(chat)
+        except account.SignedOut:
+            return 0  # switched on again when you sign in
+        except (Lost, account.ApiError, ValueError, KeyError, TypeError):
+            phone.stop()
+        time.sleep(pause)
+        pause = min(300, pause * 2)  # offline, or not let in: ask less and less often
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        sys.exit(listen())
+    if sys.argv[1:] == ["status"]:
+        sys.exit(subprocess.run(["systemctl", "--user", "--quiet", "is-enabled", UNIT], check=False).returncode)
+    if sys.argv[1:] in (["on"], ["off"]):
+        sys.exit(subprocess.run(["systemctl", "--user", "enable" if sys.argv[1] == "on" else "disable", "--now", UNIT], check=False).returncode)
+    sys.exit(__doc__)

@@ -1,0 +1,445 @@
+#!/usr/bin/python3
+"""DSnakes Live: put your screen, camera, pictures and text together and go live
+on DSnakes Social. The picture is made by stream-engine, a program of its own."""
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_account as account  # noqa: E402
+import dsnakes_network as network  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+import dsnakes_words  # noqa: E402
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, QUrl, Property, Signal, Slot  # noqa: E402
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QIcon, QImage, QPainter, QPainterPath, QPen, QRadialGradient  # noqa: E402
+from PySide6.QtQuick import QQuickImageProvider  # noqa: E402
+
+ENGINE = os.environ.get("DSNAKES_STREAM_ENGINE", "/usr/lib/dsnakesos/stream-engine")
+MEMORY = os.path.join(account.CONFIG, "live.json")  # what you chose last time; never the key
+TRIES = 10  # a short break in the internet: 10 times, 4 seconds apart
+QUALITIES = ("480p", "720p", "720p60", "1080p")
+
+
+def cameras():
+    out = []
+    folder = "/sys/class/video4linux"
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if ui.read(f"{folder}/{name}/index").strip() == "0":  # the others are not pictures
+            out.append({"device": "/dev/" + name, "name": ui.read(f"{folder}/{name}/name").strip() or "Camera"})
+    return out
+
+
+def write_text(text, path):
+    """Words as a picture: white on a soft dark plate, readable on anything."""
+    font = QFont("Inter")
+    font.setPixelSize(72)
+    font.setWeight(QFont.Weight.DemiBold)
+    size = QFontMetricsF(font).boundingRect(QRectF(0, 0, 1700, 1000), Qt.TextFlag.TextWordWrap, text).size()
+    image = QImage(int(size.width()) + 96, int(size.height()) + 56, QImage.Format.Format_ARGB32)
+    image.fill(Qt.GlobalColor.transparent)
+    with QPainter(image) as p:
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        plate = QPainterPath()
+        plate.addRoundedRect(QRectF(image.rect()), 30, 30)
+        p.fillPath(plate, QColor(8, 18, 13, 205))
+        p.setFont(font)
+        p.setPen(QPen(QColor("white")))
+        p.drawText(QRectF(48, 28, size.width() + 2, size.height() + 2), Qt.TextFlag.TextWordWrap, text)
+    image.save(path)
+
+
+def break_picture(path):
+    image = QImage(1280, 720, QImage.Format.Format_RGB32)
+    with QPainter(image) as p:
+        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        glow = QRadialGradient(QPointF(640, 330), 760)
+        glow.setColorAt(0, QColor(24, 92, 54))
+        glow.setColorAt(1, QColor(7, 12, 10))
+        p.fillRect(image.rect(), glow)
+        p.drawPixmap(530, 150, 220, 220, QIcon.fromTheme("dsnakes").pixmap(256, 256))
+        p.setPen(QColor("white"))
+        font = QFont("Inter")
+        font.setPixelSize(56)
+        font.setWeight(QFont.Weight.DemiBold)
+        p.setFont(font)
+        p.drawText(QRectF(0, 410, 1280, 90), Qt.AlignmentFlag.AlignCenter, dsnakes_words.tr("Back in a moment"))
+    image.save(path)
+
+
+class Frames(QQuickImageProvider):
+    """The preview. Only ever asked on the window's own thread."""
+    def __init__(self):
+        super().__init__(QQuickImageProvider.ImageType.Image)
+        self.latest = QImage(16, 9, QImage.Format.Format_RGB32)
+        self.latest.fill(Qt.GlobalColor.black)
+
+    def requestImage(self, _name, _size, _wanted):
+        return self.latest
+
+
+class Live(QObject):
+    changed = Signal()
+    frame = Signal()
+    levelChanged = Signal()
+    message = Signal(str)
+    told = Signal(object)        # from the engine
+    pictured = Signal()
+    arrived = Signal(str, object)  # from the network
+
+    def __init__(self):
+        super().__init__()
+        self.frames = Frames()
+        self._folder = tempfile.TemporaryDirectory(prefix="dsnakes-live-", dir=os.environ.get("XDG_RUNTIME_DIR"))
+        self._sources, self._count, self._latest = {}, 0, None
+        self._server = self._key = ""
+        self._state = {"phase": "off", "signedIn": True, "problem": "", "ready": False, "viewers": 0, "kbits": 0, "title": "", "kind": "gaming", "save": False, "canSave": False,
+                       "quality": "720p", "away": False, "mic": True, "pc": True, "micLoud": 1.0, "pcLoud": 0.8, "chip": "", "busy": False}
+        try:
+            with open(MEMORY, encoding="utf-8") as f:
+                old = json.load(f)
+            self._state.update({k: old[k] for k in ("mic", "pc") if isinstance(old.get(k), bool)})
+            self._state.update({k: max(0.0, min(1.5, float(old[k]))) for k in ("micLoud", "pcLoud") if k in old})
+            if old.get("quality") in QUALITIES:
+                self._state["quality"] = old["quality"]
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+        self._level = 0.0
+        self._since = 0.0
+        self._left = self._starts = 0
+        self._cameras = cameras()
+        self.told.connect(self._heard)
+        self.pictured.connect(self._show)
+        self.arrived.connect(self._learned)
+        self._again = QTimer(self, singleShot=True, interval=4000)
+        self._again.timeout.connect(self._send)
+        self._look = QTimer(self, interval=5000)
+        self._look.timeout.connect(lambda: self._work("watching", network.my_stream))
+        self._clock = QTimer(self, interval=1000)
+        self._clock.timeout.connect(self.changed.emit)
+        self._engine = None
+        self._wake()
+        self.load()
+
+    # --- the engine
+    def _wake(self):
+        """Starts the engine, also again after it stopped by itself."""
+        out, into = os.pipe()
+        try:
+            engine = subprocess.Popen([ENGINE, str(into)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, pass_fds=[into], text=True)
+        except OSError:
+            os.close(out)
+            os.close(into)
+            self._state["problem"] = "The streaming part of DsnakesOS is missing. Run Update and try again."
+            return
+        os.close(into)
+        self._engine = engine
+
+        def listen():
+            for line in engine.stdout:
+                try:
+                    self.told.emit(json.loads(line))
+                except ValueError:
+                    pass
+            self.told.emit({"event": "ended", "of": engine.pid})
+
+        def look():
+            with os.fdopen(out, "rb") as f:
+                while len(head := f.read(4)) == 4:
+                    fresh = self._latest is None
+                    self._latest = f.read(struct.unpack(">I", head)[0])
+                    if fresh:  # otherwise the window still has one waiting
+                        self.pictured.emit()
+        for job in (listen, look):
+            threading.Thread(target=job, daemon=True).start()
+        self._tell("quality", value=self._state["quality"])
+        for name in ("mic", "pc"):
+            self._tell("sound", name=name, on=self._state[name], volume=self._state[name + "Loud"])
+
+    def _tell(self, what, **more):
+        try:
+            self._engine.stdin.write(json.dumps({"do": what, **more}) + "\n")
+            self._engine.stdin.flush()
+        except (AttributeError, OSError, ValueError):
+            pass
+
+    def _show(self):
+        data, self._latest = self._latest, None
+        picture = QImage.fromData(data) if data else QImage()
+        if not picture.isNull():
+            self.frames.latest = picture
+            self.frame.emit()
+
+    def _heard(self, e):
+        kind, name = e["event"], e.get("name")
+        if kind == "level":
+            self._level = e["value"]
+            return self.levelChanged.emit()
+        if kind == "ready":
+            self._state["ready"] = True
+        elif kind == "placed" and name in self._sources:
+            self._sources[name].update({k: e[k] for k in ("x", "y", "w", "h", "order")}, shown=True)
+        elif kind == "gone":
+            source = self._sources.pop(name, None)
+            if name in ("mic", "pc"):
+                self._state[name] = False
+                self.message.emit("No microphone was found." if name == "mic" else "The sound of the PC can't be used right now.")
+            elif e.get("text") or source and source["kind"] != "screen":
+                self.message.emit(e.get("text") or ("The camera stopped, or another app is using it." if source["kind"] == "camera" else "This picture can't be used."))
+        elif kind == "starting":
+            self._state["chip"] = e["chip"]
+        elif kind == "sending":
+            self._state["kbits"] = e["kbits"]
+        elif kind == "cut":
+            self._cut()
+        elif kind == "broken" or kind == "ended" and self._engine and e["of"] == self._engine.pid:
+            if kind == "ended":
+                was, worked = self._state["phase"], self._state["ready"]
+                self._stopped()
+                self._sources = {}
+                self._state.update(ready=False, away=False)
+                if worked:
+                    self.message.emit("The picture stopped and was started again. Add your screen once more." if was == "off" else "The picture stopped, so your stream ended. Add your screen once more and go live again.")
+                self._engine = None
+                self._starts += 1
+                if self._starts < 5:
+                    QTimer.singleShot(1500, self._wake)
+                else:
+                    self._state["problem"] = "The picture can't be made on this PC. Run Update, restart, and try again."
+        self.changed.emit()
+        return None
+
+    # --- DSnakes Social
+    def _work(self, what, job):
+        def run():
+            try:
+                self.arrived.emit(what, job())
+            except account.SignedOut:
+                self.arrived.emit("signedOut", None)
+            except account.ApiError as e:
+                text = "DSnakes doesn't let apps in yet. You can go live in your browser." if e.status == 403 and str(e).startswith("The DSnakes server") else str(e)
+                self.arrived.emit("failed", (what, text))
+        threading.Thread(target=run, daemon=True).start()
+
+    def _learned(self, what, value):
+        s = self._state
+        if what == "signedOut":
+            s.update(signedIn=False, busy=False)
+        elif what == "failed":
+            if value[0] in ("yours", "going"):
+                s.update(problem=value[1], busy=False)
+                if value[0] == "going":
+                    s["phase"] = "off"
+        elif what == "yours":
+            s.update(signedIn=True, problem="", title=value["title"], kind=value["kind"], save=value["save"], canSave=value["canSave"])
+        elif what == "going" and s["phase"] == "starting":
+            self._server, self._key = value["server"], value["key"]
+            s.update(busy=False, problem="")
+            self._left = TRIES
+            self._send()
+            self._look.start()
+        elif what == "watching" and s["phase"] in ("starting", "live", "again"):
+            if value["live"] and s["phase"] == "starting":
+                s["phase"], self._since = "live", time.monotonic()
+                self._clock.start()
+            s["viewers"] = value["viewers"]
+        self.changed.emit()
+
+    @Slot()
+    def load(self):
+        self._work("yours", network.my_stream)
+
+    def _send(self):
+        if self._state["phase"] in ("starting", "live", "again"):
+            if self._state["phase"] == "again":
+                self._state["phase"] = "live"
+            self._tell("live", server=self._server, key=self._key)
+            self.changed.emit()
+
+    def _cut(self):
+        s = self._state
+        if s["phase"] == "off":
+            return
+        self._left -= 1
+        if self._left <= 0 or s["phase"] == "starting" and self._left <= TRIES - 4:
+            first = s["phase"] == "starting"
+            self._stopped()
+            s["problem"] = "Couldn't connect to the streaming server. Try again in a minute." if first else "The connection was lost for too long, so your stream ended."
+        else:
+            if s["phase"] == "live":
+                s["phase"] = "again"
+            self._again.start()
+
+    def _stopped(self):
+        self._state.update(phase="off", viewers=0, kbits=0, busy=False)
+        self._server = self._key = ""
+        for timer in (self._again, self._look, self._clock):
+            timer.stop()
+
+    @Slot(str, str, bool)
+    def go(self, title, kind, save):
+        s = self._state
+        title = title.strip()[:150]
+        if s["phase"] != "off" or not title or kind not in network.LIVE_KINDS:
+            return
+        s.update(phase="starting", busy=True, problem="", title=title, kind=kind, save=save)
+        self.changed.emit()
+
+        def job():
+            mine = network.my_stream()
+            if mine["live"]:
+                raise account.ApiError("You are already live from somewhere else. End that stream first.")
+            network.describe_stream(title, kind, save and mine["canSave"])
+            return mine
+        self._work("going", job)
+
+    @Slot()
+    def end(self):
+        if self._state["phase"] == "off":
+            return
+        self._tell("stop")
+        self._stopped()
+        if self._state["away"]:
+            self.away(False)
+        self._work("ended", network.end_stream)  # so nobody keeps looking at a frozen picture
+        self.changed.emit()
+
+    # --- what is in the picture
+    def _add(self, kind, label, order, **more):
+        self._count += 1
+        name = f"{kind}{self._count}"
+        self._sources[name] = {"name": name, "kind": kind, "label": label, "x": 0, "y": 0, "w": 0, "h": 0, "order": self._count, "shown": False}
+        self._tell(order, name=name, **more)
+        self.changed.emit()
+
+    @Slot()
+    def addScreen(self):
+        test = "DSNAKES_LIVE_TEST" in os.environ
+        self._add("screen", "Screen or window", "test" if test else "screen")
+
+    @Slot(str)
+    def addCamera(self, device):
+        for camera in self._cameras:
+            if camera["device"] == device:
+                self._add("camera", camera["name"], "camera", device=device, box={"x": 0.74, "y": 0.7, "w": 0.24})
+
+    @Slot(QUrl)
+    def addPicture(self, url):
+        path = url.toLocalFile()
+        image = QImage(path)
+        if image.isNull():
+            return self.message.emit("This picture can't be used.")
+        if max(image.width(), image.height()) > 1920:
+            image = image.scaled(1920, 1920, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+        ours = os.path.join(self._folder.name, f"picture{self._count}.png")
+        image.save(ours)  # our own copy: every kind Qt can open works, and moving the file later is no problem
+        return self._add("picture", os.path.basename(path), "picture", path=ours, box={"x": 0.03, "y": 0.04, "w": 0.2})
+
+    @Slot(str)
+    def addText(self, text):
+        text = text.strip()[:200]
+        if text:
+            path = os.path.join(self._folder.name, f"text{self._count}.png")
+            write_text(text, path)
+            self._add("text", text, "picture", path=path, box={"x": 0.03, "y": 0.84, "w": min(0.6, 0.06 + len(text) * 0.014)})
+
+    @Slot(str, float, float, float)
+    def place(self, name, x, y, w):
+        if name in self._sources:
+            self._tell("place", name=name, x=x, y=y, w=w)
+
+    @Slot(str)
+    def front(self, name):
+        self._tell("front", name=name)
+
+    @Slot(str)
+    def remove(self, name):
+        if self._sources.pop(name, None):
+            self._tell("remove", name=name)
+            self.changed.emit()
+
+    @Slot(bool)
+    def away(self, on):
+        path = os.path.join(self._folder.name, "break.png")
+        if on and not os.path.exists(path):
+            break_picture(path)
+        self._state["away"] = on
+        self._tell("away", on=on, path=path)
+        self.changed.emit()
+
+    @Slot(str, bool, float)
+    def sound(self, name, on, loud):
+        if name in ("mic", "pc"):
+            self._state.update({name: on, name + "Loud": loud})
+            self._tell("sound", name=name, on=on, volume=loud)
+            self._remember()
+
+    @Slot(str)
+    def quality(self, value):
+        if value in QUALITIES and self._state["phase"] == "off" and not self._sources:
+            self._state["quality"] = value
+            for name in ("mic", "pc"):
+                self._tell("sound", name=name, on=False)
+            self._tell("quality", value=value)
+            for name in ("mic", "pc"):
+                self._tell("sound", name=name, on=self._state[name], volume=self._state[name + "Loud"])
+            self._remember()
+
+    def _remember(self):
+        account._write_private(MEMORY, json.dumps({k: self._state[k] for k in ("mic", "pc", "micLoud", "pcLoud", "quality")}))
+        self.changed.emit()
+
+    @Slot()
+    def signIn(self):
+        subprocess.Popen(["dsnakesos-account"], start_new_session=True)
+
+    @Slot()
+    def seeIt(self):
+        name = str(network.profile().get("username") or "")
+        page = f"live/{name}" if re.fullmatch(r"[A-Za-z0-9_-]{3,32}", name) else ""
+        subprocess.Popen(["xdg-open", "https://social.dsnakes.com/" + page], start_new_session=True)
+
+    def close(self):
+        """The window closes: end the stream here and on Social."""
+        if self._state["phase"] != "off":
+            self._stopped()
+            try:
+                network.end_stream()
+            except (account.SignedOut, account.ApiError):
+                pass  # the server notices by itself, a little later
+        engine, self._engine = self._engine, None
+        if engine:
+            engine.stdin.close()
+            try:
+                engine.wait(3)
+            except subprocess.TimeoutExpired:
+                engine.kill()
+        self._folder.cleanup()
+
+    state = Property("QVariant", lambda s: s._state, notify=changed)
+    sources = Property("QVariant", lambda s: sorted(s._sources.values(), key=lambda x: x["order"]), notify=changed)
+    cameras = Property("QVariant", lambda s: s._cameras, constant=True)
+    seconds = Property(int, lambda s: int(time.monotonic() - s._since) if s._state["phase"] in ("live", "again") else 0, notify=changed)
+    level = Property(float, lambda s: s._level, notify=levelChanged)
+
+
+def main():
+    made = []
+
+    def backend():
+        made.append(Live())
+        return made[0]
+    try:
+        return ui.show("dsnakesos-stream", "Stream.qml", "dsnakes-live", backend, providers=lambda b: {"frames": b.frames})
+    finally:
+        for live in made:
+            live.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
