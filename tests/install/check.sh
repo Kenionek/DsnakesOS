@@ -47,15 +47,19 @@ import json, os, struct, subprocess, time
 r, w = os.pipe()
 engine = subprocess.Popen(["/usr/lib/dsnakesos/stream-engine", str(w)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, pass_fds=[w], text=True, env={**os.environ, "DSNAKES_LIVE_TEST": "1"})
 os.close(w)
-engine.stdin.write(json.dumps({"do": "test", "name": "screen"}) + "\n")
+film = "/var/tmp/dsnakes-live.mp4"
+for order in ({"do": "scene", "items": [{"name": "screen", "x": 0, "y": 0, "w": 1}, {"name": "camera", "x": 0.7, "y": 0.6, "w": 0.2}]}, {"do": "test", "name": "screen"},
+              {"do": "camera", "name": "camera", "device": "", "shape": "circle"}, {"do": "sound", "name": "mic", "on": True}, {"do": "record", "path": film}):
+    engine.stdin.write(json.dumps(order) + "\n")
 engine.stdin.flush()
 with os.fdopen(r, "rb") as frames:
-    for _ in range(10):
+    for _ in range(90):
         assert frames.read(struct.unpack(">I", frames.read(4))[0])[:2] == b"\xff\xd8"
 engine.stdin.close()
 engine.wait(10)
+assert os.path.getsize(film) > 20000, "the recording"
 PY
-    for part in x264enc flvmux rtmp2sink v4l2src pipewiresrc pulsesrc voaacenc avenc_aac fdkaacenc; do gst-inspect-1.0 "$part" > /dev/null 2>&1 && echo "stream part: $part" || echo "stream part missing: $part"; done
+    for part in x264enc flvmux mp4mux shapewipe webrtcdsp rtmp2sink v4l2src pipewiresrc pulsesrc voaacenc avenc_aac fdkaacenc; do gst-inspect-1.0 "$part" > /dev/null 2>&1 && echo "stream part: $part" || echo "stream part missing: $part"; done
     is "it can connect a phone" command -v kdeconnect-cli
     is "24-hour clock" bash -c '[[ "$(date +%X)" != *[AP]M* ]]'
     # Every button in Settings must have its page; by file, as some aren't in kcmshell6 --list

@@ -165,7 +165,7 @@ def my_stream():
     server, key = str(data.get("rtmpUrl") or ""), str(data.get("stream_key") or "")
     if not re.fullmatch(r"rtmps?://[A-Za-z0-9.-]+(:\d{1,5})?/[A-Za-z0-9_/-]+", server) or not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", key):
         raise ApiError("DSnakes didn't say where to send the stream.")
-    return {"server": server, "key": key, "live": data.get("status") == "live", "viewers": int(data.get("viewerCount") or 0), "title": str(data.get("title") or ""),
+    return {"id": int(data.get("id") or 0), "server": server, "key": key, "live": data.get("status") == "live", "viewers": int(data.get("viewerCount") or 0), "title": str(data.get("title") or ""),
             "kind": data.get("category") if data.get("category") in LIVE_KINDS else "other", "save": bool(data.get("save_vod")), "canSave": bool(data.get("ffmpegAvailable"))}
 
 
@@ -175,6 +175,10 @@ def describe_stream(title, kind, save):
 
 def end_stream():
     account.call("POST", "/live/me/end", {}, account.SOCIAL)
+
+
+def moderate(username, action, **more):
+    account.call("POST", f"/live/{username}/chat/moderate", {"action": action, **more}, account.SOCIAL)
 
 
 # --- videos and tutorials: public, so without your account ---------------------

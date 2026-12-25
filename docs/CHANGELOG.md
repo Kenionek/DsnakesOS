@@ -12,7 +12,7 @@ There is no public release yet.
 - **Fixed: DsnakesOS now survives installation.** Before, only the live USB was customised and an installed PC was plain CachyOS.
 - **Fixed:** the Windows Mode desktop was never applied (wrong setting name), `.exe` files didn't open with Wine (outdated file type), and .NET support was switched off in new Wine setups.
 - DSnakes Social, Games and News on the taskbar; Search, Tools and Music in the Start menu.
-- **DSnakes Live:** go live on DSnakes Social with your screen, a game, camera, pictures and text, without other programs.
+- **DSnakes Live:** a small studio to go live on DSnakes Social without other programs. Scenes with smooth changes, ready-made starts, round cameras, text, countdown, clock and chat in the picture, live chat, a sound mixer, recording, clips of the last 30 seconds, and keys that work inside a game.
 - **DSnakes Watch and Tutorials:** videos, shorts and guides from DSnakes Social in their own window.
 - **Ring for calls:** the PC rings when a friend calls you on DSnakes Social. Off until you switch it on.
 - One message instead of two when an update needs a restart.

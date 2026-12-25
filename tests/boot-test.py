@@ -7,18 +7,20 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 iso, out = sys.argv[1:]
 os.makedirs(out, exist_ok=True)
 # What must be readable in a picture; a window that didn't open fails the test
+NEWEST = json.loads((Path(__file__).resolve().parent.parent / "settings/rootfs/usr/share/dsnakesos/control/whatsnew.json").read_text())[0]
 EXPECTED = {
     "09-settings": "Settings", "11-hello-look": "Your look", "12-hello-help": "Short guides", "15-theme-gaming": "Your look",
-    "15-theme-light": "Your look", "17-about": "What is DSnakes", "17-new": "DSnakes Family", "17-packs": "What do you use",
+    "15-theme-light": "Your look", "17-about": "What is DSnakes", "17-new": NEWEST["title"], "17-packs": "What do you use",
     "17-instead": "What did you use", "17-webapps": "Websites as apps", "17-report": "Report a problem", "17-timer": "Focus",
     "17-tour-polish": "Menu Start", "17-family": "DSnakes Family", "17-weather": "Amsterdam", "17-pc-check": "Will it work on this PC",
     "17-backup": "Back up your files", "17-phone": "Connect your phone", "17-dutch": "Systeem", "17-friends": "DSnakes Friends",
-    "18-music": "DSnakes Music", "18-watch": "Shorts", "18-tutorials": "What do you want to learn", "18-live": "Screen or window"}
+    "18-music": "DSnakes Music", "18-watch": "Shorts", "18-tutorials": "What do you want to learn", "18-live": "What kind of stream"}
 
 
 def readable(name):

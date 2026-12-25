@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Break in DSnakes Live
+Exec=dsnakesos-stream break
+Icon=dsnakes-live
+NoDisplay=true
+X-KDE-Shortcuts=Meta+Shift+B

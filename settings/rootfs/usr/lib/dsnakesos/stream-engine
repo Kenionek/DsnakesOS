@@ -11,6 +11,8 @@ import os
 import signal
 import struct
 import sys
+import threading
+from collections import deque
 
 import gi
 
@@ -24,11 +26,13 @@ PORTAL = "org.freedesktop.portal.Desktop"
 SOUND = "audio/x-raw,format=S16LE,rate=48000,channels=2"
 # Video chips first: they cost the processor almost nothing. Every one is tried
 # before it is used, because a PC can have the driver without the chip.
-CHIPS = [("nvh264enc", "bitrate={rate} rc-mode=cbr gop-size={gop} zerolatency=true"),
-         ("vah264enc", "bitrate={rate} rate-control=cbr key-int-max={gop} b-frames=0"),
-         ("vah264lpenc", "bitrate={rate} rate-control=cbr key-int-max={gop} b-frames=0"),
-         ("qsvh264enc", "bitrate={rate} rate-control=cbr gop-size={gop} b-frames=0")]
-PROCESSOR = "x264enc tune=zerolatency speed-preset=veryfast bitrate={rate} vbv-buf-capacity=1000 key-int-max={gop}"
+CHIPS = [("nvh264enc", "name=chip bitrate={rate} rc-mode=cbr gop-size={gop} zerolatency=true"),
+         ("vah264enc", "name=chip bitrate={rate} rate-control=cbr key-int-max={gop} b-frames=0"),
+         ("vah264lpenc", "name=chip bitrate={rate} rate-control=cbr key-int-max={gop} b-frames=0"),
+         ("qsvh264enc", "name=chip bitrate={rate} rate-control=cbr gop-size={gop} b-frames=0")]
+KEEP = 35 * Gst.SECOND  # what "save the last 30 seconds" can reach back to
+SHAPES = {"round": (960, 540, 60), "square": (540, 540, 60), "circle": (540, 540, 270)}  # width, height, corner
+PROCESSOR = "x264enc name=chip tune=zerolatency speed-preset=veryfast bitrate={rate} vbv-buf-capacity=1000 key-int-max={gop}"
 
 
 def say(event, **more):
@@ -48,8 +52,8 @@ class Screen:
     """Asks the desktop for a screen or window. KDE shows its own question, so
     nothing is ever shared that you didn't pick."""
 
-    def __init__(self, ready, failed):
-        self.ready, self.failed = ready, failed
+    def __init__(self, ready, failed, token=""):
+        self.ready, self.failed, self.token = ready, failed, token
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         self.session, self.count = "", 0
         self.ask("CreateSession", "(a{sv})", [], self.created, session_handle_token=GLib.Variant("s", f"dsnakes{os.getpid()}"))
@@ -79,7 +83,8 @@ class Screen:
 
     def created(self, results):
         self.session = results["session_handle"]
-        self.ask("SelectSources", "(oa{sv})", [self.session], self.selected, types=GLib.Variant("u", 3), multiple=GLib.Variant("b", False), cursor_mode=GLib.Variant("u", 2))
+        self.ask("SelectSources", "(oa{sv})", [self.session], self.selected, types=GLib.Variant("u", 3), multiple=GLib.Variant("b", False), cursor_mode=GLib.Variant("u", 2),
+                 persist_mode=GLib.Variant("u", 2), **({"restore_token": GLib.Variant("s", self.token)} if self.token else {}))
 
     def selected(self, _results):
         self.ask("Start", "(osa{sv})", [self.session, ""], self.started)
@@ -89,7 +94,7 @@ class Screen:
             node = results["streams"][0][0]
             _answer, handles = self.bus.call_with_unix_fd_list_sync(PORTAL, "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast", "OpenPipeWireRemote",
                                                                     GLib.Variant("(oa{sv})", (self.session, {})), GLib.VariantType("(h)"), Gio.DBusCallFlags.NONE, -1, None, None)
-            self.ready(handles.get(0), node)
+            self.ready(handles.get(0), node, str(results.get("restore_token") or ""))
         except (KeyError, IndexError, GLib.Error) as e:
             print(e, file=sys.stderr)
             self.failed("The screen could not be shared.")
@@ -100,16 +105,33 @@ class Screen:
             self.session = ""
 
 
+def mask(width, height, corner):
+    """White where the camera shows, black outside, with a soft edge."""
+    rows = []
+    for y in range(height):
+        up = max(0.0, corner - y - 0.5, y + 0.5 - (height - corner))
+        edge = corner - (max(0.0, corner * corner - up * up)) ** 0.5 if up else 0.0
+        whole = min(width // 2, int(edge) + 1)
+        row = bytearray(b"\xff" * width)
+        for x in range(whole):
+            row[x] = row[width - 1 - x] = round(255 * max(0.0, min(1.0, x + 1 - edge)))
+        rows.append(bytes(row) + bytes(-width % 4))
+    return b"".join(rows)
+
+
 class Engine:
     def __init__(self, preview):
         self.preview = preview
         os.set_blocking(preview, False)
         self.unsent = b""
-        self.sources = {}  # name: {"bin", "pad", "box", "ratio", "screen"}
-        self.out = None
+        self.sources = {}  # name: {"bin", "pad", "box", "ratio", "screen", "see": how visible, "live": in this scene}
+        self.lock = threading.Lock()  # what the sending threads and we both touch
+        self.coder, self.outs, self.kept = None, {}, deque()
+        self.replay = False
         self.quality = "720p"
-        self.away = False
-        self.sound = {"mic": 1.0, "pc": 1.0}
+        self.hush = False  # a scene without sound, such as a break
+        self.sound = {}
+        self.tween = None
         self.loop = GLib.MainLoop()
         self.build()
 
@@ -118,11 +140,11 @@ class Engine:
         self.width, self.height, self.rate, self.bits = SIZES[self.quality]
         w, h, r = self.width, self.height, self.rate
         self.pipe = Gst.parse_launch(
-            f"compositor name=mix background=black latency=60000000 ignore-inactive-pads=true ! video/x-raw,format=I420,width={w},height={h},framerate={r}/1 ! tee name=seen "
+            f"compositor name=mix background=black latency=60000000 ignore-inactive-pads=true ! video/x-raw,format=A420,width={w},height={h},framerate={r}/1 ! videoconvert ! video/x-raw,format=I420 ! tee name=seen "
             f"videotestsrc is-live=true pattern=black ! video/x-raw,width={w},height={h},framerate={r}/1 ! mix. "
-            f"seen. ! queue leaky=downstream max-size-buffers=2 ! videorate drop-only=true ! video/x-raw,framerate=15/1 ! videoscale ! video/x-raw,width=854,height=480 ! jpegenc quality=75 ! appsink name=preview max-buffers=1 drop=true sync=false emit-signals=true "
+            f"seen. ! queue leaky=downstream max-size-buffers=2 ! videorate drop-only=true ! video/x-raw,framerate=30/1 ! videoscale ! video/x-raw,width=960,height=540 ! jpegenc quality=80 ! appsink name=preview max-buffers=1 drop=true sync=false emit-signals=true "
             f"seen. ! queue leaky=downstream max-size-buffers={r} ! appsink name=picture max-buffers={r} drop=true sync=false emit-signals=true "
-            f"audiomixer name=sound latency=60000000 ignore-inactive-pads=true ! {SOUND} ! level interval=200000000 name=meter ! appsink name=heard max-buffers=200 drop=true sync=false emit-signals=true "
+            f"audiomixer name=sound latency=60000000 ignore-inactive-pads=true ! {SOUND} ! level interval=100000000 name=all ! appsink name=heard max-buffers=200 drop=true sync=false emit-signals=true "
             f"audiotestsrc is-live=true wave=silence ! {SOUND} ! sound. ")
         self.mix, self.mixer = self.pipe.get_by_name("mix"), self.pipe.get_by_name("sound")
         self.pipe.get_by_name("preview").connect("new-sample", self.show)
@@ -164,65 +186,139 @@ class Engine:
             self.quit()
         elif message.type == Gst.MessageType.ELEMENT and message.get_structure().get_name() == "level":
             peaks = message.get_structure().get_value("peak")
-            say("level", value=round(max(0.0, min(1.0, 1 + max(peaks) / 60)), 2))
+            name = message.src.get_name()
+            say("level", name=name.removeprefix("level-"), value=round(max(0.0, min(1.0, 1 + max(peaks) / 60)), 2))
         return None
 
     def add(self, name, description, picture=True, box=None, screen=None):
         if name in self.sources:
-            return
+            return None
         try:
-            tail = f" ! videoconvert ! videoscale ! queue leaky=downstream max-size-buffers=3 max-size-bytes=0 max-size-time=0" if picture else f" ! audioconvert ! audioresample ! {SOUND} ! volume name=loud ! queue leaky=downstream max-size-time=300000000"
+            tail = " ! videoconvert ! videoscale ! queue leaky=downstream max-size-buffers=3 max-size-bytes=0 max-size-time=0" if picture else \
+                   f" ! audioconvert ! audioresample ! {SOUND} ! volume name=loud ! level interval=100000000 name=level-{name} ! queue leaky=downstream max-size-time=300000000"
             part = make(description + tail)
         except GLib.Error as e:
             print(e.message, file=sys.stderr)
-            return say("gone", name=name)
+            say("gone", name=name)
+            return None
         self.pipe.add(part)
         mixer = self.mix if picture else self.mixer
         pad = mixer.request_pad_simple("sink_%u")
-        self.sources[name] = {"bin": part, "pad": pad, "box": box, "ratio": 0, "screen": screen, "picture": picture}
+        self.sources[name] = {"bin": part, "pad": pad, "box": box, "ratio": 0, "screen": screen, "picture": picture, "see": 1.0, "live": name in self.waiting}
         if picture:
             pad.set_property("sizing-policy", 1)  # keeps its shape, whatever the box
             pad.set_property("alpha", 0.0)  # until we know its shape
             pad.set_property("zorder", 1 + max([0] + [s["pad"].get_property("zorder") for s in self.sources.values() if s["picture"] and s["pad"] is not pad]))
             pad.connect("notify::caps", lambda p, _spec: GLib.idle_add(self.shaped, name, p))
+            if name in self.waiting:  # the scene already knows where it belongs
+                self.sources[name].update(self.waiting[name])
+                pad.set_property("zorder", self.waiting[name]["order"])
         else:
-            part.get_by_name("loud").set_property("volume", self.sound[name])
+            self.loudness(name)
         part.get_static_pad("src").link(pad)
         part.sync_state_with_parent()
-        return None
+        return part
+
+    waiting = {}  # places in this scene, also for what is still starting
 
     def shaped(self, name, pad):
         source, caps = self.sources.get(name), pad.get_current_caps()
         if source and source["pad"] is pad and caps:
             shape = GstVideo.VideoInfo.new_from_caps(caps)
             source["ratio"] = shape.width * shape.par_n / shape.par_d / shape.height
-            self.place(name, source["box"] or {"x": 0, "y": 0, "w": 1})
-            pad.set_property("alpha", 0.0 if self.away and name != "away" else 1.0)
+            if source["live"] or source["box"]:  # otherwise the scene that needs it says where
+                self.place(name, source["box"] or {"x": 0, "y": 0, "w": 1})
+            pad.set_property("alpha", source["see"] if source["live"] else 0.0)
         return False
 
-    def place(self, name, box):
+    def fit(self, source, box):
         """x, y and w are parts of the whole picture; the height follows."""
-        source = self.sources[name]
-        source["box"] = box
-        if not source["ratio"]:
-            return
-        w = max(0.05, min(1.0, float(box["w"])))
+        w = max(0.03, min(1.0, float(box["w"])))
         h = w * (self.width / self.height) / source["ratio"]
         if h > 1:  # taller than the picture: as high as it goes
             w, h = w / h, 1.0
         x, y = (max(0.0, min(1.0 - size, float(at))) for at, size in ((box["x"], w), (box["y"], h)))
-        if box.get("middle") or (box == {"x": 0, "y": 0, "w": 1}):
+        if box == {"x": 0, "y": 0, "w": 1}:
             x, y = (1 - w) / 2, (1 - h) / 2
+        return x, y, w, h
+
+    def place(self, name, box):
+        source = self.sources[name]
+        source["box"] = box
+        if not source["ratio"]:
+            return
+        x, y, w, h = self.fit(source, box)
         for key, value in {"xpos": x * self.width, "ypos": y * self.height, "width": w * self.width, "height": h * self.height}.items():
             source["pad"].set_property(key, round(value))
         source["box"] = {"x": x, "y": y, "w": w}
-        say("placed", name=name, x=x, y=y, w=w, h=h, order=source["pad"].get_property("zorder"))
+        say("placed", name=name, x=x, y=y, w=w, h=h)
+
+    def do_scene(self, items, glide=0, hush=False):
+        """Everything that is in this scene, from back to front. What is in both
+        scenes glides to its new place; the rest fades."""
+        if self.tween:
+            GLib.source_remove(self.tween)
+            self.tween = None
+        self.waiting = {i["name"]: {"box": {k: i[k] for k in ("x", "y", "w")}, "see": float(i.get("see", 1.0)), "order": 2 + n, "live": True} for n, i in enumerate(items)}
+        self.hush = hush
+        moves = []
+        for name, source in self.sources.items():
+            if not source["picture"]:
+                self.loudness(name)
+                continue
+            here, pad = self.waiting.get(name), source["pad"]
+            was = source["live"]
+            source["live"] = here is not None
+            if here:
+                source.update(box=here["box"], see=here["see"])
+                pad.set_property("zorder", here["order"])
+            if not source["ratio"]:
+                continue
+            now = [pad.get_property(k) for k in ("xpos", "ypos", "width", "height", "alpha")]
+            if here:
+                x, y, w, h = self.fit(source, here["box"])
+                source["box"] = {"x": x, "y": y, "w": w}
+                goal = [round(x * self.width), round(y * self.height), round(w * self.width), round(h * self.height), here["see"]]
+                if not was:
+                    now[:4] = goal[:4]
+                say("placed", name=name, x=x, y=y, w=w, h=h)
+            else:
+                goal = now[:4] + [0.0]
+            moves.append((pad, now, goal))
+
+        def at(t):
+            for pad, now, goal in moves:
+                for key, a, b in zip(("xpos", "ypos", "width", "height"), now, goal):
+                    pad.set_property(key, round(a + (b - a) * t))
+                pad.set_property("alpha", now[4] + (goal[4] - now[4]) * t)
+        if not glide:
+            return at(1)
+        begin = GLib.get_monotonic_time()
+
+        def step():
+            t = min(1.0, (GLib.get_monotonic_time() - begin) / 1000 / glide)
+            at(t * t * (3 - 2 * t))
+            if t < 1:
+                return True
+            self.tween = None
+            return False
+        self.tween = GLib.timeout_add(16, step)
+        return None
+
+    def loudness(self, name):
+        source = self.sources.get(name)
+        if source and not source["picture"]:
+            source["bin"].get_by_name("loud").set_property("volume", 0.0 if self.hush else self.sound.get(name, 1.0))
 
     def remove(self, name):
         source = self.sources.pop(name, None)
         if not source:
             return
         part, pad = source["bin"], source["pad"]
+        wipe = part.get_by_name("wipe")
+        if wipe:  # it may still wait for its mask, and then stopping would wait for it
+            for sink in ("video_sink", "mask_sink"):
+                wipe.get_static_pad(sink).send_event(Gst.Event.new_flush_start())
         part.set_state(Gst.State.NULL)
         part.get_static_pad("src").unlink(pad)
         self.pipe.remove(part)
@@ -230,7 +326,7 @@ class Engine:
         if source["screen"]:
             source["screen"].close()
 
-    # --- sending it ------------------------------------------------------------
+    # --- making it small: once, for the stream, a recording and clips alike ----
     def encoder(self):
         gop = self.rate * 2
         for chip, options in CHIPS:
@@ -248,117 +344,353 @@ class Engine:
                 return chip, line
         return "processor", PROCESSOR.format(rate=self.bits, gop=gop)
 
-    def start(self, server, key):
-        if self.out:
+    def encode(self):
+        """On when something needs it: it is most of the work."""
+        wanted = bool(self.outs) or self.replay
+        if wanted == bool(self.coder):
+            return
+        if not wanted:
+            coder, self.coder = self.coder, None
+            coder["pipe"].get_bus().remove_signal_watch()
+            coder["pipe"].set_state(Gst.State.NULL)
+            with self.lock:
+                self.kept.clear()
             return
         chip, video = self.encoder()
         voice = next(e for e in ("fdkaacenc", "voaacenc", "avenc_aac") if Gst.ElementFactory.find(e))
-        out = Gst.parse_launch(
-            f"appsrc name=video is-live=true format=time max-buffers={self.rate} leaky-type=downstream ! queue ! videoconvert ! {video} ! h264parse ! video/x-h264,stream-format=avc,alignment=au ! queue max-size-time=3000000000 max-size-bytes=0 max-size-buffers=0 leaky=downstream ! mux. "
-            f"appsrc name=audio is-live=true format=time max-buffers=300 leaky-type=downstream caps={SOUND},layout=interleaved ! queue ! audioconvert ! {voice} bitrate=128000 ! aacparse ! audio/mpeg,mpegversion=4,stream-format=raw ! queue max-size-time=3000000000 leaky=downstream ! mux. "
-            f"flvmux name=mux streamable=true latency=200000000 ! rtmp2sink name=send async-connect=true")
-        out.get_by_name("video").set_property("caps", Gst.Caps.from_string(f"video/x-raw,format=I420,width={self.width},height={self.height},framerate={self.rate}/1"))
-        out.get_by_name("send").set_property("location", f"{server.rstrip('/')}/{key}")
+        pipe = Gst.parse_launch(
+            f"appsrc name=video is-live=true format=time max-buffers={self.rate} leaky-type=downstream ! queue ! videoconvert ! {video} ! h264parse config-interval=-1 ! video/x-h264,stream-format=avc,alignment=au ! appsink name=small_video sync=false emit-signals=true max-buffers=300 "
+            f"appsrc name=audio is-live=true format=time max-buffers=300 leaky-type=downstream caps={SOUND},layout=interleaved ! queue ! audioconvert ! {voice} bitrate=160000 ! aacparse ! audio/mpeg,mpegversion=4,stream-format=raw ! appsink name=small_audio sync=false emit-signals=true max-buffers=300")
+        pipe.get_by_name("video").set_property("caps", Gst.Caps.from_string(f"video/x-raw,format=I420,width={self.width},height={self.height},framerate={self.rate}/1"))
+        for kind in ("video", "audio"):
+            pipe.get_by_name("small_" + kind).connect("new-sample", self.share, kind)
         clock = self.pipe.get_clock()
-        self.begin = clock.get_time() - self.pipe.get_base_time()
-        out.use_clock(clock)
-        out.set_start_time(Gst.CLOCK_TIME_NONE)
-        out.set_base_time(self.pipe.get_base_time() + self.begin)
-        bus = out.get_bus()
+        begin = clock.get_time() - self.pipe.get_base_time()
+        pipe.use_clock(clock)
+        pipe.set_start_time(Gst.CLOCK_TIME_NONE)
+        pipe.set_base_time(self.pipe.get_base_time() + begin)
+        bus = pipe.get_bus()
         bus.add_signal_watch()
-        bus.connect("message", self.sending)
-        self.out = {"pipe": out, "video": out.get_by_name("video"), "audio": out.get_by_name("audio"), "sent": 0, "since": 0}
-        out.set_state(Gst.State.PLAYING)
-        self.out["timer"] = GLib.timeout_add(1000, self.flowing, out)
-        say("starting", chip=chip)
+        bus.connect("message", self.coding)
+        pipe.set_state(Gst.State.PLAYING)
+        self.bitrate = self.bits
+        self.coder = {"pipe": pipe, "video": pipe.get_by_name("video"), "audio": pipe.get_by_name("audio"), "chip": pipe.get_by_name("chip"), "begin": begin}
+        say("coding", chip=chip)
+
+    def coding(self, _bus, message):
+        if message.type == Gst.MessageType.ERROR:
+            error, detail = message.parse_error()
+            print(error.message, detail, file=sys.stderr)
+            say("broken", text=error.message)
+            self.quit()
 
     def forward(self, sink, kind):
-        sample, out = sink.emit("pull-sample"), self.out
-        if out:
+        sample, coder = sink.emit("pull-sample"), self.coder
+        if coder:
             buffer = sample.get_buffer()
-            if buffer.pts != Gst.CLOCK_TIME_NONE and buffer.pts >= self.begin:
+            if buffer.pts != Gst.CLOCK_TIME_NONE and buffer.pts >= coder["begin"]:
                 shifted = buffer.copy()  # the picture itself is shared, not copied
-                shifted.pts, shifted.dts = buffer.pts - self.begin, Gst.CLOCK_TIME_NONE
-                out[kind].emit("push-buffer", shifted)
+                shifted.pts, shifted.dts = buffer.pts - coder["begin"], Gst.CLOCK_TIME_NONE
+                coder[kind].emit("push-buffer", shifted)
         return Gst.FlowReturn.OK
 
-    def flowing(self, pipe):
-        if not self.out or self.out["pipe"] is not pipe:
-            return False
-        stats = pipe.get_by_name("send").get_property("stats")
-        sent = stats.get_value("out-bytes-acked") if stats and stats.has_field("out-bytes-acked") else 0
-        total = stats.get_value("out-bytes-total") if stats and stats.has_field("out-bytes-total") else sent
-        say("sending", kbits=round((total - self.out["sent"]) * 8 / 1000))
-        self.out["sent"] = total
-        return True
+    def share(self, sink, kind):
+        sample = sink.emit("pull-sample")
+        buffer, segment = sample.get_buffer(), sample.get_segment()
+        at = segment.to_running_time(Gst.Format.TIME, buffer.pts)
+        if at == Gst.CLOCK_TIME_NONE:
+            return Gst.FlowReturn.OK
+        key = kind == "video" and not buffer.has_flags(Gst.BufferFlags.DELTA_UNIT)
+        with self.lock:
+            self.kept.append((kind, at, key, buffer, sample.get_caps()))
+            while self.kept and self.kept[-1][1] - self.kept[0][1] > KEEP:
+                self.kept.popleft()
+            outs = list(self.outs.values())
+            for out in outs:
+                self.hand(out, *self.kept[-1])
+        return Gst.FlowReturn.OK
 
-    def sending(self, _bus, message):
-        if message.type == Gst.MessageType.ERROR and self.out:
-            error, _detail = message.parse_error()  # the detail can hold the address with the key: never shown or logged
-            print(f"sending stopped: {error.domain} {error.code}", file=sys.stderr)
-            self.stop()
-            say("cut")
+    @staticmethod
+    def hand(out, kind, at, key, buffer, caps):
+        """Every file or stream begins at a whole picture, at time zero."""
+        if out["first"] is None:
+            if not key:
+                return
+            out["first"] = at
+        if at < out["first"]:
+            return
+        if not out.get(kind + "_caps"):
+            out[kind + "_caps"] = True
+            out[kind].set_property("caps", caps)
+        one = buffer.copy()
+        one.pts = one.dts = at - out["first"]
+        out[kind].emit("push-buffer", one)
 
-    def stop(self):
-        if self.out:
-            out, self.out = self.out, None
-            GLib.source_remove(out["timer"])
+    def whole_picture(self):
+        self.coder["video"].get_static_pad("src").push_event(GstVideo.video_event_new_downstream_force_key_unit(Gst.CLOCK_TIME_NONE, Gst.CLOCK_TIME_NONE, Gst.CLOCK_TIME_NONE, True, 0))
+
+    def output(self, name, line, watch, clocked=False, path="", address=""):
+        pipe = Gst.parse_launch(line)
+        # Before it starts: afterwards the connection may already be on its way to nowhere
+        if path:
+            pipe.get_by_name("file").set_property("location", path)
+        if address:
+            pipe.get_by_name("send").set_property("location", address)
+        if clocked:
+            clock = self.pipe.get_clock()
+            pipe.use_clock(clock)
+            pipe.set_start_time(Gst.CLOCK_TIME_NONE)
+            pipe.set_base_time(clock.get_time())
+        bus = pipe.get_bus()
+        bus.add_signal_watch()
+        bus.connect("message", watch, name)
+        out = {"pipe": pipe, "video": pipe.get_by_name("video"), "audio": pipe.get_by_name("audio"), "first": None, "path": path, "sent": 0, "slow": 0, "fine": 0}
+        pipe.set_state(Gst.State.PLAYING)
+        return out
+
+    def close_out(self, name):
+        with self.lock:
+            out = self.outs.pop(name, None)
+        if out:
+            if "timer" in out:
+                GLib.source_remove(out["timer"])
             out["pipe"].get_bus().remove_signal_watch()
             out["pipe"].set_state(Gst.State.NULL)
 
+    # --- live
+    def do_live(self, server, key):
+        if "live" in self.outs:
+            return
+        out = self.output("live",
+            "appsrc name=video is-live=true format=time ! queue name=wait max-size-time=4000000000 max-size-bytes=0 max-size-buffers=0 leaky=downstream ! mux.video "
+            "appsrc name=audio is-live=true format=time ! queue max-size-time=4000000000 max-size-bytes=0 max-size-buffers=0 leaky=downstream ! mux.audio "
+            "flvmux name=mux streamable=true latency=200000000 ! rtmp2sink name=send async-connect=true", self.sending, clocked=True, address=f"{server.rstrip('/')}/{key}")
+        with self.lock:
+            self.outs["live"] = out
+        self.encode()
+        self.whole_picture()
+        out["timer"] = GLib.timeout_add(1000, self.flowing, out)
+        say("starting")
+
+    def flowing(self, out):
+        if self.outs.get("live") is not out:
+            return False
+        stats = out["pipe"].get_by_name("send").get_property("stats")
+        total = stats.get_value("out-bytes-total") if stats and stats.has_field("out-bytes-total") else 0
+        late = out["pipe"].get_by_name("wait").get_property("current-level-time") // 1000000
+        # The internet can't keep up: a less sharp picture is better than one that
+        # stops. When it is fine again for half a minute, a step back up.
+        out["slow"] = out["slow"] + 1 if late > 900 else 0
+        out["fine"] = out["fine"] + 1 if late < 300 else 0
+        if out["slow"] >= 3 and self.bitrate > 500:
+            self.pace(max(500, self.bitrate * 7 // 10))
+            out["slow"] = 0
+        elif out["fine"] >= 30 and self.bitrate < self.bits:
+            self.pace(min(self.bits, self.bitrate * 6 // 5))
+            out["fine"] = 0
+        say("sending", kbits=round((total - out["sent"]) * 8 / 1000), late=late, sharp=round(self.bitrate / self.bits, 2))
+        out["sent"] = total
+        return True
+
+    def pace(self, bitrate):
+        self.bitrate = bitrate
+        self.coder["chip"].set_property("bitrate", bitrate)
+
+    def sending(self, _bus, message, _name):
+        if message.type == Gst.MessageType.ERROR and "live" in self.outs:
+            error, _detail = message.parse_error()  # the detail can hold the address with the key: never shown or logged
+            print(f"sending stopped: {error.domain} {error.code}", file=sys.stderr)
+            self.close_out("live")
+            self.encode()
+            say("cut")
+
+    def do_stop(self):
+        self.close_out("live")
+        self.encode()
+        say("stopped")
+
+    # --- a recording, and the last half minute
+    FILE = ("appsrc name=video format=time max-bytes=0 ! queue max-size-time=0 max-size-bytes=0 max-size-buffers=0 ! h264parse ! mux. appsrc name=audio format=time max-bytes=0 ! queue max-size-time=0 max-size-bytes=0 max-size-buffers=0 ! aacparse ! mux. "
+            "mp4mux name=mux {how} ! filesink name=file")
+
+    def do_record(self, path):
+        if "record" in self.outs:
+            return
+        # In pieces of a second, so a power cut costs one second and not the evening
+        out = self.output("record", self.FILE.format(how="fragment-duration=1000 fragment-mode=first-moov-then-finalise"), self.written, path=path)
+        with self.lock:
+            self.outs["record"] = out
+        self.encode()
+        self.whole_picture()
+        say("recording")
+
+    def written(self, _bus, message, name):
+        if message.type not in (Gst.MessageType.EOS, Gst.MessageType.ERROR):
+            return
+        good = message.type == Gst.MessageType.EOS
+        if not good:
+            print(message.parse_error()[0].message, file=sys.stderr)
+        out = self.outs.get(name) or self.closing.pop(name, None)
+        if not out:
+            return
+        self.close_out(name)
+        out["pipe"].get_bus().remove_signal_watch()
+        out["pipe"].set_state(Gst.State.NULL)
+        self.encode()
+        say("saved" if good else "lost", what="clip" if name.startswith("clip") else "record", path=out["path"])
+
+    closing = {}
+
+    def do_record_stop(self):
+        with self.lock:
+            out = self.outs.pop("record", None)
+        if out:
+            self.closing["record"] = out
+            for kind in ("video", "audio"):
+                out[kind].emit("end-of-stream")
+        self.encode()
+
+    def do_replay(self, on):
+        self.replay = on
+        self.encode()
+
+    def do_clip(self, path, seconds=30):
+        with self.lock:
+            kept = list(self.kept)
+        since = kept[-1][1] - seconds * Gst.SECOND if kept else 0
+        starts = [n for n, one in enumerate(kept) if one[2]]
+        if not starts:
+            return say("lost", what="clip", path=path)
+        begin = max([n for n in starts if kept[n][1] <= since] or [starts[0]])
+        name = f"clip{len(self.closing)}{kept[-1][1]}"
+        out = self.output(name, self.FILE.format(how="faststart=true"), self.written, path=path)
+        self.closing[name] = out
+        for one in kept[begin:]:
+            self.hand(out, *one)
+        for kind in ("video", "audio"):
+            out[kind].emit("end-of-stream")
+        return None
+
     # --- commands ----------------------------------------------------------------
-    def do_screen(self, name):
-        def ready(fd, node):
+    def do_screen(self, name, token="", cut=None):
+        def ready(fd, node, again):
             asked.fd = fd
-            self.add(name, f"pipewiresrc fd={fd} path={node} do-timestamp=true keepalive-time=500", screen=asked)
-        asked = Screen(ready, lambda text: say("gone", name=name, text=text))
+            if again:
+                say("token", name=name, token=again)
+            self.add(name, f"pipewiresrc fd={fd} path={node} do-timestamp=true keepalive-time=500 ! videoconvert ! videocrop name=cut", screen=asked)
+            self.trim(name, cut)
+        asked = Screen(ready, lambda text: say("gone", name=name, text=text), token)
 
-    def do_camera(self, name, device, box=None):
-        self.add(name, f"v4l2src device={device} ! decodebin", box=box)
+    def do_camera(self, name, device, shape="", mirror=False, tone=None, cut=None):
+        test = "videotestsrc is-live=true pattern=smpte ! video/x-raw,width=1280,height=720,framerate=30/1"
+        source = test if "DSNAKES_LIVE_TEST" in os.environ else f"v4l2src device={device} ! decodebin"
+        line = f"{source} ! videoconvert ! videocrop name=cut ! videobalance name=tone ! videoflip method={'horizontal-flip' if mirror else 'none'}"
+        if shape in SHAPES:
+            w, h, corner = SHAPES[shape]
+            line += (f" ! videoscale ! videoconvert ! video/x-raw,format=AYUV,width={w},height={h},pixel-aspect-ratio=1/1 ! wipe.video_sink "
+                     f"appsrc name=mask format=time caps=video/x-raw,format=GRAY8,width={w},height={h},framerate=0/1 ! videoconvert ! wipe.mask_sink shapewipe name=wipe position=0.5 border=0.9")
+        part = self.add(name, line)
+        if part and shape in SHAPES:
+            buffer = Gst.Buffer.new_wrapped(mask(*SHAPES[shape]))
+            buffer.pts = 0
+            part.get_by_name("mask").emit("push-buffer", buffer)
+            part.get_by_name("mask").emit("end-of-stream")
+        self.do_tone(name, **(tone or {}))
+        self.trim(name, cut, SHAPES[shape][0] / SHAPES[shape][1] if shape in SHAPES else 0)
 
-    def do_picture(self, name, path, box=None):
-        quoted = path.replace("\\", "\\\\").replace('"', '\\"')
-        self.add(name, f'filesrc location="{quoted}" ! decodebin ! videoconvert ! imagefreeze is-live=true ! video/x-raw,framerate=5/1', box=box)
+    def do_tone(self, name, bright=0.0, contrast=1.0, colour=1.0):
+        source = self.sources.get(name)
+        tone = source and source["bin"].get_by_name("tone")
+        if tone:
+            for key, value in (("brightness", bright), ("contrast", contrast), ("saturation", colour)):
+                tone.set_property(key, max(-1.0 if key == "brightness" else 0.0, min(2.0 if key != "brightness" else 1.0, float(value))))
 
-    def do_test(self, name, box=None):  # stands in for a screen where there is none
-        self.add(name, "videotestsrc is-live=true pattern=ball ! video/x-raw,width=640,height=480,framerate=30/1", box=box)
+    def trim(self, name, cut=None, aspect=0):
+        """Cuts the edges off, such as a taskbar (parts of the width and height),
+        and what falls outside the shape of the camera. GStreamer's own
+        aspectratiocrop stands still in front of shapewipe."""
+        source = self.sources.get(name)
+        part = source and source["bin"].get_by_name("cut")
+        if not part:
+            return
+        source["cut"] = cut or {}
+        source.setdefault("aspect", aspect)
+        pad = part.get_static_pad("sink")
 
-    def do_sound(self, name, on, volume=1.0):
-        self.sound[name] = float(volume)
-        if on and name not in self.sources:
-            source = "audiotestsrc is-live=true freq=440" if "DSNAKES_LIVE_TEST" in os.environ else \
-                     "pulsesrc client-name=\"DSnakes Live\" do-timestamp=true" + (" device=@DEFAULT_MONITOR@" if name == "pc" else "")
-            self.add(name, source, picture=False)
-        elif not on:
+        def go(*_):
+            caps = pad.get_current_caps()
+            if not caps:
+                return
+            shape = GstVideo.VideoInfo.new_from_caps(caps)
+            off = {side: whole * max(0.0, min(0.45, float(source["cut"].get(side, 0)))) for side, whole in
+                   (("left", shape.width), ("right", shape.width), ("top", shape.height), ("bottom", shape.height))}
+            if source["aspect"]:
+                w, h = shape.width - off["left"] - off["right"], shape.height - off["top"] - off["bottom"]
+                wide = h * source["aspect"] * shape.par_d / shape.par_n
+                for a, b, extra in (("left", "right", w - wide), ("top", "bottom", h - w * h / wide)):
+                    if extra > 0:
+                        off[a], off[b] = off[a] + extra / 2, off[b] + extra / 2
+            for side, size in off.items():
+                part.set_property(side, int(size) // 2 * 2)
+        go()
+        if "trimmer" not in source:
+            source["trimmer"] = pad.connect("notify::caps", go)
+
+    def do_trim(self, name, cut):
+        self.trim(name, cut)
+
+    def do_test(self, name, cut=None):  # stands in for a screen where there is none
+        self.add(name, "videotestsrc is-live=true pattern=ball ! video/x-raw,width=1280,height=720,framerate=30/1 ! videocrop name=cut")
+        self.trim(name, cut)
+
+    def do_card(self, name, path):
+        """A picture made by the window; send it again and it changes on the spot."""
+        try:
+            with open(path, "rb") as f:
+                w, h = struct.unpack(">II", f.read(8))
+                pixels = f.read()
+        except (OSError, struct.error):
+            return say("gone", name=name)
+        if not (0 < w <= 1920 and 0 < h <= 1920 and len(pixels) == w * h * 4):
+            return say("gone", name=name)
+        source = self.sources.get(name)
+        if source and source.get("size") != (w, h):
             self.remove(name)
+            source = None
+        if not source:
+            self.add(name, f"appsrc name=card is-live=true format=time caps=video/x-raw,format=RGBA,width={w},height={h},framerate=0/1 ! videoconvert ! imagefreeze is-live=true allow-replace=true ! video/x-raw,framerate=10/1")
+            source = self.sources[name]
+            source["size"] = (w, h)
+        buffer = Gst.Buffer.new_wrapped(pixels)
+        buffer.pts = 0
+        source["bin"].get_by_name("card").emit("push-buffer", buffer)
+        return None
+
+    def do_sound(self, name, on, volume=1.0, device="", clean=False):
+        self.sound[name] = max(0.0, min(2.0, float(volume)))
+        source = self.sources.get(name)
+        if source and (not on or source["how"] != (device, clean)):
+            self.remove(name)
+        if on and name not in self.sources:
+            tidy = " ! audioconvert ! audioresample ! audio/x-raw,format=S16LE,rate=48000,channels=1 ! webrtcdsp echo-cancel=false noise-suppression=true noise-suppression-level=high gain-control=true high-pass-filter=true" if clean and Gst.ElementFactory.find("webrtcdsp") else ""
+            quoted = device.replace("\\", "").replace('"', "")
+            wanted = " device=@DEFAULT_MONITOR@" if name == "pc" else f' device="{quoted}"' if device else ""
+            what = "audiotestsrc is-live=true freq=440" if "DSNAKES_LIVE_TEST" in os.environ else "pulsesrc client-name=\"DSnakes Live\" do-timestamp=true" + wanted
+            self.add(name, what + tidy, picture=False)
         if name in self.sources:
-            self.sources[name]["bin"].get_by_name("loud").set_property("volume", 0.0 if self.away else self.sound[name])
+            self.sources[name]["how"] = (device, clean)
+        self.loudness(name)
 
     def do_place(self, name, x, y, w):
         if name in self.sources:
+            if name in self.waiting:
+                self.waiting[name]["box"] = {"x": x, "y": y, "w": w}
             self.place(name, {"x": x, "y": y, "w": w})
 
-    def do_front(self, name):
-        if name in self.sources:
-            top = max(s["pad"].get_property("zorder") for s in self.sources.values() if s["picture"])
-            self.sources[name]["pad"].set_property("zorder", top + 1)
-            self.place(name, self.sources[name]["box"])
-
-    def do_away(self, on, path=""):
-        """The break picture: nothing else is seen or heard until you're back."""
-        self.away = on
-        for name, source in self.sources.items():
-            if source["picture"]:
-                source["pad"].set_property("alpha", 0.0 if on or not source["ratio"] else 1.0)
-            else:
-                source["bin"].get_by_name("loud").set_property("volume", 0.0 if on else self.sound[name])
-        if on:
-            self.do_picture("away", path)
-        else:
-            self.remove("away")
-
     def do_quality(self, value):
-        if value in SIZES and value != self.quality and not self.out and not self.sources:
+        if value in SIZES and value != self.quality and not self.outs and not self.sources:
+            self.replay = False
+            self.encode()
             self.quality = value
             self.pipe.get_bus().remove_signal_watch()
             self.pipe.set_state(Gst.State.NULL)
@@ -367,42 +699,47 @@ class Engine:
     def do_remove(self, name):
         self.remove(name)
 
-    def do_live(self, server, key):
-        self.start(server, key)
+    said = b""
 
-    def do_stop(self):
-        self.stop()
-        say("stopped")
-
-    def command(self, channel, condition):
-        line = sys.stdin.readline() if condition & (GLib.IOCondition.IN | GLib.IOCondition.HUP) else ""
-        if not line:  # the window is gone: never go on sending without it
+    def command(self, _channel, condition):
+        data = os.read(0, 1 << 16) if condition & (GLib.IOCondition.IN | GLib.IOCondition.HUP) else b""
+        if not data:  # the window is gone: never go on sending without it
             self.quit()
             return False
-        try:
-            order = json.loads(line)
-            getattr(self, "do_" + order.pop("do"))(**order)
-        except (ValueError, KeyError, AttributeError, TypeError) as e:
-            print(f"bad command: {type(e).__name__}", file=sys.stderr)
+        *lines, self.said = (self.said + data).split(b"\n")
+        for line in lines:  # several can come at once
+            try:
+                order = json.loads(line)
+                getattr(self, "do_" + order.pop("do"))(**order)
+            except (ValueError, KeyError, AttributeError, TypeError) as e:
+                print(f"bad command: {type(e).__name__} {e}" if "DSNAKES_LIVE_TEST" in os.environ else f"bad command: {type(e).__name__}", file=sys.stderr)
         return True
 
     def quit(self):
-        self.stop()
+        self.close_out("live")
+        if "record" in self.outs:  # finish the file first, so it can be played
+            self.do_record_stop()
+            bus = self.closing["record"]["pipe"].get_bus()
+            bus.remove_signal_watch()
+            bus.timed_pop_filtered(5 * Gst.SECOND, Gst.MessageType.EOS | Gst.MessageType.ERROR)
+        for out in self.closing.values():
+            out["pipe"].set_state(Gst.State.NULL)
         self.loop.quit()
         return False
 
     def run(self):
-        GLib.io_add_watch(sys.stdin.fileno(), GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, self.command)
+        GLib.io_add_watch(0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, self.command)
         for number in (signal.SIGTERM, signal.SIGINT):
             GLib.unix_signal_add(GLib.PRIORITY_HIGH, number, self.quit)
-        say("ready", sizes=list(SIZES))
+        say("ready", sizes=list(SIZES), clean=bool(Gst.ElementFactory.find("webrtcdsp")))
         self.loop.run()
         for name in list(self.sources):
             self.remove(name)
+        self.replay = False
+        self.encode()
         self.pipe.set_state(Gst.State.NULL)
 
 
 if __name__ == "__main__":
     Gst.init(None)
-    sys.stdin = os.fdopen(0, "r", buffering=1, encoding="utf-8")
     Engine(int(sys.argv[1])).run()

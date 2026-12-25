@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Microphone on or off in DSnakes Live
+Exec=dsnakesos-stream mute
+Icon=dsnakes-live
+NoDisplay=true
+X-KDE-Shortcuts=Meta+Shift+M

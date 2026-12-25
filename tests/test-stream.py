@@ -28,11 +28,15 @@ for name, body in {"secret-tool": 'case $1 in lookup) echo r1;; esac', "xdg-open
     (tmp / name).write_text("#!/bin/bash\n" + body + "\n")
     (tmp / name).chmod(0o755)
 (tmp / "log").touch()
+(tmp / "home").mkdir()
+(tmp / "config").mkdir()
+(tmp / "config/user-dirs.dirs").write_text('XDG_VIDEOS_DIR="$HOME/Videos"\n')
 # The PC's own Python has the parts for GStreamer; the one with PySide6 may be another
 engine = tmp / "engine"
 engine.write_text(f"#!/bin/sh\nexec {os.environ.get('RUNNER_PYTHON', '/usr/bin/python3')} -B {ROOTFS}/usr/lib/dsnakesos/stream-engine \"$@\"\n")
 engine.chmod(0o755)
-os.environ.update(PATH=f"{tmp}:{os.environ['PATH']}", XDG_CONFIG_HOME=str(tmp / "config"), XDG_CACHE_HOME=str(tmp / "cache"), XDG_RUNTIME_DIR=str(tmp), DSNAKESOS_CONTROL=str(CONTROL),
+HOME = os.environ["HOME"]
+os.environ.update(PATH=f"{tmp}:{os.environ['PATH']}", XDG_CONFIG_HOME=str(tmp / "config"), XDG_CACHE_HOME=str(tmp / "cache"), XDG_RUNTIME_DIR=str(tmp), XDG_DATA_HOME=str(tmp / "data"), HOME=str(tmp / "home"), DSNAKESOS_CONTROL=str(CONTROL),
                   QT_QUICK_CONTROLS_STYLE="Basic", DSNAKES_LIVE_TEST="1", DSNAKES_LIVE_PROCESSOR="1", DSNAKES_STREAM_ENGINE=str(engine), LANG="C.UTF-8", LANGUAGE="")
 from PySide6.QtCore import QEventLoop, QPoint, Qt, QTimer, QUrl  # noqa: E402
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPalette  # noqa: E402
@@ -93,10 +97,13 @@ class Server(http.server.BaseHTTPRequestHandler):
         if path.startswith("/live/me"):
             assert signed
             if self.command == "POST" and path == "/live/me":
-                S.stream = {"stream_key": KEY, "title": "Untitled Stream", "category": "other", "status": "offline", "rtmpUrl": f"rtmp://127.0.0.1:{S.port}/live", "ffmpegAvailable": True, "save_vod": 0, "viewerCount": 0}
+                S.stream = {"id": 31, "stream_key": KEY, "title": "Untitled Stream", "category": "other", "status": "offline", "rtmpUrl": f"rtmp://127.0.0.1:{S.port}/live", "ffmpegAvailable": True, "save_vod": 0, "viewerCount": 0}
             elif self.command == "PATCH":
                 S.stream.update(json.loads(raw))
             return self.reply({"stream": S.stream})
+        if path.endswith("/chat/moderate"):
+            assert signed
+            return self.reply({"ok": True})
         assert not signed, "public pages are asked without your account: " + path
         if path == "/videos":
             return self.reply({"videos": [video(7)], "next": None} if "next=" in query else {"videos": [S.adult, *(video(n) for n in range(1, 7)), video(8, video_url="https://evil.example/8.mp4")], "next": "p2"})
@@ -225,61 +232,235 @@ def watch():
     print("ok   DSnakes Watch: videos, tutorials, nothing for adults, nothing from elsewhere")
 
 
-def stream():
+def wait(seconds):
+    end = time.monotonic() + seconds
+    until(lambda: time.monotonic() >= end, seconds + 5)
+
+
+receivers = []
+
+
+def receive(to):
+    receivers.append(subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-listen", "1", "-i", f"rtmp://127.0.0.1:{S.port}/live/{KEY}", "-c", "copy", str(to)], stdin=subprocess.DEVNULL))
+    port = f":{S.port:04X} 00000000:0000 0A"  # listening
+    until(lambda: port in "".join(p.read_text() for p in Path("/proc/net").glob("tcp*")), why="the receiving server")
+    return receivers[-1]
+
+
+def probe(path):
+    return subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height,has_b_frames,sample_rate", "-of", "csv=p=0", str(path)], capture_output=True, text=True, check=True).stdout.split()
+
+
+def begin():
     module = program("dsnakesos-stream")
-    S.port = 1936
+    module.CLIP = 3
     live = module.Live()
     win = window(live, "Stream.qml", {"frames": live.frames})
     until(lambda: live.state["ready"], why="the engine")
-    until(lambda: S.stream, why="your place on DSnakes")
-    until(lambda: live.frames.latest.width() == 854, why="the preview")
+    until(lambda: live.frames.latest.width() == 960, why="the preview")
     assert not live.state["problem"], live.state
+    return module, live, win
+
+
+def colour(live, x, y):
+    image = live.frames.latest
+    c = image.pixelColor(int(x * image.width()), int(y * image.height()))
+    return c.red(), c.green(), c.blue()
+
+
+def studio():
+    """Scenes and everything in them; nothing is sent."""
+    module, live, win = begin()
+    shot(win, "live-begin")
+    press(win, "begin-gaming")
+    assert [live.scenes[i]["name"] for i in live.order] == ["Starting soon", "Game", "Chatting", "Break"] and live.current == live.order[1]
+    until(lambda: part(win, "start-screen") and part(win, "start-camera"), why="places to fill")
+    press(win, "start-screen")
+    press(win, "start-camera")
+    until(lambda: sum(i["shown"] for i in live.items.values()) == 2, why="screen and camera")
+    camera = live.names[1]
+    wait(0.4)
+    a = live.items[camera]
+    assert abs(a["w"] * 16 / 9 - a["h"]) < 0.02, ("a circle is round", a)
+    assert max(colour(live, a["x"] + 0.004, a["y"] + 0.008)) < 40 < max(colour(live, a["x"] + a["w"] / 2, a["y"] + a["h"] / 3)), "the corners of a round camera"
+
+    # A long drag stays with what you took, and sticks to the middle
+    box = part(win, "box-camera")
+    at = box.mapToScene(box.boundingRect().center()).toPoint()
+    stage = part(win, "stage")
+    QTest.mousePress(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, at)
+    for n in range(1, 21):
+        QTest.mouseMove(win, at - QPoint(int(stage.width() * 0.02 * n), int(stage.height() * 0.01 * n)))
+        wait(0.03)
+    assert part(win, "box-camera") is box or live.items[camera]["x"] < a["x"] - 0.3, "the drag let go halfway"
+    b = live.items[camera]
+    assert abs(b["x"] - (a["x"] - 0.4)) < 0.02 and abs(b["y"] + b["h"] / 2 - (a["y"] + a["h"] / 2 - 0.2)) < 0.03, (a, b)
+    QTest.mouseMove(win, stage.mapToScene(stage.boundingRect().center()).toPoint() + QPoint(3, 3))
+    QTest.mouseRelease(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, stage.mapToScene(stage.boundingRect().center()).toPoint() + QPoint(3, 3))
+    until(lambda: abs(live.items[camera]["x"] + b["w"] / 2 - 0.5) < 0.003, why="sticking to the middle")
+    until(lambda: part(win, "grip"), why="its corner")
+    shot(win, "live-camera")
+    QTest.keyClick(win, Qt.Key.Key_Left)
+    until(lambda: live.items[camera]["x"] + b["w"] / 2 < 0.497, why="the arrow keys")
+    press(win, "layout-side")
+    until(lambda: live.items[camera]["x"] > 0.69 and live.items[live.names[0]]["w"] < 0.67, why="next to each other")
+    QTest.keyClick(win, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    until(lambda: live.items[live.names[0]]["w"] > 0.99, why="undo")
+    press(win, "shape-square")
+    until(lambda: live.items[camera]["shown"] and live.items[camera]["shape"] == "square", why="another shape")
+    wait(0.4)
+    a = live.items[camera]
+    assert max(colour(live, a["x"] + 0.01, a["y"] + 0.02)) > 60, "a square has corners"
+    live.change(camera, "colour", 0.0)
+    wait(0.4)
+    c = colour(live, a["x"] + a["w"] * 0.6, a["y"] + a["h"] * 0.3)
+    assert max(c) - min(c) < 12, ("without colour", c)
+
+    # Text in the picture, changed while you type
+    press(win, "tab-add")
+    press(win, "add-text")
+    until(lambda: part(win, "say"), why="the text field")
+    press(win, "say")
+    QTest.keyClick(win, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+    type_in(win, "Robin plays 2")
+    assert live.items[live.names[-1]]["text"] == "Robin plays 2" and live.current == live.order[1], "numbers in a text are not a scene"
+    press(win, "style-neon")
+    until(lambda: live.items[live.names[-1]]["shown"], why="the text")
+    live.addPicture(QUrl.fromLocalFile(str(CONTROL / "diamond.png")))
+    until(lambda: len(live.names) == 4 and live.items[live.names[-1]]["shown"], why="a picture")
+    live.addPicture(QUrl.fromLocalFile(str(CONTROL / "looks.json")))
+    assert len(live.names) == 4, "a file that is no picture"
+    shot(win, "live-text")
+
+    # Another scene, with a key and with our own colours
+    part(win, "stage").forceActiveFocus()
+    QTest.keyClick(win, "1")
+    until(lambda: live.current == live.order[0] and all(i["shown"] for i in live.items.values()), why="the first scene")
+    wait(0.8)
+    timer = next(i for i in live.items.values() if i["kind"] == "countdown")
+    assert abs(timer["w"] - 0.28) < 0.01, timer
+    r, g, b_ = colour(live, 0.5, 0.35)
+    assert g > r + 20 and g > b_ + 10, ("our green", r, g, b_)
+    press(win, "theme-pink")
+    until(lambda: colour(live, 0.5, 0.35)[0] > colour(live, 0.5, 0.35)[1] + 30, why="pink")
+    shot(win, "live-soon")
+    live.change(timer["name"], "next", True)
+    live._until[timer["name"]] = time.monotonic() + 1
+    until(lambda: live.current == live.order[1], why="going on by itself at 0:00")
+    press(win, "scene-2")
+    wait(1.4)
+    assert set(live._on) >= set(live.names) and len(live._on) == 4, ("cards of other scenes are gone, screens stay ready", live._on)
+    shot(win, "live-chatting")
+
+    # The words for shortcuts in a game go to the studio that is open
+    def tell(*words):
+        subprocess.Popen([sys.executable, "-B", str(ROOTFS / "usr/bin/dsnakesos-stream"), *words], env={**os.environ, "HOME": HOME, "PYTHONPATH": str(ROOTFS / "usr/lib/dsnakesos")})
+    tell("break")
+    until(lambda: live.state["away"] and live.current == live.order[3] and live.levels.get("all", 1) < 0.1, why="a silent break")
+    tell("mute")
+    until(lambda: not live.state["mic"], why="mute")
+    tell("break")
+    until(lambda: live.current == live.order[2] and live.levels.get("all", 0) > 0.3, why="back again")
+    live.addScene()
+    live.nameScene(live.current, "Mine")
+    assert len(live.order) == 5
+    live.away(True)
+    live.removeScene(live.order[3])
+    live.undo()
+    assert len(live.order) == 5
+    live.quality("480p")
+    until(lambda: live.levels.get("all", 0) > 0.3 and live.state["quality"] == "480p", 8, "sound at another quality")
+    live.scene(live.order[1])
+    until(lambda: all(i["shown"] for i in live.items.values()), 8, "the same scene at another quality")
+
+    # A driver that crashes: everything comes back
+    engine = live._engine
+    engine.kill()
+    until(lambda: not live.state["ready"], why="noticing")
+    until(lambda: live.state["ready"] and live._engine is not engine and all(i["shown"] for i in live.items.values()), 10, "everything back after a crash")
+    was = [live.scenes[i]["name"] for i in live.order]
+    last = live._engine
+    quiet(win)
+    win.close()
+    live.close()
+    assert last.poll() is not None, "the engine goes on without its window"
+    live = module.Live()
+    until(lambda: live.state["ready"], why="starting again")
+    assert [live.scenes[i]["name"] for i in live.order] == was and live.look == "pink" and live.items[live.names[0]]["off"], "the studio of last time; a screen is asked for first"
+    live.close()
+    (tmp / "config/dsnakesos/studio.json").write_text('{"scenes": [{"items": [{"source": "x"}, 3]}], "sources": {"camera-1": 5}}')
+    assert module.studio.load() is None
+    print("ok   the studio: scenes, camera, drag, layouts, text, colours, countdown, shortcuts, a crash, next time")
+
+
+def stream():
+    S.port = 1936
+    for file in ("studio.json", "live.json"):
+        (tmp / "config/dsnakesos" / file).unlink(missing_ok=True)
+    cache = tmp / "cache/dsnakesos"
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / "profile.json").write_text('{"id": "u-me", "username": "Robin"}')
+    _module, live, win = begin()
+    until(lambda: S.stream, why="your place on DSnakes")
     press(win, "go")
     assert live.state["phase"] == "off", "nothing in the picture yet"
-    press(win, "add-screen")
-    until(lambda: any(s["shown"] for s in live.sources), why="the screen")
-    press(win, "add-text")
-    until(lambda: part(win, "say") and part(win, "say").hasActiveFocus(), why="the text field")
-    type_in(win, "Robin plays")
-    shot(win, "stream-text")
-    QTest.keyClick(win, Qt.Key.Key_Return)
-    assert len(live.sources) == 2, live.sources
-    until(lambda: len([s for s in live.sources if s["shown"]]) == 2, why="the text")
-    live.addPicture(QUrl.fromLocalFile(str(CONTROL / "diamond.png")))
-    until(lambda: len([s for s in live.sources if s["shown"]]) == 3, why="a picture")
-    text = next(s for s in live.sources if s["kind"] == "text")
-    before = dict(text)
-    box = part(win, "box-text")
-    at = box.mapToScene(box.boundingRect().center()).toPoint()
-    QTest.mousePress(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, at)
-    QTest.mouseMove(win, at + QPoint(120, -100))
-    until(lambda: text["x"] > before["x"] + 0.05 and text["y"] < before["y"] - 0.05, why="dragging")
-    QTest.mouseRelease(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, at + QPoint(120, -100))
-    until(lambda: part(win, "grip"), why="its corner")
-    until(lambda: live.level > 0.3, why="sound")
+    live.addScreen()
+    until(lambda: all(i["shown"] for i in live.items.values()), why="the screen")
+    live.addCard("chat")
+    press(win, "tab-stream")
     press(win, "title")
     QTest.keyClick(win, Qt.Key.Key_End)
     type_in(win, " with friends")
-    shot(win, "stream-ready")
-
     got = tmp / "got.mkv"
-    receiver = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-listen", "1", "-i", f"rtmp://127.0.0.1:{S.port}/live/{KEY}", "-c", "copy", str(got)], stdin=subprocess.DEVNULL)
-    time.sleep(0.6)
+    receiver = receive(got)
     press(win, "go")
     until(lambda: live.state["kbits"] > 100, 12, "sending")
     assert S.stream["title"] == "Untitled Stream with friends" and S.stream["saveVod"] is False, S.stream
     assert live.state["phase"] == "starting", "only DSnakes says when you are live"
     S.stream.update(status="live", viewerCount=3)
-    until(lambda: live.state["phase"] == "live" and live.state["viewers"] == 3, 8, "being live")
-    shot(win, "stream-live")
+    until(lambda: live.state["phase"] == "live", 8, "being live")
+
+    # The chat, and what the server says about it
+    until(lambda: any(a[2] == '40/live,{"token": "good"}' for a in S.asked), why="opening the chat")
+    S.socket.append('40/live,{"sid":"x"}')
+    until(lambda: any(a[2] == '42/live,["live_chat:join", {"streamId": 31}]' for a in S.asked), why="joining the chat")
+    until(lambda: live.state["chat"], why="being able to write first, before anybody else did")
+
+    def says(n, who, text):
+        return "42/live," + json.dumps(["live_chat:message", {"streamId": 31, "message": {"id": f"m{n}-x", "uuid": who, "displayName": who, "body": text, "at": 1}}])
+    S.socket.append("\x1e".join([says(1, "Kim", "<b>Hello</b>"), says(2, "Troll", "bad"), says(3, "Troll", "worse"), says(4, "Sam", "wrong"), says(4, "Sam", "twice")]))
+    until(lambda: len(live.chat) == 4, why="messages")
+    S.socket.append('42/live,["live_chat:user_cleared",{"streamId":31,"uuid":"Troll"}]\x1e42/live,["live_chat:message_removed",{"streamId":31,"messageId":"m4-x"}]')
+    until(lambda: [m["name"] for m in live.chat] == ["Kim"], why="taking messages away")
+    until(lambda: live.state["viewers"] == 2, 8, "viewers without ourselves")
+    live.moderate("m1-x", "Kim", 10)
+    until(lambda: any("/live/Robin/chat/moderate" in a[1] and '"minutes": 10' in a[2] for a in S.asked), why="moderating")
+    press(win, "tab-chat")
+    press(win, "write")
+    type_in(win, "Hi Kim")
+    QTest.keyClick(win, Qt.Key.Key_Return)
+    until(lambda: any(a[2] == '42/live,["live_chat:send", {"streamId": 31, "body": "Hi Kim"}]' for a in S.asked), why="answering")
+    shot(win, "live-chat")
+
+    # Recording and a clip, next to the stream
+    press(win, "clip")
+    assert live.state["replay"]
+    press(win, "record")
+    until(lambda: live.state["recording"] and live.recorded >= 4, 10, "recording")
+    press(win, "clip")
+    films = tmp / "home/Videos/DSnakes Live"
+    until(lambda: any(films.glob("Clip *.mp4")), why="a clip")
+    press(win, "record")
+    until(lambda: not live.state["recording"], why="the end of the recording")
+    time.sleep(0.3)
+    for film in films.iterdir():
+        kinds = probe(film)
+        assert kinds[0].startswith("h264,1280,720") and kinds[1].startswith("aac"), (film, kinds)
+    assert len(list(films.iterdir())) == 2 and live.state["phase"] == "live"
+
     command = Path(f"/proc/{live._engine.pid}/cmdline").read_bytes() + Path(f"/proc/{live._engine.pid}/environ").read_bytes()
     assert KEY.encode() not in command, "the key can be read by other programs"
     assert KEY not in json.dumps(live.state) and not any(KEY in p.read_text(errors="replace") for p in tmp.rglob("*") if p.is_file() and p != got)
-    press(win, "break")
-    until(lambda: live.state["away"] and live.level < 0.1, 8, "a silent break")
-    shot(win, "stream-break")
-    press(win, "break")
-    until(lambda: live.level > 0.3, 8, "sound after the break")
     win.close()
     until(lambda: True)
     assert win.isVisible() and live.state["phase"] == "live", "closing asks first"
@@ -287,30 +468,19 @@ def stream():
     receiver.kill()
     receiver.wait()
     until(lambda: live.state["phase"] == "again", 10, "noticing a lost connection")
-    receiver = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-listen", "1", "-i", f"rtmp://127.0.0.1:{S.port}/live/{KEY}", "-c", "copy", str(got)], stdin=subprocess.DEVNULL)
+    receiver = receive(got)
     until(lambda: live.state["phase"] == "live" and got.exists() and got.stat().st_size > 60000, 14, "connecting again")
     live.end()
     receiver.send_signal(signal.SIGINT)  # it would wait for a next stream
     receiver.wait(10)
     until(lambda: any(a[:2] == ("POST", "/api/v1/live/me/end") for a in S.asked), why="telling DSnakes it ended")
+    until(lambda: any(a[2] == "41/live,\x1e1" for a in S.asked), why="leaving the chat")
     assert live.state["phase"] == "off"
-    kinds = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height,has_b_frames,sample_rate", "-of", "csv=p=0", str(got)], capture_output=True, text=True, check=True).stdout.split()
+    kinds = probe(got)
     assert kinds[0].startswith("h264,1280,720,0") and kinds[1].startswith("aac,48000"), kinds
-    engine = live._engine
-    live.quality("1080p")
-    assert live.state["quality"] == "720p", "not while something is in the picture"
-    for s in list(live.sources):
-        live.remove(s["name"])
-    live.quality("480p")
-    until(lambda: live.level > 0.3, 8, "sound at another quality")
-    engine.kill()  # a driver that crashes
-    until(lambda: not live.state["ready"], why="noticing")
-    until(lambda: live.state["ready"] and live._engine is not engine, 8, "starting again")
-    second = live._engine
-    live.close()
-    assert second.poll() is not None, "the engine goes on without its window"
     quiet(win)
-    print("ok   DSnakes Live: made, sent, received, a break, a lost connection, a crash; the key stays secret")
+    live.close()
+    print("ok   DSnakes Live: sent, received, chat, recording, a clip, a lost connection; the key stays secret")
 
 
 def calls():
@@ -352,8 +522,12 @@ def small():
         assert network.uploaded(bad) == "", bad
 
 
-parts = {"small": small, "watch": watch, "calls": calls, "stream": stream}
-for job in os.environ.get("PARTS", " ".join(parts)).split():
-    parts[job]()
+parts = {"small": small, "watch": watch, "calls": calls, "studio": studio, "stream": stream}
+try:
+    for job in os.environ.get("PARTS", " ".join(parts)).split():
+        parts[job]()
+finally:
+    for one in receivers:
+        one.kill()
 print("stream, watch and calls OK")
 os._exit(0)

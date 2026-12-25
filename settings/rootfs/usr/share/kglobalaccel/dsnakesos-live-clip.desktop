@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Save a clip with DSnakes Live
+Exec=dsnakesos-stream clip
+Icon=dsnakes-live
+NoDisplay=true
+X-KDE-Shortcuts=Meta+Shift+C

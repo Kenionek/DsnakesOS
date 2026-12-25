@@ -26,16 +26,33 @@ Open Start and click your name to sign in. Then:
 
 ## Going live
 
-**DSnakes Live** (in Start) shows your screen, a game or yourself to everyone on DSnakes Social. You need a DSnakes account.
+**DSnakes Live** (in Start) is a small studio. It shows your screen, a game or yourself to everyone on DSnakes Social, and it can record as well. You need a DSnakes account to go live, not to record.
 
-1. Press **Screen or window** and choose what people may see. Only that is shown.
-2. Add your camera, a picture or some text. Drag it to its place, and drag its corner to make it bigger or smaller.
-3. Check the sound: the bar moves when you talk.
-4. Give it a title and press **Go live**.
+1. The first time, choose what you want to make: Gaming, Chatting, Explaining or Music. You get ready-made scenes.
+2. Press **Choose** on the screen and **Turn on** on the camera. Only the screen or window you pick is shown.
+3. Drag things to their place, and drag a corner to make them bigger or smaller. The small pictures under **Layout** put the screen and the camera in place with one click.
+4. Check the sound: the bars move when you talk.
+5. Press **Go live** and give your stream a title.
+
+**Scenes.** On the left you switch between scenes, also while you are live: Starting soon with a countdown, your game, chatting, a break. The number keys do it too.
+
+**In the picture.** Under **Add** you find the screen, camera, a picture, text, a background, a countdown, a clock and the chat. Click something in the picture to change it: a round camera, brightness, cutting off the edges, how visible it is.
+
+**The chat.** Read and answer your viewers under **Chat**. Click a message to remove it, or to stop that person from writing for 10 minutes.
+
+**Record and Clip.** **Record** makes a video, also while you are live. **Clip** saves the last 30 seconds; the first press switches it on. Both are in your Videos folder, under DSnakes Live.
+
+In the middle of a game:
+
+| Keys | What happens |
+|---|---|
+| Win+Shift+M | Microphone on or off |
+| Win+Shift+B | Take a break and come back |
+| Win+Shift+C | Save a clip |
 
 - **Take a break** hides everything and turns off the sound until you're back.
-- If your internet drops for a moment, it connects again by itself.
-- If it stutters, choose the **Light** quality. An upload of 4 Mbit/s is enough for **Good**.
+- If your internet drops for a moment, it connects again by itself. If it is slow, the picture gets less sharp instead of stopping.
+- If it still stutters, choose the **Light** quality. An upload of 4 Mbit/s is enough for **Good**.
 - Prefer OBS? It works too: DSnakes Social has the address and your key under Go Live.
 
 ## Calls
