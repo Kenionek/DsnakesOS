@@ -183,7 +183,7 @@ def hiss(length, start=0.0, level=.2, up=True):
     return start, noise / np.abs(noise).max() * np.sin(np.pi * shape) ** 2 * level
 
 
-def mix(notes, name, loud=.5):
+def mix(notes, name, loud=.5, folder="sounds/dsnakes/stereo"):
     end = max(int(s * RATE) + len(w) for s, w in notes) + int(.35 * RATE)
     out = np.zeros((end, 2))
     for n, (s, w) in enumerate(notes):
@@ -194,7 +194,7 @@ def mix(notes, name, loud=.5):
         k = int(delay * RATE)
         out[k:] += out[:-k, ::-1] * gain
     out *= loud / np.abs(out).max()
-    folder = ROOT / "sounds/dsnakes/stereo"
+    folder = ROOT / folder
     folder.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-", "-map_metadata", "-1",
                     "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "5", str(folder / f"{name}.oga")],
@@ -241,6 +241,36 @@ def sounds():
     (folder / "index.theme").write_text("[Sound Theme]\nName=DSnakes\nComment=Short glass notes and a snake\nInherits=ocean,freedesktop\nDirectories=stereo\n\n[stereo]\nOutputProfile=stereo\n")
 
 
+def hit(at, level, low, high, length=.03, seed=0):
+    """A short burst of noise: a clap or a stick on a drum."""
+    n = int(RATE * length)
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    noise = np.fft.irfft(np.fft.rfft(np.random.default_rng(seed).standard_normal(n)) * ((f > low) & (f < high)), n)
+    return at, noise / np.abs(noise).max() * np.exp(-np.arange(n) / n * 5) * level
+
+
+def brass(freq, length, start=0.0, level=1.0, fall=0.0):
+    t = np.arange(int(RATE * length)) / RATE
+    pitch = freq * (1 - fall * (t / length) ** 2) * (1 + .006 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t * 3))
+    turn = 2 * np.pi * np.cumsum(pitch) / RATE
+    wave = sum(np.sin(turn * m) / m ** 1.15 for m in range(1, 13))
+    return start, wave * np.minimum(1, t / .025) * np.minimum(1, (length - t) / .07) * level * .5
+
+
+def live():
+    """The buttons of DSnakes Live."""
+    where, dice = "dsnakesos/live-sounds", np.random.default_rng(3)
+    C4, C5, E5, G5, C6 = 261.6, 523.3, 659.3, 784, 1046.5
+    claps = np.sort(dice.beta(1.6, 2.4, 420) * 2.9)
+    mix([hit(t, dice.uniform(.25, 1), dice.uniform(500, 900), dice.uniform(2400, 5200), dice.uniform(.02, .045), n) for n, t in enumerate(claps)], "applause", .5, where)
+    mix([brass(f, .16, 0, .8) for f in (C5, E5, G5)] + [brass(f, 1.0, .2, .8) for f in (C5, E5, G5, C6)], "tada", .5, where)
+    beats = np.arange(0, 1.7, .036)
+    mix([hit(t, .25 + .75 * t / 1.7, 120, 3800, .06, n) for n, t in enumerate(beats)] + [hit(1.76, 1.6, 60, 9000, .7, 99), tone(110, .5, 1.76, 1.2, kind="low")], "drumroll", .55, where)
+    mix([brass(f, length, start, 1) for start, length in ((0, .13), (.17, .13), (.34, .75)) for f in (440, 466.2, 587.3)], "horn", .42, where)
+    mix([brass(C4 * r, .32, n * .36, .9) for n, r in enumerate((1.189, 1.122, 1.059))] + [brass(C4, 1.0, 1.08, 1, .08)], "fail", .5, where)
+    mix([tone(1318.5, 1.3, 0, 1), tone(1760, 1.5, .09, .7)], "ding", .5, where)
+
+
 if __name__ == "__main__":
-    for part in sys.argv[1:] or ("snake", "ribbons", "sounds"):
-        {"snake": snake, "ribbons": ribbons, "sounds": sounds}[part]()
+    for part in sys.argv[1:] or ("snake", "ribbons", "sounds", "live"):
+        {"snake": snake, "ribbons": ribbons, "sounds": sounds, "live": live}[part]()

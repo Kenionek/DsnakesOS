@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Share a picture on DSnakes Social.   dsnakesos-share PICTURE | --screenshot"""
+"""Share a picture or a video on DSnakes Social.   dsnakesos-share FILE | --screenshot"""
 import os
 import subprocess
 import sys
@@ -8,6 +8,7 @@ import threading
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
 import dsnakes_account as account  # noqa: E402
+import dsnakes_film as film  # noqa: E402
 import dsnakes_network as network  # noqa: E402
 import dsnakes_ui as ui  # noqa: E402
 from PySide6.QtCore import QObject, QUrl, Property, Signal, Slot  # noqa: E402
@@ -54,6 +55,81 @@ class Share(QObject):
     done = Property(bool, lambda s: s._done, notify=changed)
 
 
+class Film(QObject):
+    """The same for a video, after you chose the part and the shape."""
+    changed = Signal()
+    told = Signal(str, float)
+    ended = Signal(str, bool)
+
+    def __init__(self, path):
+        super().__init__()
+        self._path, self._state, self._busy, self._done, self._far, self._work, self._gone = path, "", False, False, 0.0, [], False
+        try:
+            self._about = film.about(path)
+        except account.ApiError as e:
+            self._about, self._state = {"seconds": 0, "width": 16, "height": 9, "plain": False}, str(e)
+        self.told.connect(self._told)
+        self.ended.connect(self._ended)
+
+    def _told(self, what, far):
+        self._state, self._far = what, far
+        self.changed.emit()
+
+    def _ended(self, state, done):
+        self._state, self._done, self._busy = state, done, False
+        self.changed.emit()
+
+    @Slot(str, str, str, float, float, str)
+    def share(self, title, words, audience, begin, end, shape):
+        if self._busy or self._done or not title.strip() or shape not in film.SHAPES or audience not in ("friends", "public"):
+            return
+        self._busy, self._gone = True, False
+        self._told("Making it ready…", 0)
+        upright = shape != "wide" or self._about["height"] > self._about["width"]
+
+        def going(what):
+            def tell(far):
+                if self._gone:
+                    raise account.ApiError("Stopped. Nothing was shared.")
+                self.told.emit(what, far)
+            return tell
+
+        def work():
+            with tempfile.TemporaryDirectory(prefix="dsnakes-share-", dir="/var/tmp") as folder:
+                try:
+                    account.access_token()  # not signed in: say so before the long work
+                    ready, seconds = film.prepare(self._path, begin, end, shape, folder, going("Making it ready…"), self._work)
+                    picture = film.still(ready, min(1.0, seconds / 2), os.path.join(folder, "still.jpg"))
+                    asked = network.share_film(ready, picture, title.strip(), words, upright, seconds, audience, going("Sending…"))
+                    self.ended.emit("Shared!" if asked else "Shared with your friends. New accounts can post to everyone after their first day.", True)
+                except account.SignedOut:
+                    subprocess.Popen(["dsnakesos-account"], start_new_session=True)
+                    self.ended.emit("Sign in to your DSnakes account first, then press Share again.", False)
+                except account.ApiError as e:
+                    self.ended.emit("Stopped. Nothing was shared." if self._gone else "DSnakes doesn't let apps in yet, so this was not shared." if e.status == 403 and str(e).startswith("The DSnakes server") else str(e), False)
+        threading.Thread(target=work, daemon=True).start()
+
+    @Slot()
+    def stop(self):
+        self._gone = True
+        for one in self._work:
+            if one.poll() is None:
+                one.terminate()
+
+    @Slot()
+    def site(self):
+        subprocess.Popen(["xdg-open", "https://social.dsnakes.com/"], start_new_session=True)
+
+    source = Property(QUrl, lambda s: QUrl.fromLocalFile(s._path), constant=True)
+    name = Property(str, lambda s: os.path.splitext(os.path.basename(s._path))[0], constant=True)
+    about = Property("QVariant", lambda s: s._about, constant=True)
+    longest = Property(int, lambda s: film.longest(), constant=True)
+    state = Property(str, lambda s: s._state, notify=changed)
+    far = Property(float, lambda s: s._far, notify=changed)
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    done = Property(bool, lambda s: s._done, notify=changed)
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -61,6 +137,17 @@ def main():
         path = os.path.abspath(sys.argv[1])
         if not os.path.isfile(path):
             sys.exit(f"no such file: {path}")
+        if path.lower().endswith(film.KINDS):
+            made = []
+
+            def backend():
+                made.append(Film(path))
+                return made[0]
+            try:
+                return ui.show("dsnakesos-share", "ShareFilm.qml", "dsnakes-social", backend)
+            finally:
+                for one in made:
+                    one.stop()
         return ui.show("dsnakesos-share", "Share.qml", "dsnakes-social", lambda: Share(path))
     with tempfile.TemporaryDirectory(dir=os.environ.get("XDG_RUNTIME_DIR")) as folder:
         path = os.path.join(folder, "screenshot.png")

@@ -2,7 +2,7 @@
 """DSnakes Live: a small studio. Put your screen, camera, pictures and text in
 scenes, and go live on DSnakes Social or record.
 
-  dsnakesos-stream [mute|break|clip|record|scene NUMBER]
+  dsnakesos-stream [mute|break|clip|record|moment|scene NUMBER|sound NUMBER]
 The words work while the studio is open, also from a shortcut inside a game.
 The picture is made by stream-engine, a program of its own."""
 import json
@@ -18,6 +18,7 @@ import time
 sys.path.insert(0, "/usr/lib/dsnakesos")
 import dsnakes_account as account  # noqa: E402
 import dsnakes_line  # noqa: E402
+import dsnakes_show as show  # noqa: E402
 import dsnakes_network as network  # noqa: E402
 import dsnakes_studio as studio  # noqa: E402
 import dsnakes_ui as ui  # noqa: E402
@@ -34,6 +35,7 @@ TRIES = 10  # a short break in the internet: 10 times, 4 seconds apart
 QUALITIES = ("480p", "720p", "720p60", "1080p")
 GLIDE = 450
 CLIP = 30
+KBITS = {"480p": 1400, "720p": 2700, "720p60": 4000, "1080p": 4700}  # picture and sound, on the disk
 TEST = "DSNAKES_LIVE_TEST" in os.environ
 
 
@@ -106,6 +108,8 @@ class Live(QObject):
     pictured = Signal()
     arrived = Signal(str, object)  # from the network
     chatted = Signal(str, object)
+    toolsChanged = Signal()
+    finished = Signal()          # a stream ended
 
     def __init__(self):
         super().__init__()
@@ -116,17 +120,24 @@ class Live(QObject):
         self._stream = 0
         self._state = {"phase": "off", "signedIn": True, "problem": "", "ready": False, "viewers": 0, "kbits": 0, "health": "", "title": "", "kind": "gaming", "save": False, "canSave": False,
                        "quality": "720p", "away": False, "mic": True, "pc": True, "micLoud": 1.0, "pcLoud": 0.8, "micDevice": "", "clean": False, "canClean": False, "replay": False,
-                       "chip": "", "busy": False, "recording": False, "saved": "", "chat": False}
+                       "chip": "", "busy": False, "recording": False, "saved": "", "chat": False, "here": False, "room": 600, "winner": ""}
         try:
             with open(MEMORY, encoding="utf-8") as f:
                 old = json.load(f)
-            self._state.update({k: old[k] for k in ("mic", "pc", "clean", "replay") if isinstance(old.get(k), bool)})
+            self._state.update({k: old[k] for k in ("mic", "pc", "clean", "replay", "here") if isinstance(old.get(k), bool)})
             self._state.update({k: studio.number(old[k], 0, 1.5, 1) for k in ("micLoud", "pcLoud") if k in old})
             self._state["micDevice"] = str(old.get("micDevice") or "")[:200]
             if old.get("quality") in QUALITIES:
                 self._state["quality"] = old["quality"]
+            self._tools = show.clean(old.get("tools"))
         except (OSError, ValueError, TypeError, AttributeError):
-            pass
+            self._tools = show.clean({})
+        self._run = None        # the stream that runs now
+        self._report = {}        # and how the last one went
+        self._votes = {}         # poll: {who: number}
+        self._moments, self._marks = [], []  # what you marked, and which scene when: in seconds of the film
+        self._film = self._once = self._awaits = False  # "keep it on this PC": filming, still to begin, still being finished
+        self._drawnFor, self._loud, self._hints, self._play = "", 0.0, [], []
         found = studio.load()
         self._fresh = found is None  # the window offers a start
         self._studio = found or studio.template("empty")
@@ -228,6 +239,8 @@ class Live(QObject):
         s, kind, name = self._state, e["event"], e.get("name")
         if kind == "level":
             self._levels[name] = e["value"]
+            if name == "mic" and e["value"] > 0.03:
+                self._loud = time.monotonic()
             return self.levelChanged.emit()
         if kind == "placed":
             return self._placed(name, e)
@@ -246,15 +259,23 @@ class Live(QObject):
             s["chip"] = e["chip"]
         elif kind == "sending":
             s["kbits"] = e["kbits"]
+            if s["here"] and s["kbits"] and self._once and not s["recording"]:  # the first picture went out: from here on
+                self._film, self._once = True, False
+                self.record()
             s["health"] = "bad" if e["late"] > 2500 or e["sharp"] < 0.45 else "fair" if e["late"] > 900 or e["sharp"] < 0.85 else "good"
         elif kind == "cut":
             self._cut()
         elif kind == "recording":
             s["recording"], self._recorded = True, time.monotonic()
+            self._moments, self._marks = [m for m in self._moments if m["film"]][-20:], [(0, self._scene()["name"])]
+            self.toolsChanged.emit()
         elif kind == "saved":
             s["saved"] = e["path"]
             if e["what"] == "record":
                 s["recording"] = False
+                self._wrapped(e["path"])
+            elif self._run:
+                self._run.clips += 1
             text = "Your recording is in the Videos folder." if e["what"] == "record" else "The last seconds are in the Videos folder."
             self.message.emit(text)
             self._tip("folder-videos", text)
@@ -348,10 +369,20 @@ class Live(QObject):
                 self._left = TRIES
                 self._chat = []
                 self._chatDrawn()
+                self._run, self._votes, s["winner"] = show.Show(), {}, ""
                 if self._stream:
                     self._talk = Chat(self._stream, self.chatted.emit)
                     self._talk.start()
             s["viewers"] = max(0, value["viewers"] - (1 if s["chat"] else 0))  # reading the chat, we count as one
+            if self._run and s["phase"] == "live":
+                self._run.peak = max(self._run.peak, s["viewers"])
+            self._goals()
+        elif what == "piece":
+            if value:
+                s["saved"] = value
+                if self._run:
+                    self._run.clips += 1
+            self.message.emit("Your clip is in the Videos folder." if value else "This clip could not be made.")
         self.changed.emit()
         return None
 
@@ -381,6 +412,14 @@ class Live(QObject):
             self._again.start()
 
     def _stopped(self):
+        self._awaits = self._film and self._state["recording"]
+        if self._awaits:
+            self._tell("record_stop")
+        self._film = False
+        if self._run:
+            self._report, self._run = self._run.report(), None
+            self.toolsChanged.emit()
+            self.finished.emit()
         self._state.update(phase="off", viewers=0, kbits=0, health="", busy=False, chat=False)
         self._server = self._key = ""
         for timer in (self._again, self._look):
@@ -396,6 +435,7 @@ class Live(QObject):
         if s["phase"] != "off" or not title or kind not in network.LIVE_KINDS or not s["ready"]:
             return
         s.update(phase="starting", busy=True, problem="", title=title, kind=kind, save=save)
+        self._once = True
         self.changed.emit()
 
         def job():
@@ -432,8 +472,17 @@ class Live(QObject):
             m = what["message"]
             if any(c["id"] == m.get("id") for c in self._chat):
                 return
-            self._chat = [*self._chat[-199:], {"id": str(m.get("id") or "")[:40], "uuid": str(m.get("uuid") or ""), "name": str(m.get("displayName") or "")[:60], "text": " ".join(str(m.get("body") or "").split())[:300],
-                                               "mine": str(m.get("uuid")) == network.profile().get("id")}]
+            who, text = str(m.get("uuid") or ""), " ".join(str(m.get("body") or "").split())[:300]
+            mine = who == network.profile().get("id")
+            if not mine and show.blocked(self._tools, text):
+                return self.moderate(str(m.get("id") or "")[:40], who, 0)  # nobody has to read it, not even you
+            fresh = self._run.heard(who, str(m.get("displayName") or "")[:60], mine) if self._run else False
+            self._count(who, text)
+            answer = "" if mine or not self._run else self._run.answer(self._tools, text)
+            if answer:
+                self.say(answer)
+            self._chat = [*self._chat[-199:], {"id": str(m.get("id") or "")[:40], "uuid": str(m.get("uuid") or ""), "name": str(m.get("displayName") or "")[:60], "text": text, "fresh": fresh,
+                                               "mine": mine}]
         elif name == "live_chat:message_removed":
             self._chat = [c for c in self._chat if c["id"] != str(what.get("messageId"))]
         elif name == "live_chat:user_cleared":
@@ -497,7 +546,7 @@ class Live(QObject):
         """Another answer means: start it again."""
         s = self._studio["sources"][name]
         return [s["device"], s["shape"], s["mirror"]] if s["kind"] == "camera" else [s["kind"]] if s["kind"] == "screen" else \
-            [self._studio["theme"], *(s.get(k) for k in ("text", "style", "title", "logo", "file"))]
+            [self._studio["theme"], *(s.get(k) for k in ("text", "style", "title", "logo", "file", "option1", "option2", "option3", "option4", "count", "target", "have"))]
 
     def _apply(self, glide=0):
         """Makes the engine show the current scene, whatever it showed before."""
@@ -568,6 +617,7 @@ class Live(QObject):
         if self._scene(which) and which != self._studio["current"]:
             self._studio["current"] = which
             self._done()
+            self._mark()
 
     @Slot()
     def addScene(self):
@@ -665,6 +715,7 @@ class Live(QObject):
             back = self._scene(self._before)
             self._studio["current"] = (back or next((s for s in self._studio["scenes"] if s["role"] != "break"), self._scene()))["id"]
         self._done()
+        self._mark()
 
     # --- what is in the picture
     def _put(self, kind, x, y, w, **more):
@@ -757,6 +808,8 @@ class Live(QObject):
                 "backdrop": lambda: self._put("backdrop", 0, 0, 1, title="", logo=False),
                 "countdown": lambda: self._put("countdown", 0.36, 0.7, 0.28, minutes=5),
                 "clock": lambda: self._put("clock", 0.84, 0.03, 0.14),
+                "poll": lambda: self._put("poll", 0.66, 0.06, 0.31, text=tr("What shall we play?"), option1=tr("Yes"), option2=tr("No")),
+                "goal": lambda: self._put("goal", 0.03, 0.05, 0.34, text=tr("Viewers"), target=10),
                 "chat": lambda: self._put("chat", 0.72, 0.1, 0.26)}.get(kind, str)()
 
     @Slot(str, float, float, float)
@@ -843,6 +896,7 @@ class Live(QObject):
             self._drawn[name] = self._words(name)
         image = QImage(os.path.join(studio.PICTURES, s["file"])) if kind == "picture" else studio.draw_text(s["text"] or " ", s["style"], theme) if kind == "text" else \
             studio.draw_backdrop(s["title"], s["logo"], theme) if kind == "backdrop" else studio.draw_chat(self._chat or ([] if self._state["phase"] != "off" else self._example()), theme) if kind == "chat" else \
+            studio.draw_poll(s["text"], studio.options(s), self._tally(name), theme) if kind == "poll" else studio.draw_goal(s["text"], self._have(s), s["target"], theme) if kind == "goal" else \
             studio.draw_numbers(self._drawn[name], theme)
         if image.isNull():
             return self._gone(name, None)
@@ -868,7 +922,19 @@ class Live(QObject):
                         at = scenes.index(self._scene()) + 1
                         if at < len(scenes):
                             self.scene(scenes[at]["id"])
-        if self._state["phase"] != "off" or self._state["recording"]:
+        s = self._state
+        line = self._run.due(self._tools) if self._run and s["chat"] else ""
+        if line:
+            self.say(line)
+        s["room"] = round(show.room(self._folderOfFilms(), KBITS[s["quality"]]))
+        if s["recording"] and s["room"] < 1:
+            self._tell("record_stop")
+            self.message.emit("The disk is almost full, so the recording stopped. Your video is safe.")
+        hints = self._look_over() if s["phase"] == "off" else []
+        if hints != self._hints:
+            self._hints = hints
+            self.toolsChanged.emit()
+        if s["phase"] != "off" or s["recording"]:
             self.changed.emit()
 
     # --- sound, quality, recording
@@ -909,9 +975,12 @@ class Live(QObject):
                 self._tell("replay", on=True)
             self._remember()
 
-    def _film(self, what):
-        folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MoviesLocation) or os.path.expanduser("~")
-        folder = os.path.join(folder, "DSnakes Live")
+    @staticmethod
+    def _folderOfFilms():
+        return os.path.join(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MoviesLocation) or os.path.expanduser("~"), "DSnakes Live")
+
+    def _newFilm(self, what):
+        folder = self._folderOfFilms()
         os.makedirs(folder, exist_ok=True)
         return os.path.join(folder, f"{tr(what)} {time.strftime('%Y-%m-%d %H.%M.%S')}.mp4")
 
@@ -920,7 +989,7 @@ class Live(QObject):
         if self._state["recording"]:
             self._tell("record_stop")
         elif self._state["ready"]:
-            self._tell("record", path=self._film("Recording"))
+            self._tell("record", path=self._newFilm("Stream" if self._film else "Recording"))
 
     @Slot(bool)
     def replay(self, on):
@@ -935,7 +1004,7 @@ class Live(QObject):
             self.replay(True)
             self.message.emit("From now on the last 30 seconds are kept. Press Clip again when something happens.")
         else:
-            self._tell("clip", path=self._film("Clip"), seconds=CLIP)
+            self._tell("clip", path=self._newFilm("Clip"), seconds=CLIP)
 
     @Slot()
     def showIt(self):
@@ -943,8 +1012,149 @@ class Live(QObject):
             subprocess.Popen(["dolphin", "--select", self._state["saved"]], start_new_session=True)
 
     def _remember(self):
-        account._write_private(MEMORY, json.dumps({k: self._state[k] for k in ("mic", "pc", "micLoud", "pcLoud", "micDevice", "clean", "replay", "quality")}))
+        account._write_private(MEMORY, json.dumps({k: self._state[k] for k in ("mic", "pc", "micLoud", "pcLoud", "micDevice", "clean", "replay", "quality", "here")} | {"tools": self._tools}))
         self.changed.emit()
+
+    # --- what helps a streamer
+    @Slot(bool)
+    def here(self, on):
+        """Keep the whole stream as a video on this PC."""
+        self._state["here"] = on
+        if on and self._state["phase"] == "live" and not self._state["recording"]:
+            self._film = True
+            self.record()
+        elif not on and self._film:
+            self._film = False
+            if self._state["recording"]:
+                self._tell("record_stop")
+        self._remember()
+
+    def _mark(self):
+        if self._state["recording"]:
+            self._marks.append((time.monotonic() - self._recorded, self._scene()["name"]))
+
+    @Slot()
+    def moment(self):
+        """Something worth finding back later."""
+        if not self._state["recording"]:
+            return self.message.emit("Moments are places in a recording. Press Record first, or keep your streams on this PC.")
+        at = time.monotonic() - self._recorded
+        self._moments = [*self._moments, {"at": at, "time": show.clock(at), "film": ""}]
+        self._marks.append((at, tr("Moment") + f" {len(self._moments)}"))
+        self.toolsChanged.emit()
+        self._tip("bookmark-new", "Moment marked")
+        return self.message.emit("Moment marked. After the recording you can make a clip of it.")
+
+    def _wrapped(self, film):
+        """The recording is ready: its moments can be cut out, and are in a small text file."""
+        self._film = False
+        self._moments = [{**m, "film": m["film"] or film} for m in self._moments]
+        if self._awaits:
+            self._report["film"], self._awaits = film, False
+        words = show.chapters(self._marks)
+        if words.count("\n") > 1:
+            with open(os.path.splitext(film)[0] + ".txt", "w", encoding="utf-8") as f:
+                f.write(words)
+        self.toolsChanged.emit()
+
+    @Slot(int)
+    def cut(self, which):
+        if 0 <= which < len(self._moments) and self._moments[which]["film"]:
+            m, to = self._moments[which], self._newFilm("Clip")
+            self._work("piece", lambda: show.cut(m["film"], m["at"], to))
+
+    @Slot(str)
+    def share(self, path):
+        path = path or self._state["saved"]
+        if path:
+            subprocess.Popen(["dsnakesos-share", path], start_new_session=True)
+
+    def _count(self, who, text):
+        """A number in the chat is a vote; who votes again, changes it."""
+        for name, s in self._studio["sources"].items():
+            if s["kind"] == "poll" and name in self._on:
+                n = show.vote(text, len(studio.options(s)))
+                if n and self._votes.setdefault(name, {}).get(who) != n:
+                    self._votes[name][who] = n
+                    self._draw(name)
+        self._goals()
+
+    def _tally(self, name):
+        given = list(self._votes.get(name, {}).values())
+        return [given.count(n + 1) for n in range(len(studio.options(self._studio["sources"][name])))]
+
+    def _have(self, s):
+        return s["have"] if s["count"] == "hand" else 0 if not self._run else self._state["viewers"] if s["count"] == "viewers" else self._run.messages
+
+    def _goals(self):
+        for name in list(self._on):
+            s = self._studio["sources"].get(name, {})
+            if s.get("kind") == "goal" and self._drawn.get(name) != (have := self._have(s)):
+                self._drawn[name] = have
+                self._draw(name)
+
+    @Slot(str)
+    def voteAgain(self, name):
+        self._votes.pop(name, None)
+        self._draw(name)
+
+    @Slot()
+    def winner(self):
+        """Somebody who wrote in the chat, by chance; not the same one twice in a row."""
+        self._drawnFor, name = self._run.draw(self._drawnFor) if self._run else ("", "")
+        self._state["winner"] = name
+        if not name:
+            self.message.emit("Nobody wrote in the chat yet.")
+        self.changed.emit()
+
+    @Slot(str, "QVariant")
+    def tool(self, key, value):
+        """An answer, the line that comes back, or the blocked words."""
+        if key in self._tools:
+            value = value.toVariant() if hasattr(value, "toVariant") else value
+            self._tools = show.clean({**self._tools, key: value})
+            self._remember()
+            self.toolsChanged.emit()
+
+    @Slot(QUrl)
+    def addSound(self, url):
+        self.tool("sounds", [*self._tools["sounds"], url.toLocalFile()])
+
+    def _board(self):
+        return [{"name": tr(name), "path": os.path.join(show.SOUNDS, file + ".oga"), "own": False} for file, name in show.OURS] + \
+               [{"name": os.path.splitext(os.path.basename(p))[0][:24], "path": p, "own": True} for p in self._tools["sounds"]]
+
+    @Slot(int)
+    def play(self, which):
+        """Through the PC, so you hear it and your viewers too."""
+        self._play = [p for p in self._play if p.poll() is None]
+        board = self._board()
+        if 0 <= which < len(board) and len(self._play) < 4:
+            self._play.append(subprocess.Popen(["pw-play", board[which]["path"]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+
+    @Slot()
+    def hush_all(self):
+        for p in self._play:
+            p.terminate()
+
+    def _look_over(self):
+        """What people often forget before they go live."""
+        s, out = self._state, []
+        if not s["mic"]:
+            out.append("Your microphone is off.")
+        elif s["ready"] and time.monotonic() - self._loud > 20:
+            out.append("Nothing is heard from your microphone. Say something.")
+        if not s["pc"]:
+            out.append("Viewers won't hear the game or the PC.")
+        for i in self._scene()["items"]:
+            source = self._studio["sources"][i["source"]]
+            if source["off"]:
+                out.append("The camera in this scene is off." if source["kind"] == "camera" else "The screen in this scene is off.")
+        if s["here"] and s["room"] < 60:
+            out.append("There is little space on the disk for the video.")
+        if show.on_battery():
+            out.append("This laptop runs on its battery.")
+        return list(dict.fromkeys(out))
 
     # --- from a shortcut, also in the middle of a game
     def _tip(self, icon, text):
@@ -978,6 +1188,10 @@ class Live(QObject):
             self.record()
         elif what == "scene" and len(words) > 1 and words[1].isdigit() and 0 < int(words[1]) <= len(self._studio["scenes"]):
             self.scene(self._studio["scenes"][int(words[1]) - 1]["id"])
+        elif what == "moment":
+            self.moment()
+        elif what == "sound" and len(words) > 1 and words[1].isdigit():
+            self.play(int(words[1]) - 1)
         elif what == "open":
             self.raised.emit()
 
@@ -994,6 +1208,7 @@ class Live(QObject):
     def close(self):
         """The window closes: end the stream here and on Social."""
         self._door.close()
+        self.hush_all()
         if self._keep.isActive():
             studio.save(self._studio)
         if self._state["phase"] != "off":
@@ -1047,6 +1262,11 @@ class Live(QObject):
     chat = Property("QVariant", lambda s: s._chat, notify=chatChanged)
     cameras = Property("QVariant", lambda s: s._cameras, notify=devicesChanged)
     mics = Property("QVariant", lambda s: s._mics, notify=devicesChanged)
+    tools = Property("QVariant", lambda s: s._tools, notify=toolsChanged)
+    board = Property("QVariant", _board, notify=toolsChanged)
+    moments = Property("QVariant", lambda s: s._moments, notify=toolsChanged)
+    report = Property("QVariant", lambda s: s._report, notify=toolsChanged)
+    hints = Property("QVariant", lambda s: s._hints, notify=toolsChanged)
 
 
 def ask_open(words):

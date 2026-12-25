@@ -343,11 +343,26 @@ def prepare(path):
     return "picture.jpg", "image/jpeg", encode(image.scaled(2048, 2048, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation), "JPG", 80)
 
 
+def _put(kind, upload):
+    """Sends a file. The answer has only its path; posts and videos want the full address."""
+    return urljoin("https://social.dsnakes.com/", account.call("POST", f"/uploads/{kind}", api=account.SOCIAL, upload=upload)["url"])
+
+
 def share(path, text, audience):
     """Returns True when shared as asked; False when the server showed it to
     friends only, which it does for accounts on their first day."""
-    url = account.call("POST", "/uploads/post", api=account.SOCIAL, upload=prepare(path))["url"]
+    url = _put("post", prepare(path))
     done = account.call("POST", "/posts", {"body": text, "imageUrl": url, "audience": audience}, account.SOCIAL)
+    return not (audience == "public" and (done.get("limitedReach") or done.get("audience") == "friends"))
+
+
+def share_film(film, picture, title, words, short, seconds, audience, told):
+    """Like share(), for a video: into Videos or Shorts on Social."""
+    cover = _put("post", prepare(picture)) if picture else ""
+    with open(film, "rb") as f:
+        url = _put("video", ("video.mp4", "video/mp4", f.read(), told))
+    done = account.call("POST", "/videos", {"type": "short" if short else "longform", "videoUrl": url, "title": title[:128], "description": words[:2000], "durationSeconds": max(1, round(seconds)),
+                                            "audience": audience, **({"thumbnailUrl": cover} if cover else {})}, account.SOCIAL)
     return not (audience == "public" and (done.get("limitedReach") or done.get("audience") == "friends"))
 
 

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Service
-MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;video/mp4;video/webm;video/x-matroska;video/quicktime;
 Actions=share;
 X-KDE-Priority=TopLevel
 

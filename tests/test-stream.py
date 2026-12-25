@@ -45,8 +45,9 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 
 class S:
-    stream, asked, socket, port = None, [], [], 0
+    stream, asked, socket, port = None, [], [], 1936
     said = threading.Event()
+    sent, posted = {}, []
     adult = {"id": 9, "slug_suffix": "vadult", "title": "Not for everyone", "video_url": "/uploads/videos/9.mp4", "is_mature": 1}
 
 
@@ -74,9 +75,10 @@ class Server(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def handle_any(self):
-        raw = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+        content = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        raw = content.decode(errors="replace")
         path, _, query = self.path.partition("?")
-        S.asked.append((self.command, self.path, raw))
+        S.asked.append((self.command, self.path, raw if len(content) < 20000 else ""))
         assert self.headers["User-Agent"].startswith("DsnakesOS/"), self.path
         if path == "/socket.io/":
             if "sid=" not in query:
@@ -104,6 +106,16 @@ class Server(http.server.BaseHTTPRequestHandler):
         if path.endswith("/chat/moderate"):
             assert signed
             return self.reply({"ok": True})
+        if path in ("/uploads/video", "/uploads/post") and self.command == "POST":
+            assert signed
+            S.sent[path] = content[content.index(b"\r\n\r\n") + 4:content.rindex(b"\r\n--")]
+            return self.reply({"url": "/uploads/videos/new.mp4" if path == "/uploads/video" else "/uploads/posts/new.jpg"}, 201)
+        if path == "/videos" and self.command == "POST":
+            assert signed
+            S.posted.append(asked := json.loads(raw))
+            if not asked["videoUrl"].startswith("https://social.dsnakes.com/uploads/videos/") or not asked["thumbnailUrl"].startswith("https://social.dsnakes.com/uploads/posts/"):
+                return self.reply({"error": "Invalid value"}, 400)
+            return self.reply({"id": 77}, 201)
         assert not signed, "public pages are asked without your account: " + path
         if path == "/videos":
             return self.reply({"videos": [video(7)], "next": None} if "next=" in query else {"videos": [S.adult, *(video(n) for n in range(1, 7)), video(8, video_url="https://evil.example/8.mp4")], "next": "p2"})
@@ -193,7 +205,7 @@ def shot(win, name):
 
 
 def quiet(win):
-    bad = [w for w in win.keep[2] if "icon" not in w and "Dialogs" not in w and "Multimedia" not in w and "Player.qml" not in w]
+    bad = [w for w in win.keep[2] if "icon" not in w and "Dialogs" not in w and "Multimedia" not in w and "Player.qml" not in w and "FilmPreview.qml" not in w]
     assert not bad, bad
 
 
@@ -394,7 +406,6 @@ def studio():
 
 
 def stream():
-    S.port = 1936
     for file in ("studio.json", "live.json"):
         (tmp / "config/dsnakesos" / file).unlink(missing_ok=True)
     cache = tmp / "cache/dsnakesos"
@@ -407,7 +418,29 @@ def stream():
     live.addScreen()
     until(lambda: all(i["shown"] for i in live.items.values()), why="the screen")
     live.addCard("chat")
+    until(lambda: "Nothing is heard" not in " ".join(live.hints), why="hearing the microphone")
+    live.sound("mic", False, 1)
+    until(lambda: "Your microphone is off." in live.hints, why="a warning before going live")
+    live.sound("mic", True, 1)
+    # Extras: an answer by itself, blocked words, a poll and a goal
+    press(win, "tab-tools")
+    press(win, "word")
+    type_in(win, "!rules")
+    press(win, "answer")
+    type_in(win, "Be nice")
+    press(win, "add-answer")
+    live.tool("blocked", "badword, very bad")
+    assert live.tools["replies"] == [{"word": "!rules", "text": "Be nice"}], live.tools
+    press(win, "sound-0")
+    until(lambda: "ring" in (tmp / "log").read_text(), why="a sound")
+    shot(win, "live-extras")
+    poll = live.addCard("poll")
+    goal = live.addCard("goal")
+    live.change(goal, "count", "messages")
+    live.change(goal, "target", 4)
     press(win, "tab-stream")
+    live.here(True)
+    assert live.state["here"] and not live.state["recording"], "films only while you are live"
     press(win, "title")
     QTest.keyClick(win, Qt.Key.Key_End)
     type_in(win, " with friends")
@@ -440,23 +473,30 @@ def stream():
     type_in(win, "Hi Kim")
     QTest.keyClick(win, Qt.Key.Key_Return)
     until(lambda: any(a[2] == '42/live,["live_chat:send", {"streamId": 31, "body": "Hi Kim"}]' for a in S.asked), why="answering")
+    S.socket.append("\x1e".join([says(5, "Kim", "1"), says(6, "Sam", "2"), says(7, "Kim", "2!"), says(8, "Lee", "7"), says(9, "Lee", "this is VERY bad."), says(10, "Lee", "what are the !rules?")]))
+    until(lambda: any(a[2] == '42/live,["live_chat:send", {"streamId": 31, "body": "Be nice"}]' for a in S.asked), why="an answer by itself")
+    until(lambda: any('"remove_message"' in a[2] and '"m9-x"' in a[2] for a in S.asked), why="removing a blocked word")
+    assert live._tally(poll) == [0, 2] and not any("VERY" in m["text"] for m in live.chat), (live._votes, live.chat)
+    assert [m["fresh"] for m in live.chat if m["name"] == "Kim"] == [True, False, False]
+    press(win, "tab-tools")
+    press(win, "winner")
+    first = live.state["winner"]
+    press(win, "winner")
+    assert {first, live.state["winner"]} <= {"Kim", "Sam", "Lee", "Troll"} and first != live.state["winner"]
+    press(win, "tab-chat")
+    time.sleep(0.5)
     shot(win, "live-chat")
 
-    # Recording and a clip, next to the stream
+    # The whole stream is kept by itself; a clip and a marked moment next to it
+    until(lambda: live.state["recording"], why="keeping the stream on this PC")
     press(win, "clip")
     assert live.state["replay"]
-    press(win, "record")
-    until(lambda: live.state["recording"] and live.recorded >= 4, 10, "recording")
+    live.moment()
+    until(lambda: live.recorded >= 4, 10, "recording")
     press(win, "clip")
     films = tmp / "home/Videos/DSnakes Live"
     until(lambda: any(films.glob("Clip *.mp4")), why="a clip")
-    press(win, "record")
-    until(lambda: not live.state["recording"], why="the end of the recording")
-    time.sleep(0.3)
-    for film in films.iterdir():
-        kinds = probe(film)
-        assert kinds[0].startswith("h264,1280,720") and kinds[1].startswith("aac"), (film, kinds)
-    assert len(list(films.iterdir())) == 2 and live.state["phase"] == "live"
+    assert live.state["recording"] and live.state["phase"] == "live" and live.moments[0]["film"] == ""
 
     command = Path(f"/proc/{live._engine.pid}/cmdline").read_bytes() + Path(f"/proc/{live._engine.pid}/environ").read_bytes()
     assert KEY.encode() not in command, "the key can be read by other programs"
@@ -476,6 +516,19 @@ def stream():
     until(lambda: any(a[:2] == ("POST", "/api/v1/live/me/end") for a in S.asked), why="telling DSnakes it ended")
     until(lambda: any(a[2] == "41/live,\x1e1" for a in S.asked), why="leaving the chat")
     assert live.state["phase"] == "off"
+    until(lambda: live.report["film"], why="the end of the film")
+    report = live.report
+    assert report["peak"] in (2, 3) and report["people"] == 4 and report["messages"] == 9 and report["clips"] == 1 and report["seconds"] > 5, report
+    shot(win, "live-after")
+    clips = set(films.glob("Clip *.mp4"))
+    time.sleep(1)  # another second, another name
+    press(win, "cut-0")
+    until(lambda: set(films.glob("Clip *.mp4")) - clips, why="a clip of the marked moment")
+    time.sleep(0.4)
+    assert len(list(films.glob("Stream *.mp4"))) == 1, list(films.iterdir())
+    for film in films.glob("*.mp4"):
+        kinds = probe(film)
+        assert kinds[0].startswith("h264,1280,720") and kinds[1].startswith("aac"), (film, kinds)
     kinds = probe(got)
     assert kinds[0].startswith("h264,1280,720,0") and kinds[1].startswith("aac,48000"), kinds
     quiet(win)
@@ -514,6 +567,17 @@ def calls():
 
 
 def small():
+    import dsnakes_show as show
+    assert [show.vote(t, 3) for t in ("1", " !2 ", "3!", "4", "0", "11", "1 or 2", "")] == [1, 2, 3, 0, 0, 0, 0, 0]
+    assert show.chapters([(0, "Soon"), (4, "Game"), (70, "Moment 1"), (3700, "Break")]) == "0:00 Game\n1:10 Moment 1\n1:01:40 Break\n"
+    tools = show.clean({"blocked": "ass, , two words", "replies": [{"word": "!a", "text": "b"}, {"word": ""}, 5], "every": 3, "sounds": ["x.wav", "/a.wav"]})
+    assert tools["replies"] == [{"word": "!a", "text": "b"}] and tools["every"] == 15 and tools["sounds"] == ["/a.wav"]
+    assert show.blocked(tools, "What an ASS!") and show.blocked(tools, "Two words") and not show.blocked(tools, "class") and not show.blocked(show.clean({}), "x")
+    one = show.Show()
+    assert one.draw() == ("", "") and one.heard("k", "Kim", False) and not one.heard("k", "Kim", False) and not one.heard("me", "Me", True)
+    assert one.answer(tools, "say !a please") == "b" and one.answer(tools, "!a") == "", "not twice right after each other"
+    one.said -= 3600
+    assert one.due({**tools, "say": "Hi"}) == "Hi" and one.due({**tools, "say": "Hi"}) == ""
     words = "first\nsecond <b>\n\nthird"
     S_body, GUIDE["body"] = GUIDE["body"], words
     assert network.read_tutorial("t4abc", "en")["body"] == "<p>first<br>second &lt;b&gt;</p><p>third</p>"
@@ -522,7 +586,80 @@ def small():
         assert network.uploaded(bad) == "", bad
 
 
-parts = {"small": small, "watch": watch, "calls": calls, "studio": studio, "stream": stream}
+def clip():
+    """Sharing a video: a part, upright, small enough, without hidden notes."""
+    import dsnakes_account as account
+    import dsnakes_film as film
+    movie, tall, odd = tmp / "My clip.mkv", tmp / "tall.mp4", tmp / "no film.mp4"
+    make = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i"]
+    sound = ["-f", "lavfi", "-i", "sine=440", "-metadata", "comment=+52.1+4.9/", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac"]
+    subprocess.run([*make, "testsrc2=s=1280x720:r=30", *sound, "-t", "12", str(movie)], check=True)
+    subprocess.run([*make, "testsrc2=s=360x640:r=30", *sound, "-t", "3", str(tall)], check=True)
+    odd.write_text("hello")
+    try:
+        film.about(str(odd))
+        raise AssertionError("that is no video")
+    except account.ApiError:
+        pass
+    out = tmp / "out"
+    out.mkdir()
+    ready, seconds = film.prepare(str(tall), 0, 0, "wide", str(out))
+    assert ready.endswith("same.mp4") and 2.8 < seconds < 3.2, "nothing to change"
+    assert b"+52.1" in tall.read_bytes() and b"+52.1" not in Path(ready).read_bytes(), "where it was made stays private"
+    try:
+        film.prepare(str(movie), 5, 5.1, "wide", str(out))
+        raise AssertionError("too short")
+    except account.ApiError:
+        pass
+    before, after = film.orders({"width": 1920, "height": 1080}, 0, film.longest(), "wide")
+    rate = int(after[after.index("-maxrate") + 1][:-1])
+    assert (rate + 128) * film.longest() * 1000 / 8 <= film.MOST and rate > 700, rate
+
+    module = program("dsnakesos-share")
+    backend = module.Film(str(movie))
+    win = window(backend, "ShareFilm.qml")
+    assert backend.about["width"] == 1280 and 11.8 < backend.about["seconds"] < 12.3, backend.about
+    slider = part(win, "part")
+    wait(0.3)
+    end = slider.mapToScene(slider.boundingRect().topRight()).toPoint()
+    QTest.mousePress(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end + QPoint(-12, 12))
+    for x in (-60, -200, int(-slider.width() / 2)):
+        QTest.mouseMove(win, end + QPoint(x, 12), 20)
+    QTest.mouseRelease(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end + QPoint(int(-slider.width() / 2), 12))
+    assert 5.5 < win.property("end") < 6.5 and win.property("begin") == 0, (win.property("begin"), win.property("end"))
+    press(win, "shape-whole")
+    press(win, "title")
+    type_in(win, "What a jump")
+    press(win, "everyone")
+    shot(win, "share-film")
+    press(win, "send")
+    seen = []
+    until(lambda: seen.append(backend.state) or backend.done or (backend.state and not backend.busy), 40, "sharing")
+    assert backend.done, backend.state
+    assert S.posted == [{"type": "short", "videoUrl": "https://social.dsnakes.com/uploads/videos/new.mp4", "title": "What a jump", "description": "", "durationSeconds": 6, "audience": "public", "thumbnailUrl": "https://social.dsnakes.com/uploads/posts/new.jpg"}], S.posted
+    got = tmp / "got.mp4"
+    got.write_bytes(S.sent["/uploads/video"])
+    kinds = probe(got)
+    assert kinds[0].startswith("h264,1080,1920") and kinds[1].startswith("aac"), kinds
+    assert 5.4 < film.about(str(got))["seconds"] < 6.6 and len(S.sent["/uploads/post"]) > 1000
+    if SHOTS:
+        film.still(str(got), 1, str(SHOTS / "share-upright.jpg"))
+    shot(win, "share-film-done")
+    quiet(win)
+    win.close()
+    # Stopping: nothing arrives
+    S.posted.clear()
+    other = module.Film(str(movie))
+    other.share("Stop", "", "friends", 0.0, 12.0, "middle")
+    until(lambda: other._work, why="the work to begin")
+    other.stop()
+    until(lambda: not other.busy, why="stopping")
+    assert not other.done and other.state.startswith("Stopped") and not S.posted, other.state
+    assert not [p for p in Path("/var/tmp").glob("dsnakes-share-*")], "left something behind"
+    print("ok   sharing a video: a part, upright, private notes out, stopping")
+
+
+parts = {"small": small, "clip": clip, "watch": watch, "calls": calls, "studio": studio, "stream": stream}
 try:
     for job in os.environ.get("PARTS", " ".join(parts)).split():
         parts[job]()

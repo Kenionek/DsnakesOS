@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=My Games
+Name[nl]=Mijn spellen
+Name[pl]=Moje gry
+Comment=All your games from Steam, Epic, GOG, Lutris and DSnakes in one window
+Exec=dsnakesos-games
+Icon=dsnakes-mygames
+Categories=Game;
+Keywords=dsnakes;games;library;steam;epic;gog;heroic;lutris;play;
+StartupNotify=true
+StartupWMClass=dsnakesos-games

@@ -12,7 +12,7 @@ options=(!strip !debug)
 
 package_dsnakesos-settings() {
     pkgdesc="DsnakesOS desktop, DSnakes Network defaults and tools"
-    depends=(acl cachyos-kde-settings cachyos-hooks gst-plugin-pipewire gst-plugins-bad gst-plugins-base
+    depends=(acl cachyos-kde-settings cachyos-hooks ffmpeg gst-plugin-pipewire gst-plugins-bad gst-plugins-base
              gst-plugins-good gst-plugins-ugly gstreamer inter-font kdialog konsole pyside6 qt6-multimedia
              qt6-multimedia-ffmpeg ocean-sound-theme libnotify libsecret pacman-contrib polkit
              plasma-systemmonitor python python-dbus python-gobject rsync xdg-user-dirs xdg-utils)

@@ -133,6 +133,14 @@ def symbol(kind, top, bottom, size=1024):
         for r in (24, 39):
             for start in (-48, 132):
                 d.arc(box(50 - r, 50 - r, 50 + r, 50 + r), start, start + 96, fill=255, width=round(7.5 * k))
+    elif kind == "gamepad":
+        d.rounded_rectangle(box(10, 30, 90, 66), 18 * k, fill=255)
+        d.ellipse(box(8, 42, 36, 82), fill=255)
+        d.ellipse(box(64, 42, 92, 82), fill=255)
+        d.rectangle(box(22, 44, 40, 50), fill=0)
+        d.rectangle(box(28, 38, 34, 56), fill=0)
+        d.ellipse(box(62, 47, 70, 55), fill=0)
+        d.ellipse(box(73, 39, 81, 47), fill=0)
     elif kind == "family":  # a grown-up and a child
         d.ellipse(box(22, 14, 50, 42), fill=255)
         d.pieslice(box(9, 47, 63, 123), 180, 360, fill=255)
@@ -230,6 +238,7 @@ def main():
              "dsnakes-live": symbol("live", (236, 72, 153), (176, 38, 190)),
              "dsnakes-tutorials": symbol("book", (48, 176, 199), (22, 124, 168)),
              "dsnakes-friends": symbol("friends", (72, 190, 92), (34, 140, 62)),
+             "dsnakes-mygames": symbol("gamepad", (104, 116, 255), (150, 60, 220)),
              "dsnakes-gamemode": symbol("bolt", (150, 110, 255), (108, 70, 226))}
     for name, art in icons.items():
         side = max(art.size)

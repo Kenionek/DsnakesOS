@@ -42,6 +42,21 @@ Open Start and click your name to sign in. Then:
 
 **Record and Clip.** **Record** makes a video, also while you are live. **Clip** saves the last 30 seconds; the first press switches it on. Both are in your Videos folder, under DSnakes Live.
 
+**Keep your streams.** Switch on **Also keep it as a video on this PC** under **Stream**. The whole stream is then saved while you are live, even when your internet drops. It says how many hours still fit on your disk.
+
+**Moments.** Did something good happen? Press **Mark this moment**. Afterwards one click makes a clip of it. Next to the video is a small text file with your scenes and moments, ready for the description on YouTube.
+
+**Extras.**
+
+- **Sounds** such as applause and a drum roll, and your own. Your viewers hear them when the sound of the PC is on.
+- **Pick a winner** among the people who wrote in the chat.
+- **Answers by itself:** somebody writes `!rules`, and your answer comes at once.
+- **Say this now and then:** a line that comes back every 10 to 60 minutes, only when people are chatting.
+- **Words you don't want in your chat:** messages with them are removed at once.
+- **Poll** and **Goal**, under Add: viewers vote with a number in the chat, and everybody sees the result.
+
+Before you start, **Stream** shows what you may have forgotten, such as a microphone that is off. Afterwards you see how it went.
+
 In the middle of a game:
 
 | Keys | What happens |
@@ -49,11 +64,22 @@ In the middle of a game:
 | Win+Shift+M | Microphone on or off |
 | Win+Shift+B | Take a break and come back |
 | Win+Shift+C | Save a clip |
+| Win+Shift+K | Mark this moment |
 
 - **Take a break** hides everything and turns off the sound until you're back.
 - If your internet drops for a moment, it connects again by itself. If it is slow, the picture gets less sharp instead of stopping.
 - If it still stutters, choose the **Light** quality. An upload of 4 Mbit/s is enough for **Good**.
 - Prefer OBS? It works too: DSnakes Social has the address and your key under Go Live.
+
+## Sharing a video
+
+Right-click a video in the file manager and choose **Share on DSnakes Social**, or press **Share it** in DSnakes Live.
+
+1. Drag the ends of the bar to keep only the best part.
+2. Choose the shape: wide for Videos, or upright for Shorts. Upright can show only the middle, or the whole picture with soft edges.
+3. Give it a title, choose **Friends** or **Everyone**, and press **Share**.
+
+One video can be about 11 minutes long. Where and with what it was made is taken out first.
 
 ## Calls
 

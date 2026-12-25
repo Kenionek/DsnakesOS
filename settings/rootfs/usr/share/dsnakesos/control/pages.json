@@ -622,6 +622,16 @@
     "words": "steam proton lutris heroic"
    },
    {
+    "title": "My Games",
+    "text": "Everything you can play on this PC in one window",
+    "icon": "dsnakes-mygames",
+    "run": [
+     "dsnakesos-games"
+    ],
+    "button": "Open",
+    "words": "steam epic gog heroic lutris library play start"
+   },
+   {
     "title": "Game Mode",
     "text": "Full speed, no pop-ups, no screen lock and no night light, until you turn it off. Also with Meta+Shift+G",
     "icon": "dsnakes-gamemode",

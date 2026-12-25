@@ -1,0 +1,109 @@
+#!/usr/bin/python3
+"""My Games: everything you can play on this PC in one window."""
+import os
+import subprocess
+import sys
+import threading
+import time
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_games as games  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, QUrl, Property, Signal, Slot  # noqa: E402
+
+
+class Games(QObject):
+    changed = Signal()
+    found = Signal("QVariant")
+    message = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self._kept, self._all, self._busy, self._mode = games.memory(), [], False, False
+        self.found.connect(self._found)
+        self.load()
+
+    def _found(self, value):
+        self._all, self._mode = value
+        self._busy = False
+        self.changed.emit()
+
+    @Slot()
+    def load(self):
+        if self._busy:
+            return
+        self._busy = True
+
+        def work():
+            on = subprocess.run(["systemctl", "--user", "is-active", "--quiet", "dsnakesos-gamemode.service"], check=False).returncode == 0
+            self.found.emit([games.everything(self._kept), on])
+        threading.Thread(target=work, daemon=True).start()
+
+    def _list(self):
+        likes, away = set(self._kept["favourites"]), set(self._kept["hidden"])
+        return [{**{k: g[k] for k in ("id", "name", "from", "icon", "last", "minutes")}, "picture": QUrl.fromLocalFile(g["picture"]).toString() if g["picture"] else "", "days": games.ago(g["last"]),
+                 "liked": g["id"] in likes, "hidden": g["id"] in away, "own": g["id"].startswith("own:")} for g in self._all]
+
+    @Slot(str)
+    def play(self, which):
+        g = next((g for g in self._all if g["id"] == which), None)
+        if not g:
+            return
+        try:
+            subprocess.Popen(g["run"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            return self.message.emit("This game can't be started. Is its launcher still installed?")
+        g["last"] = self._kept["played"][which] = int(time.time())
+        games.remember(self._kept)
+        self.message.emit("Starting…")
+        return self.changed.emit()
+
+    def _switch(self, what, which):
+        kept = self._kept[what]
+        kept.remove(which) if which in kept else kept.append(which)
+        games.remember(self._kept)
+        self.changed.emit()
+
+    @Slot(str)
+    def like(self, which):
+        self._switch("favourites", which)
+
+    @Slot(str)
+    def hide(self, which):
+        self._switch("hidden", which)
+
+    @Slot(QUrl)
+    def add(self, url):
+        path = url.toLocalFile()
+        if path.lower().endswith((".exe", ".lnk", ".bat")) and path not in self._kept["own"]:
+            self._kept["own"].append(path)
+            games.remember(self._kept)
+            self.load()
+
+    @Slot(str)
+    def forget(self, which):
+        """Only from this list; the game itself stays."""
+        path = which.removeprefix("own:")
+        if path in self._kept["own"]:
+            self._kept["own"].remove(path)
+            games.remember(self._kept)
+            self.load()
+
+    @Slot()
+    def gameMode(self):
+        subprocess.Popen(["dsnakesos-gamemode"], start_new_session=True)
+        self._mode = not self._mode
+        self.changed.emit()
+
+    @Slot(str)
+    def open(self, what):
+        subprocess.Popen({"live": ["dsnakesos-stream"], "apps": ["dsnakesos-hello", "apps"], "site": ["xdg-open", "https://games.dsnakes.com/"]}[what], start_new_session=True)
+
+    list = Property("QVariant", _list, notify=changed)
+    mode = Property(bool, lambda s: s._mode, notify=changed)
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    home = Property(QUrl, lambda s: QUrl.fromLocalFile(os.path.expanduser("~")), constant=True)
+
+
+if __name__ == "__main__":
+    sys.exit(ui.show("dsnakesos-games", "Games.qml", "dsnakes-mygames", Games))

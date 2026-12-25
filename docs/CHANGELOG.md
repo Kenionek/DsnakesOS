@@ -13,6 +13,10 @@ There is no public release yet.
 - **Fixed:** the Windows Mode desktop was never applied (wrong setting name), `.exe` files didn't open with Wine (outdated file type), and .NET support was switched off in new Wine setups.
 - DSnakes Social, Games and News on the taskbar; Search, Tools and Music in the Start menu.
 - **DSnakes Live:** a small studio to go live on DSnakes Social without other programs. Scenes with smooth changes, ready-made starts, round cameras, text, countdown, clock and chat in the picture, live chat, a sound mixer, recording, clips of the last 30 seconds, and keys that work inside a game.
+- **For streamers:** keep the whole stream as a video on the PC, mark moments and make clips of them, polls and goals in the picture, sounds, automatic answers, blocked words, a winner from the chat, a check before you go live and a summary afterwards.
+- **Share a video on DSnakes Social:** cut out the best part, wide or upright for Shorts.
+- **Fixed:** sharing a picture on DSnakes Social was refused by the server.
+- **My Games:** Steam, Epic, GOG, Amazon, Lutris, the games on the PC and those of DSnakes in one window.
 - **DSnakes Watch and Tutorials:** videos, shorts and guides from DSnakes Social in their own window.
 - **Ring for calls:** the PC rings when a friend calls you on DSnakes Social. Off until you switch it on.
 - One message instead of two when an update needs a restart.

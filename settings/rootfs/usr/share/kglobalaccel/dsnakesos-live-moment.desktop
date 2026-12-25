@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Mark a moment in DSnakes Live
+Exec=dsnakesos-stream moment
+Icon=dsnakes-live
+NoDisplay=true
+X-KDE-Shortcuts=Meta+Shift+K

@@ -17,12 +17,13 @@ FILE = os.path.join(account.CONFIG, "studio.json")  # never holds the key of you
 PICTURES = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "dsnakesos", "live")
 WIDE = 16 / 9
 LIVE = ("screen", "camera")
-CARDS = ("picture", "text", "backdrop", "countdown", "clock", "chat")
+CARDS = ("picture", "text", "backdrop", "countdown", "clock", "chat", "poll", "goal")
 SHAPES = ("", "round", "square", "circle")
+COUNTS = ("viewers", "messages", "hand")
 STYLES = ("plate", "plain", "neon", "banner")
 # glow, night, light
 THEMES = {"green": ("#1d7a45", "#060d0a", "#5fe08a"), "blue": ("#1a5fa8", "#060a14", "#62c4ff"), "pink": ("#a8286e", "#12060e", "#ff7ac0"), "dark": ("#30363a", "#08090a", "#e8eeea")}
-RATIO = {"screen": WIDE, "camera": WIDE, "backdrop": WIDE, "countdown": 3.0, "clock": 3.0, "chat": 0.75}
+RATIO = {"screen": WIDE, "camera": WIDE, "backdrop": WIDE, "countdown": 3.0, "clock": 3.0, "chat": 0.75, "poll": 1.45, "goal": 4.3}
 SHAPED = {"square": 1.0, "circle": 1.0}
 SCENES, ITEMS = 12, 20
 
@@ -92,6 +93,10 @@ def clean(data):
             one.update(title=str(s.get("title") or "")[:80], logo=bool(s.get("logo")))
         elif kind == "countdown":
             one.update(minutes=round(number(s.get("minutes"), 1, 60, 5)), next=bool(s.get("next")))
+        elif kind == "poll":
+            one.update(text=str(s.get("text") or "")[:80], **{f"option{n}": str(s.get(f"option{n}") or "")[:40] for n in (1, 2, 3, 4)})
+        elif kind == "goal":
+            one.update(text=str(s.get("text") or "")[:60], count=s.get("count") if s.get("count") in COUNTS else "viewers", target=round(number(s.get("target"), 1, 1000000, 10)), have=round(number(s.get("have"), 0, 1000000, 0)))
         out["sources"][name] = one
     for scene in (data.get("scenes") or [])[:SCENES]:
         items, seen = [], set()
@@ -305,6 +310,69 @@ def draw_numbers(text, theme):
         p.setFont(font(132))
         p.setPen(QColor("white") if theme == "dark" else QColor(THEMES[theme][2]))
         p.drawText(QRectF(image.rect()), Qt.AlignmentFlag.AlignCenter, text)
+    return image
+
+
+def options(source):
+    return [source[f"option{n}"] for n in (1, 2, 3, 4) if source[f"option{n}"].strip()]
+
+
+def fitting(text, size, width):
+    f = font(size)
+    while QFontMetricsF(f).horizontalAdvance(text) > width and f.pixelSize() > size * 0.6:
+        f.setPixelSize(f.pixelSize() - 2)
+    return f, QFontMetricsF(f).elidedText(text, Qt.TextElideMode.ElideRight, width)
+
+
+def draw_poll(question, answers, votes, theme):
+    """How many voted for what; viewers write the number in the chat."""
+    image = blank(760, 178 + 88 * len(answers))
+    light, every, left = QColor(THEMES[theme][2]), sum(votes), Qt.AlignmentFlag.AlignVCenter
+    with painter(image) as p:
+        plate(p, QRectF(image.rect()), 34)
+        f, words = fitting(question, 42, 690)
+        p.setFont(f)
+        p.setPen(QColor("white"))
+        p.drawText(QRectF(35, 24, 690, 60), left, words)
+        for n, answer in enumerate(answers):
+            y, share = 98 + 88 * n, votes[n] / every if every else 0
+            for wide, seen in ((690, 34), (690 * share, 120)):
+                if wide > 1:
+                    bar = QPainterPath()
+                    bar.addRoundedRect(QRectF(35, y, max(wide, 28), 74), 14, 14)
+                    p.fillPath(bar, QColor(light.red(), light.green(), light.blue(), seen))
+            p.setFont(font(38))
+            p.setPen(light)
+            p.drawText(QRectF(55, y, 40, 74), left, str(n + 1))
+            p.setPen(QColor("white"))
+            p.drawText(QRectF(580, y, 125, 74), left | Qt.AlignmentFlag.AlignRight, f"{round(share * 100)}%")
+            f, words = fitting(answer, 34, 460)
+            p.setFont(f)
+            p.drawText(QRectF(105, y, 465, 74), left, words)
+        p.setFont(font(26, QFont.Weight.Medium))
+        p.setPen(QColor(255, 255, 255, 190))
+        p.drawText(QRectF(35, 98 + 88 * len(answers), 690, 60), left, tr("Write the number in the chat") + f"  ·  {tr('Votes')}: {every}")
+    return image
+
+
+def draw_goal(text, have, target, theme):
+    image = blank(860, 200)
+    light = QColor(THEMES[theme][2])
+    with painter(image) as p:
+        plate(p, QRectF(image.rect()), 34)
+        p.setPen(QColor("white"))
+        p.setFont(font(42))
+        count = f"{have} / {target}"
+        wide = QFontMetricsF(p.font()).horizontalAdvance(count) + 10
+        p.drawText(QRectF(820 - wide, 28, wide, 56), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, count)
+        f, words = fitting(text, 42, 760 - wide)
+        p.setFont(f)
+        p.drawText(QRectF(40, 28, 780 - wide, 56), Qt.AlignmentFlag.AlignVCenter, words)
+        for w, seen in ((780, 50), (780 * min(1, have / target), 255)):
+            if w > 1:
+                bar = QPainterPath()
+                bar.addRoundedRect(QRectF(40, 110, max(w, 44), 44), 22, 22)
+                p.fillPath(bar, QColor(light.red(), light.green(), light.blue(), seen))
     return image
 
 

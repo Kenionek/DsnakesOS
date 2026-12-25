@@ -106,6 +106,8 @@ class Server(http.server.BaseHTTPRequestHandler):
             return self.reply({"success": True, "url": "/uploads/posts/new.png"})
         if route == ("POST", "social", "/posts"):
             S.posts.append(body)
+            if not body["imageUrl"].startswith("https://social.dsnakes.com/uploads/"):  # as the real one does
+                return self.reply({"error": "Invalid value"}, 400)
             return self.reply({"id": 1, "limitedReach": S.first_day and body["audience"] == "public"}, 201)
         if path == "/desktop/look" and S.has_sync:
             if self.command == "PUT":
@@ -292,7 +294,7 @@ find(win2.contentItem(), "words").setProperty("text", "My new desktop")
 shot(win2, "share")
 press(win2, "send")
 until(lambda: sharing.done, "not shared: " + sharing.state)
-assert S.posts == [{"body": "My new desktop", "imageUrl": "/uploads/posts/new.png", "audience": "friends"}]
+assert S.posts == [{"body": "My new desktop", "imageUrl": "https://social.dsnakes.com/uploads/posts/new.png", "audience": "friends"}]
 assert b"secret place" not in S.uploads[0] and b"\x89PNG" in S.uploads[0]
 win2.close()
 S.first_day = True

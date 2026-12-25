@@ -24,6 +24,10 @@ Both are in Settings > Gaming.
 | Minecraft Bedrock | Not available for PC on Linux |
 | Browser games | [DSnakes Games](https://games.dsnakes.com/). Type a name, such as Tetris, in Start |
 
+## All your games in one window
+
+**My Games** (in Start) shows what you have from Steam, Epic, GOG, Amazon and Lutris, the games on this PC and those of DSnakes. Type a name and press Enter to play. Right-click a game to make it a favourite or hide it. **Add a game** is for a Windows game you downloaded yourself.
+
 ## A game doesn't start
 
 - Right-click it in Steam > Properties > Compatibility, tick the box and choose another Proton version. Proton Experimental first.

@@ -7,6 +7,7 @@ The password is never stored.
 """
 import contextlib
 import fcntl
+import io
 import json
 import os
 import subprocess
@@ -60,25 +61,41 @@ def _device_id():
     return value
 
 
+class _Sending(io.BytesIO):
+    """Tells how much has gone out."""
+    def __init__(self, data, told):
+        super().__init__(data)
+        self.size, self.told = len(data), told
+
+    def read(self, _n=-1):
+        part = super().read(262144)
+        self.told(self.tell() / self.size)
+        return part
+
+
 def request(method, path, body=None, token=None, api=None, upload=None):
-    """`upload` is (file name, type, bytes), sent the way a web form does."""
+    """`upload` is (file name, type, bytes), sent the way a web form does; a
+    fourth one is called with how much has gone out, from 0 to 1."""
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json", "X-Device-Id": _device_id()}
     data = None
     if body is not None:
         data = json.dumps(body).encode()
         headers["Content-Type"] = "application/json"
     elif upload:
-        name, kind, content = upload
+        name, kind, content, *told = upload
         edge = uuid.uuid4().hex
         safe = "".join(c for c in name if c.isalnum() or c in "._-") or "file"
         data = (f'--{edge}\r\nContent-Disposition: form-data; name="file"; filename="{safe}"\r\nContent-Type: {kind}\r\n\r\n'.encode()
                 + content + f"\r\n--{edge}--\r\n".encode())
         headers["Content-Type"] = f"multipart/form-data; boundary={edge}"
+        if told:
+            headers["Content-Length"] = str(len(data))
+            data = _Sending(data, told[0])
     if token:
         headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request((api or API) + path, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=60 if upload else 15) as resp:
+        with urllib.request.urlopen(req, timeout=180 if upload and len(upload) > 3 else 60 if upload else 15) as resp:
             return json.load(resp)
     except urllib.error.HTTPError as e:
         try:

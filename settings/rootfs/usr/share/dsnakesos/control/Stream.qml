@@ -19,13 +19,17 @@ ApplicationWindow {
     readonly property bool typing: activeFocusItem !== null && activeFocusItem.cursorPosition !== undefined
     readonly property color red: "#d92d3a"
     readonly property var kinds: [["gaming", Look.tr("Gaming")], ["irl", Look.tr("Real life")], ["music", Look.tr("Music")], ["talk", Look.tr("Talking")], ["other", Look.tr("Something else")]]
-    readonly property var names: ({screen: Look.tr("Screen or window"), camera: Look.tr("Camera"), picture: Look.tr("Picture"), text: Look.tr("Text"), backdrop: Look.tr("Background"), countdown: Look.tr("Countdown"), clock: Look.tr("Clock"), chat: Look.tr("Chat on screen")})
-    readonly property var tints: ({screen: "#3f7fd1", camera: "#d17f3f", picture: "#a05fd1", text: "#e2e8e4", backdrop: "#2c5a40", countdown: "#5fe08a", clock: "#5fe08a", chat: "#d15fa0"})
+    readonly property var names: ({screen: Look.tr("Screen or window"), camera: Look.tr("Camera"), picture: Look.tr("Picture"), text: Look.tr("Text"), backdrop: Look.tr("Background"), countdown: Look.tr("Countdown"), clock: Look.tr("Clock"), chat: Look.tr("Chat on screen"), poll: Look.tr("Poll"), goal: Look.tr("Goal")})
+    readonly property var tints: ({screen: "#3f7fd1", camera: "#d17f3f", picture: "#a05fd1", text: "#e2e8e4", backdrop: "#2c5a40", countdown: "#5fe08a", clock: "#5fe08a", chat: "#d15fa0", poll: "#d1b03f", goal: "#d1b03f"})
     readonly property var themes: [["green", "#2fa35c", Look.tr("Green")], ["blue", "#2f86d6", Look.tr("Blue")], ["pink", "#d6408f", Look.tr("Pink")], ["dark", "#59615d", Look.tr("Dark")]]
     readonly property color shade: (themes.find(t => t[0] === backend.look) || themes[0])[1]
     function two(n) { return String(n).padStart(2, "0") }
     function clock(s) { return (s >= 3600 ? Math.floor(s / 3600) + ":" : "") + two(Math.floor(s / 60) % 60) + ":" + two(s % 60) }
     function called(i) { const own = i.kind === "text" ? i.text : i.kind === "backdrop" ? i.title : i.label; return own ? String(own).replace(/\s+/g, " ") : names[i.kind] }
+    readonly property var tools: backend.tools
+    property int unread: 0
+    function space(m) { return m >= 120 ? Look.tr("Room for about " + Math.min(99, Math.floor(m / 60)) + " hours of video.") : Look.tr("Room for about " + m + " minutes of video.") }
+    onTabChanged: if (tab === "chat") unread = 0
     function pickItem(name) { chosen = name; if (name) tab = "edit"; else if (tab === "edit") tab = "add"; stage.forceActiveFocus() }
     function nudge(x, y) { if (item) backend.place(chosen, item.x + x, item.y + y, item.w) }
     width: 1320; height: 820; minimumWidth: 1040; minimumHeight: 660
@@ -39,6 +43,8 @@ ApplicationWindow {
         function onFrame() { win.frame++ }
         function onMessage(text) { note.text = Look.tr(text); fade.restart() }
         function onChanged() { if (!title.activeFocus && !title.text && win.now.title) title.text = win.now.title }
+        function onChatChanged() { if (win.tab !== "chat" && win.backend.chat.length && !win.backend.chat[win.backend.chat.length - 1].mine) win.unread++ }
+        function onFinished() { after.open() }
         function onRaised() { win.show(); win.raise(); win.requestActivate() }
     }
     Shortcut { sequences: [StandardKey.Undo]; enabled: !win.typing; onActivated: win.backend.undo() }
@@ -345,21 +351,22 @@ ApplicationWindow {
     Rectangle {
         id: panel
         anchors { right: parent.right; top: top.bottom; bottom: parent.bottom }
-        width: 340; color: Look.side
+        width: 350; color: Look.side
         Row {
             id: tabs
-            x: 14; y: 6; spacing: 2
+            x: 8; y: 6
             Repeater {
-                model: [["add", Look.tr("Add")], ["edit", Look.tr("Change")], ["chat", Look.tr("Chat")], ["stream", Look.tr("Stream")]]
+                model: [["add", Look.tr("Add")], ["edit", Look.tr("Change")], ["chat", Look.tr("Chat")], ["tools", Look.tr("Extras")], ["stream", Look.tr("Stream")]]
                 delegate: Item {
                     id: tabItem
                     required property var modelData
                     readonly property bool on: win.tab === modelData[0]
                     objectName: "tab-" + modelData[0]
                     enabled: modelData[0] !== "edit" || win.item !== null; opacity: enabled ? 1 : 0.4
-                    width: 78; height: 40; activeFocusOnTab: true; Accessible.name: modelData[1]; Accessible.role: Accessible.PageTab
+                    width: 67; height: 40; activeFocusOnTab: true; Accessible.name: modelData[1]; Accessible.role: Accessible.PageTab
                     Keys.onReturnPressed: win.tab = modelData[0]
-                    Txt { anchors.centerIn: parent; text: tabItem.modelData[1]; color: tabItem.on ? Look.text : Look.dim; font.weight: tabItem.on ? Font.DemiBold : Font.Normal }
+                    Txt { anchors.centerIn: parent; text: tabItem.modelData[1]; font.pixelSize: 14; color: tabItem.on ? Look.text : Look.dim; font.weight: tabItem.on ? Font.DemiBold : Font.Normal }
+                    Rectangle { objectName: "unread"; visible: tabItem.modelData[0] === "chat" && win.unread > 0; x: parent.width - 14; y: 4; width: 9; height: 9; radius: 5; color: win.red }
                     Rectangle { visible: tabItem.on || tabItem.activeFocus; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: 34; height: 3; radius: 2; color: Look.accent }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.tab = tabItem.modelData[0] }
                 }
@@ -379,7 +386,7 @@ ApplicationWindow {
             Grid {
                 columns: 2; spacing: 8; width: parent.width
                 Repeater {
-                    model: [["screen", "🖥️"], ["camera", "📷"], ["picture", "🖼️"], ["text", "✏️"], ["backdrop", "🌄"], ["countdown", "⏳"], ["clock", "🕒"], ["chat", "💬"]]
+                    model: [["screen", "🖥️"], ["camera", "📷"], ["picture", "🖼️"], ["text", "✏️"], ["backdrop", "🌄"], ["countdown", "⏳"], ["clock", "🕒"], ["chat", "💬"], ["poll", "📊"], ["goal", "🎯"]]
                     delegate: Rectangle {
                         id: addition
                         required property var modelData
@@ -447,6 +454,25 @@ ApplicationWindow {
                 Flow { width: parent.width; spacing: 6; Repeater { model: [1, 3, 5, 10, 15, 30]; delegate: Choice { required property var modelData; height: 32; text: Look.tr(modelData + " min"); chosen: edit.it.minutes === modelData; onClicked: edit.set("minutes", modelData) } } }
                 SwitchLine { text: Look.tr("Go to the next scene at 0:00"); on: edit.it.next || false; onSwitched: on => edit.set("next", on) }
                 Choice { text: Look.tr("Start again"); onClicked: win.backend.restart(win.chosen) } }
+            Column { visible: edit.it.kind === "poll"; width: parent.width; spacing: 8
+                Field { id: asks; hint: Look.tr("Your question"); input.maximumLength: 80; onTextChanged: if (input.activeFocus) edit.set("text", text)
+                    Binding on text { value: edit.it.text || ""; when: !asks.input.activeFocus } }
+                Repeater { model: 4; delegate: Field { id: choiceField; required property int index; objectName: "option-" + (index + 1); hint: Look.tr("Answer " + (index + 1)); input.maximumLength: 40; onTextChanged: if (input.activeFocus) edit.set("option" + (index + 1), text)
+                    Binding on text { value: edit.it["option" + (choiceField.index + 1)] || ""; when: !choiceField.input.activeFocus } } }
+                Small { text: Look.tr("Viewers vote by writing the number in the chat. Everybody counts once.") }
+                Choice { height: 34; text: Look.tr("Start again at zero"); onClicked: win.backend.voteAgain(win.chosen) } }
+            Column { visible: edit.it.kind === "goal"; width: parent.width; spacing: 10
+                Field { id: goalName; hint: Look.tr("Name of the goal"); input.maximumLength: 60; onTextChanged: if (input.activeFocus) edit.set("text", text)
+                    Binding on text { value: edit.it.text || ""; when: !goalName.input.activeFocus } }
+                Flow { width: parent.width; spacing: 6; Repeater { model: [["viewers", Look.tr("Viewers now")], ["messages", Look.tr("Chat messages")], ["hand", Look.tr("I count myself")]]
+                    delegate: Choice { required property var modelData; height: 32; text: modelData[1]; chosen: edit.it.count === modelData[0]; onClicked: edit.set("count", modelData[0]) } } }
+                Head { text: Look.tr("How many") }
+                Field { id: goalNumber; objectName: "target"; input.maximumLength: 7; input.validator: IntValidator { bottom: 1; top: 1000000 } onTextChanged: if (input.activeFocus && Number(text) > 0) edit.set("target", Number(text))
+                    Binding on text { value: String(edit.it.target || 1); when: !goalNumber.input.activeFocus } }
+                Row { visible: edit.it.count === "hand"; spacing: 6
+                    Choice { height: 34; text: "−1"; onClicked: edit.set("have", edit.it.have - 1) }
+                    Txt { width: 60; height: 34; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: edit.it.have ?? 0 }
+                    Choice { objectName: "plus"; height: 34; strong: true; text: "+1"; onClicked: edit.set("have", edit.it.have + 1) } } }
             Small { visible: edit.it.kind === "chat"; text: Look.tr("Your viewers see the newest messages in the picture. The examples are gone as soon as you go live.") }
             Column { visible: edit.it.kind === "camera"; width: parent.width; spacing: 12
                 Flow { width: parent.width; spacing: 6; Repeater { model: [["circle", Look.tr("Round")], ["round", Look.tr("Soft corners")], ["square", Look.tr("Square")], ["", Look.tr("Whole picture")]]
@@ -488,7 +514,7 @@ ApplicationWindow {
                     width: ListView.view.width; height: lines.height + 14; radius: 11; color: saidArea.containsMouse ? Look.card : "transparent"
                     MouseArea { id: saidArea; anchors.fill: parent; hoverEnabled: true; onClicked: if (!said.modelData.mine) { mod.message = said.modelData; mod.open() } }
                     Column { id: lines; x: 8; y: 7; width: parent.width - 16; spacing: 2
-                        Txt { width: parent.width; elide: Text.ElideRight; maximumLineCount: 1; color: said.modelData.mine ? Look.dim : Look.good; font { pixelSize: 13; weight: Font.DemiBold } text: said.modelData.name }
+                        Txt { width: parent.width; elide: Text.ElideRight; maximumLineCount: 1; color: said.modelData.mine ? Look.dim : Look.good; font { pixelSize: 13; weight: Font.DemiBold } text: said.modelData.name + (said.modelData.fresh ? "  ·  " + Look.tr("writes for the first time") : "") }
                         Txt { width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 14; text: said.modelData.text } }
                 }
             }
@@ -496,13 +522,58 @@ ApplicationWindow {
         }
 
         Page {
+            name: "tools"
+            Head { text: Look.tr("Sounds") }
+            Flow { width: parent.width; spacing: 6
+                Repeater { model: win.backend.board
+                    delegate: Choice { id: button; required property var modelData; required property int index; objectName: "sound-" + index; height: 34; text: modelData.name; onClicked: win.backend.play(index)
+                        TapHandler { acceptedButtons: Qt.RightButton; enabled: button.modelData.own; onTapped: win.backend.tool("sounds", win.tools.sounds.filter(p => p !== button.modelData.path)) } } }
+                Choice { height: 34; text: "+"; Accessible.name: Look.tr("Add a sound"); onClicked: pickSound.open() }
+                Choice { height: 34; text: Look.tr("Stop"); onClicked: win.backend.hush_all() } }
+            Small { text: win.now.pc ? Look.tr("Your viewers hear them too. Right-click your own sounds to remove them.") : Look.tr("Only you hear them now: turn on the sound of the PC for your viewers.") }
+            Rectangle { width: parent.width; height: 1; color: Look.hover }
+            Head { text: Look.tr("Pick a winner") }
+            Row { spacing: 8
+                Choice { objectName: "winner"; height: 34; enabled: win.now.phase === "live"; text: win.now.winner ? Look.tr("Somebody else") : Look.tr("Pick somebody from the chat"); onClicked: win.backend.winner() } }
+            Txt { objectName: "won"; visible: win.now.winner !== ""; width: parent.width; elide: Text.ElideRight; text: "🎉  " + win.now.winner; font { pixelSize: 18; weight: Font.DemiBold } }
+            Choice { visible: win.now.winner !== "" && win.now.chat; height: 34; text: Look.tr("Tell the chat"); onClicked: win.backend.say("🎉 " + Look.tr("The winner is") + " " + win.now.winner + "!") }
+            Rectangle { width: parent.width; height: 1; color: Look.hover }
+            Head { text: Look.tr("Answers by itself") }
+            Small { visible: win.tools.replies.length === 0; text: Look.tr("When somebody writes this word, your answer comes by itself. For example !rules or !music.") }
+            Repeater { model: win.tools.replies
+                delegate: Rectangle { id: reply; required property var modelData; required property int index; width: parent.width; height: 40; radius: 12; color: Look.card
+                    Txt { anchors { left: parent.left; leftMargin: 14; right: gone.left; rightMargin: 6; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; maximumLineCount: 1; font.pixelSize: 14; text: reply.modelData.word + "  →  " + reply.modelData.text }
+                    Txt { id: gone; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: "✕"; color: Look.dim; Accessible.name: Look.tr("Remove"); Accessible.role: Accessible.Button
+                        MouseArea { anchors { fill: parent; margins: -10 } cursorShape: Qt.PointingHandCursor; onClicked: win.backend.tool("replies", win.tools.replies.filter((r, n) => n !== reply.index)) } } } }
+            Field { id: when; objectName: "word"; hint: Look.tr("Word, such as !rules"); input.maximumLength: 30 }
+            Field { id: then; objectName: "answer"; hint: Look.tr("Your answer"); input.maximumLength: 300; onAccepted: addReply.clicked() }
+            Choice { id: addReply; objectName: "add-answer"; height: 34; enabled: when.text.trim() !== "" && then.text.trim() !== "" && win.tools.replies.length < 12; text: Look.tr("Add")
+                onClicked: { win.backend.tool("replies", [...win.tools.replies, {word: when.text, text: then.text}]); when.text = then.text = "" } }
+            Rectangle { width: parent.width; height: 1; color: Look.hover }
+            Head { text: Look.tr("Say this now and then") }
+            Field { hint: Look.tr("For example: follow me on DSnakes!"); input.maximumLength: 300; Component.onCompleted: text = win.tools.say; onTextChanged: if (input.activeFocus) win.backend.tool("say", text) }
+            Flow { width: parent.width; spacing: 6; Repeater { model: [10, 15, 30, 60]; delegate: Choice { required property var modelData; height: 32; text: Look.tr(modelData + " min"); chosen: win.tools.every === modelData; onClicked: win.backend.tool("every", modelData) } } }
+            Small { text: Look.tr("Only when somebody wrote since the last time.") }
+            Rectangle { width: parent.width; height: 1; color: Look.hover }
+            Head { text: Look.tr("Words you don't want in your chat") }
+            Field { objectName: "blocked"; hint: Look.tr("With commas in between"); input.maximumLength: 1000; Component.onCompleted: text = win.tools.blocked; onTextChanged: if (input.activeFocus) win.backend.tool("blocked", text) }
+            Small { text: Look.tr("Messages with these words are removed at once.") }
+        }
+
+        Page {
             name: "stream"
+            Rectangle { visible: win.off; width: parent.width; height: checks.height + 26; radius: 14; color: Look.card
+                Column { id: checks; x: 14; y: 13; width: parent.width - 28; spacing: 6
+                    Txt { font { pixelSize: 14; weight: Font.DemiBold } color: win.backend.hints.length ? Look.text : Look.good; text: win.backend.hints.length ? Look.tr("Before you go live") : "✓  " + Look.tr("Ready to go live") }
+                    Repeater { model: win.backend.hints; delegate: Txt { required property string modelData; objectName: "hint"; width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: Look.dim; text: "•  " + Look.tr(modelData) } } } }
             Head { text: Look.tr("What is your stream about?") }
             Field { id: title; objectName: "title"; hint: Look.tr("Give it a title"); input.maximumLength: 150; Component.onCompleted: text = win.now.title; onAccepted: win.backend.describe(text, about.value) }
             Flow { id: about; property string value: win.now.kind; width: parent.width; spacing: 6
                 Repeater { model: win.kinds; delegate: Choice { required property var modelData; height: 32; text: modelData[1]; chosen: about.value === modelData[0]; onClicked: about.value = modelData[0] } } }
             Choice { visible: !win.off && (title.text.trim() !== win.now.title || about.value !== win.now.kind); strong: true; text: Look.tr("Show the new title"); onClicked: win.backend.describe(title.text, about.value) }
             SwitchLine { id: keep; visible: win.now.canSave; enabled: win.off; on: win.now.save; text: Look.tr("Also keep it as a video on Social"); onSwitched: value => { on = value } }
+            SwitchLine { objectName: "here"; text: Look.tr("Also keep it as a video on this PC"); on: win.now.here; onSwitched: on => win.backend.here(on) }
+            Small { visible: win.now.here || win.now.recording; text: win.space(win.now.room) }
             Rectangle { width: parent.width; height: 1; color: Look.hover }
             Head { text: Look.tr("Quality") }
             Flow { width: parent.width; spacing: 6; enabled: win.off && !win.now.recording
@@ -515,10 +586,15 @@ ApplicationWindow {
             SwitchLine { visible: win.now.canClean; text: Look.tr("Less noise, such as a fan or keyboard"); on: win.now.clean; onSwitched: on => win.backend.microphone(win.now.micDevice, on) }
             Rectangle { width: parent.width; height: 1; color: Look.hover }
             SwitchLine { objectName: "replay"; text: Look.tr("Keep the last 30 seconds ready for a clip"); on: win.now.replay; onSwitched: on => win.backend.replay(on) }
-            Choice { visible: win.now.saved !== ""; text: Look.tr("Show my last video"); onClicked: win.backend.showIt() }
+            Choice { objectName: "moment"; visible: win.now.recording; text: Look.tr("Mark this moment"); onClicked: win.backend.moment() }
+            Head { visible: win.backend.moments.length > 0; text: Look.tr("Marked moments") }
+            Moments { width: parent.width }
+            Flow { visible: win.now.saved !== ""; width: parent.width; spacing: 6
+                Choice { height: 34; text: Look.tr("Show my last video"); onClicked: win.backend.showIt() }
+                Choice { objectName: "share"; height: 34; strong: true; text: Look.tr("Share it"); onClicked: win.backend.share("") } }
             Choice { visible: !win.off; text: Look.tr("See it on Social"); onClicked: win.backend.seeIt() }
             Head { text: Look.tr("Also in the middle of a game") }
-            Repeater { model: [["Win+Shift+M", Look.tr("Microphone on or off")], ["Win+Shift+B", Look.tr("Break")], ["Win+Shift+C", Look.tr("Clip")]]
+            Repeater { model: [["Win+Shift+M", Look.tr("Microphone on or off")], ["Win+Shift+B", Look.tr("Break")], ["Win+Shift+C", Look.tr("Clip")], ["Win+Shift+K", Look.tr("Mark this moment")]]
                 delegate: Item { required property var modelData; width: parent.width; height: 20; Txt { font.pixelSize: 14; text: modelData[1] } Head { anchors.right: parent.right; text: modelData[0] } } }
             Small { text: Look.tr("In this window: 1 to 9 for a scene, arrows to move, Delete to remove, Ctrl+Z to undo.") }
             Choice { visible: win.off; text: Look.tr("Start with new scenes"); onClicked: again.open() }
@@ -539,6 +615,13 @@ ApplicationWindow {
         Txt { id: note; objectName: "note"; anchors.centerIn: parent; width: Math.min(implicitWidth, middle.width - 80); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
         Timer { id: fade; interval: 6000 }
     }
+    component Moments: Column {
+        spacing: 4
+        Repeater { model: win.backend.moments
+            delegate: Rectangle { id: mark; required property var modelData; required property int index; width: parent.width; height: 44; radius: 12; color: Look.card
+                Txt { anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } font.pixelSize: 14; text: mark.modelData.time }
+                Choice { objectName: "cut-" + mark.index; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } height: 32; enabled: mark.modelData.film !== ""; text: Look.tr("Make a clip"); onClicked: win.backend.cut(mark.index) } } }
+    }
     component Question: Popup {
         anchors.centerIn: Overlay.overlay; modal: true; padding: 24; width: 440
         background: Rectangle { radius: 20; color: Look.popup }
@@ -550,6 +633,25 @@ ApplicationWindow {
             Row { anchors.right: parent.right; spacing: 10
                 Choice { text: Look.tr("Go on"); onClicked: sure.close() }
                 Choice { objectName: "leave"; strong: true; text: Look.tr("End and close"); onClicked: { win.leaving = true; win.backend.end(); win.close() } } } }
+    }
+    Question {
+        id: after
+        width: 480
+        component Number: Column { id: figure; property string value; property string label; width: 136; spacing: 2
+            Txt { text: figure.value; font { pixelSize: 26; weight: Font.DemiBold } } Txt { width: parent.width; wrapMode: Text.WordWrap; text: figure.label; color: Look.dim; font.pixelSize: 13 } }
+        contentItem: Column { objectName: "after"; spacing: 18
+            Txt { text: Look.tr("Your stream is over. Well done!"); font { pixelSize: 19; weight: Font.DemiBold } }
+            Grid { columns: 3; spacing: 12
+                Number { value: win.clock(win.backend.report.seconds || 0); label: Look.tr("live") }
+                Number { value: win.backend.report.peak || 0; label: Look.tr("most viewers at once") }
+                Number { value: win.backend.report.messages || 0; label: Look.tr("messages") }
+                Number { value: win.backend.report.people || 0; label: Look.tr("people wrote") }
+                Number { value: win.backend.report.clips || 0; label: Look.tr("clips") } }
+            Moments { visible: win.backend.moments.length > 0; width: parent.width }
+            Txt { visible: win.now.here; width: parent.width; wrapMode: Text.WordWrap; color: Look.dim; font.pixelSize: 14; text: win.backend.report.film ? Look.tr("The whole stream is in your Videos folder, with a list of scenes and moments for YouTube.") : Look.tr("Your video is being finished…") }
+            Row { anchors.right: parent.right; spacing: 10
+                Choice { visible: (win.backend.report.film || "") !== ""; text: Look.tr("Share a part"); onClicked: win.backend.share(win.backend.report.film) }
+                Choice { objectName: "enough"; strong: true; text: Look.tr("Close"); onClicked: after.close() } } }
     }
     Question {
         id: again
@@ -582,5 +684,6 @@ ApplicationWindow {
             Txt { text: Look.tr("Which camera?"); font.weight: Font.DemiBold }
             Flow { width: parent.width; spacing: 8; Repeater { model: win.backend.cameras; delegate: Choice { required property var modelData; text: modelData.name; onClicked: { win.pickItem(win.backend.addCamera(modelData.device)); cameraMenu.close() } } } } }
     }
+    FileDialog { id: pickSound; title: Look.tr("Choose a sound"); nameFilters: [Look.tr("Sounds") + " (*.wav *.ogg *.oga *.mp3 *.flac)"]; onAccepted: win.backend.addSound(selectedFile) }
     FileDialog { id: pick; title: Look.tr("Choose a picture"); nameFilters: [Look.tr("Pictures") + " (*.png *.jpg *.jpeg *.webp *.gif *.svg)"]; onAccepted: win.backend.addPicture(selectedFile) }
 }
