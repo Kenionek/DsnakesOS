@@ -18,9 +18,12 @@ Item {
     }
     MediaPlayer {
         id: media
-        source: item.film; videoOutput: picture; audioOutput: AudioOutput { }
+        source: item.film; videoOutput: picture; audioOutput: AudioOutput { muted: !media.shown }
         onPositionChanged: if (item.playing && position / 1000 >= item.end) { pause(); position = item.begin * 1000 }
-        Component.onCompleted: { play(); pause() }
+        property bool shown: false
+        // Paused right away it stays black: play until there is a picture
+        onMediaStatusChanged: if (!shown && mediaStatus === MediaPlayer.LoadedMedia) play()
     }
+    Connections { target: picture.videoSink; enabled: !media.shown; function onVideoFrameChanged() { if (picture.sourceRect.width > 0) { media.shown = true; media.pause() } } }
     VideoOutput { id: picture; anchors.fill: parent; fillMode: item.crop ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit }
 }

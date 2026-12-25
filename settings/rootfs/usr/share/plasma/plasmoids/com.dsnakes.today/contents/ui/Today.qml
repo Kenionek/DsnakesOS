@@ -9,6 +9,7 @@ Rectangle {
     readonly property alias game: source.game
     readonly property alias stories: source.stories
     readonly property alias failed: source.failed
+    property alias patience: source.patience
     readonly property alias loading: source.loading
     TodayData { id: source }
     property alias town: sky.town

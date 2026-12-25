@@ -12,7 +12,9 @@ Item {
     property var game: null
     property var stories: []
     property bool failed: false
+    property int patience: 20000
     property int loading: 0
+    property var open: []  // what we asked for and when: an answer that never comes counts as none
     readonly property string siteLanguage: ["en", "nl", "de", "fr", "es", "pl"].indexOf(language) >= 0 ? language : "en"
     readonly property var gameNames: ({
         snake: "DSnake Classic", pong: "DSnakes Pong", flappy: "Flappy Kenionek", tetris: "DSnakes Tetris",
@@ -25,7 +27,8 @@ Item {
         loading++
         var x = new XMLHttpRequest()
         x.onreadystatechange = function () {
-            if (x.readyState !== XMLHttpRequest.DONE) return
+            if (x.readyState !== XMLHttpRequest.DONE || !open.some(function (o) { return o.x === x })) return
+            open = open.filter(function (o) { return o.x !== x })
             loading--
             var answer = null
             if (x.status === 200) { try { answer = JSON.parse(x.responseText) } catch (e) {} }
@@ -34,6 +37,7 @@ Item {
         }
         x.open("GET", url)
         x.setRequestHeader("User-Agent", "DsnakesOS/0.2")
+        open = open.concat([{ x: x, at: Date.now() }])
         x.send()
     }
     function refresh() {
@@ -43,7 +47,7 @@ Item {
             if (/^[a-z0-9-]+$/i.test(id)) game = { id: id, name: gameNames[id] || id }
         })
         get(newsApi + "/stories?pageSize=5&lang=" + siteLanguage, function (d) {
-            failed = !(d && Array.isArray(d.stories))
+            failed = !(d && Array.isArray(d.stories) && d.stories.length)
             if (!failed) stories = d.stories.slice(0, 5).map(function (s) {
                 return { id: Number(s.id), title: String(s.title || "").replace(/\s+/g, " ").trim(), outlets: Array.isArray(s.outlets) ? s.outlets.length : 0 }
             })
@@ -52,5 +56,6 @@ Item {
         })
     }
     Component.onCompleted: refresh()
+    Timer { interval: 2000; repeat: true; running: data.loading > 0; onTriggered: data.open.forEach(function (o) { if (Date.now() - o.at > data.patience) o.x.abort() }) }
     Timer { id: timer; interval: 60000; onTriggered: data.refresh() }
 }

@@ -21,7 +21,7 @@ EXPECTED = {
     "17-tour-polish": "Menu Start", "17-family": "DSnakes Family", "17-weather": "Amsterdam", "17-pc-check": "Will it work on this PC",
     "17-backup": "Back up your files", "17-phone": "Connect your phone", "17-dutch": "Systeem", "17-friends": "DSnakes Friends",
     "18-music": "DSnakes Music", "18-watch": "Shorts", "18-tutorials": "What do you want to learn", "18-live": "What kind of stream",
-    "18-games": "Search your games", "18-share-film": "Drag the ends"}
+    "18-games": "once you install them", "18-share-film": "Drag the ends"}
 
 
 def readable(name):

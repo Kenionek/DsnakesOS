@@ -17,7 +17,8 @@ from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtQuick import QQuickView  # noqa: E402
 
 QML = Path(__file__).parent.parent / "settings/rootfs/usr/share/plasma/plasmoids/com.dsnakes.today/contents/ui/Today.qml"
-views, requests, up, game = [], [], True, "snake"
+views, requests, up, game, silent, empty = [], [], True, "snake", False, False
+enough = threading.Event()
 TITLES = ["<b>Not bold</b> Ministers agree on a new climate deal after a long night of talks in Geneva, with details to follow later this week",
           "Rover finds signs of ancient river", "Champions League: late winner in Eindhoven", "Prices fall for the third month", "New high-speed line opens"]
 
@@ -32,6 +33,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         requests.append(self.path)
         agents.add(self.headers.get("User-Agent"))
+        if silent and "stories" in self.path:
+            enough.wait(30)
+            return
         if "latitude" in self.path:
             body = {"current": {"temperature_2m": 6.6, "weather_code": 61}, "daily": {"temperature_2m_max": [8.2], "temperature_2m_min": [-0.4], "precipitation_probability_max": [70]}}
         elif "name=" in self.path:
@@ -39,7 +43,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                 {"name": "Utrecht", "latitude": -27.6, "longitude": 30.3, "country": "South Africa"}]} if "Utrecht" in self.path else {}
         else:
             body = {"challenge": {"game_id": game}} if "daily" in self.path else \
-            {"stories": [{"id": i + 1, "title": t, "outlets": [1, 2]} for i, t in enumerate(TITLES)]}
+            {"stories": [{"id": i + 1, "title": t, "outlets": [1, 2]} for i, t in enumerate([] if empty else TITLES)]}
         data = json.dumps(body).encode()
         self.send_response(200 if up else 503)
         self.send_header("Content-Length", str(len(data)))
@@ -53,7 +57,7 @@ app = QGuiApplication([])
 base = f"http://127.0.0.1:{server.server_port}"
 
 
-def show(language, **more):
+def show(language, wait=1200, **more):
     view = QQuickView()
     views.append(view)  # Qt deletes it otherwise
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
@@ -64,7 +68,7 @@ def show(language, **more):
     view.resize(380, 460)
     view.show()
     loop = QEventLoop()
-    QTimer.singleShot(1200, loop.quit)
+    QTimer.singleShot(wait, loop.quit)
     loop.exec()
     return view
 
@@ -88,6 +92,16 @@ if len(sys.argv) > 1:
 sent = len(requests)
 assert show("nl", town="x", place="52.09,5.12&evil=1").rootObject().property("weather") is None
 assert not any("evil" in r for r in requests[sent:])
+
+# News that never answers, or has nothing, must not say "Loading" forever
+silent = True
+quiet = show("nl", wait=5000, patience=1000).rootObject()
+assert quiet.property("failed") and quiet.property("loading") == 0, "it keeps waiting for the news"
+silent = False
+enough.set()
+empty = True
+assert show("nl").rootObject().property("failed"), "no news at all must not look like loading"
+empty = False
 
 # The program that asks for the town
 tmp = Path(tempfile.mkdtemp())
