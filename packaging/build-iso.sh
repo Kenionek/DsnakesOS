@@ -45,9 +45,12 @@ echo "::endgroup::"
 # buildiso.sh expects a login shell: it hands the result to $USER.
 USER="$(whoami)"
 export USER
+# One date for the whole build: buildiso.sh lost its own image when midnight passed
+SOURCE_DATE_EPOCH="$(date +%s)"
+export SOURCE_DATE_EPOCH
 (cd profile && ./buildiso.sh -p desktop -v -w)
 
-version="$(date +%Y.%m.%d)"
+version="$(date -d "@$SOURCE_DATE_EPOCH" +%Y.%m.%d)"
 mkdir -p out/iso
 images=(profile/out/desktop/*.iso)
 [ "${#images[@]}" = 1 ] || { echo "expected one image, got: ${images[*]}" >&2; exit 1; }
