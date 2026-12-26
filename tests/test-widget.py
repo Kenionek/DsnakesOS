@@ -17,7 +17,7 @@ from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtQuick import QQuickView  # noqa: E402
 
 QML = Path(__file__).parent.parent / "settings/rootfs/usr/share/plasma/plasmoids/com.dsnakes.today/contents/ui/Today.qml"
-views, requests, up, game, silent, empty = [], [], True, "snake", False, False
+views, requests, up, game, silent, empty, night = [], [], True, "snake", False, False, False
 enough = threading.Event()
 TITLES = ["<b>Not bold</b> Ministers agree on a new climate deal after a long night of talks in Geneva, with details to follow later this week",
           "Rover finds signs of ancient river", "Champions League: late winner in Eindhoven", "Prices fall for the third month", "New high-speed line opens"]
@@ -43,7 +43,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                 {"name": "Utrecht", "latitude": -27.6, "longitude": 30.3, "country": "South Africa"}]} if "Utrecht" in self.path else {}
         else:
             body = {"challenge": {"game_id": game}} if "daily" in self.path else \
-            {"stories": [{"id": i + 1, "title": t, "outlets": [1, 2]} for i, t in enumerate([] if empty else TITLES)]}
+            {"stories": [{"id": i + 1, "title": t, "outlets": [1, 2]} for i, t in enumerate([] if empty or (night and "sort=latest" not in self.path) else TITLES)]}
         data = json.dumps(body).encode()
         self.send_response(200 if up else 503)
         self.send_header("Content-Length", str(len(data)))
@@ -102,6 +102,11 @@ enough.set()
 empty = True
 assert show("nl").rootObject().property("failed"), "no news at all must not look like loading"
 empty = False
+
+night = True
+root = show("nl").rootObject()
+assert len(root.property("stories").toVariant()) == 5 and not root.property("failed"), "nothing today yet: show the latest"
+night = False
 
 # The program that asks for the town
 tmp = Path(tempfile.mkdtemp())

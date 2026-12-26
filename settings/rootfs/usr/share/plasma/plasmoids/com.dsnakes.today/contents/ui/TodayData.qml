@@ -46,7 +46,12 @@ Item {
             // Only a plain id may become part of a web address
             if (/^[a-z0-9-]+$/i.test(id)) game = { id: id, name: gameNames[id] || id }
         })
-        get(newsApi + "/stories?pageSize=5&lang=" + siteLanguage, function (d) {
+        news("")
+    }
+    function news(sort) {
+        get(newsApi + "/stories?pageSize=5&lang=" + siteLanguage + sort, function (d) {
+            // Today's list can still be empty, in the night for example: then the latest ones
+            if (d && Array.isArray(d.stories) && !d.stories.length && !sort) return news("&sort=latest")
             failed = !(d && Array.isArray(d.stories) && d.stories.length)
             if (!failed) stories = d.stories.slice(0, 5).map(function (s) {
                 return { id: Number(s.id), title: String(s.title || "").replace(/\s+/g, " ").trim(), outlets: Array.isArray(s.outlets) ? s.outlets.length : 0 }
