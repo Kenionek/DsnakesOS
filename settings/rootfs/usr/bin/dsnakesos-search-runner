@@ -34,7 +34,7 @@ WINDOWS_NAMES = {
     "Photos": ("Gwenview", "gwenview", ["gwenview"], "picture viewer"),
     "Snipping Tool": ("Spectacle", "spectacle", ["spectacle"], "snip screenshot"),
     "Command Prompt": ("Konsole", "utilities-terminal", ["konsole"], "cmd powershell terminal"),
-    "Task Manager": ("System Monitor", "utilities-system-monitor", ["plasma-systemmonitor"], "taskmgr"),
+    "Task Manager": ("Task Manager", "dsnakes-tasks", ["dsnakesos-tasks"], "taskmgr"),
     "Device Manager": ("Device information", "hwinfo", ["dsnakesos-control", "--find", "Device information"], "devmgmt"),
     "Disk Management": ("Partition Manager", "partitionmanager", ["partitionmanager"], "diskmgmt"),
     "Microsoft Store": ("App store", "plasmadiscover", ["plasma-discover"], "windows store"),

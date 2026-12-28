@@ -18,6 +18,7 @@
 | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | Kopiuj, wytnij, wklej |
 | `Ctrl+Z` | Cofnij |
 | `Ctrl+Shift+Esc` | Otwiera Menedżera zadań |
+| `Meta+A` | Otwiera szybkie ustawienia: dźwięk, sieć, jasność i więcej |
 | `F2` | Zmienia nazwę pliku |
 | `Delete` | Przenosi plik do kosza |
 | `Shift+Delete` | Usuwa plik na zawsze |

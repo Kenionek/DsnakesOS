@@ -12,10 +12,10 @@ options=(!strip !debug)
 
 package_dsnakesos-settings() {
     pkgdesc="DsnakesOS desktop, DSnakes Network defaults and tools"
-    depends=(acl cachyos-kde-settings cachyos-hooks ffmpeg gst-plugin-pipewire gst-plugins-bad gst-plugins-base
+    depends=(aurorae acl cachyos-kde-settings cachyos-hooks ffmpeg gst-plugin-pipewire gst-plugins-bad gst-plugins-base
              gst-plugins-good gst-plugins-ugly gstreamer inter-font kdialog konsole pyside6 qt6-multimedia
              qt6-multimedia-ffmpeg ocean-sound-theme libnotify libsecret pacman-contrib polkit
-             plasma-systemmonitor python python-dbus python-gobject rsync spectacle tesseract tesseract-data-eng
+             python python-dbus python-gobject rsync spectacle tesseract tesseract-data-eng
              tesseract-data-nld tesseract-data-pol xdg-user-dirs xdg-utils)
     optdepends=('firefox: web browser, set up with DSnakes Search'
                 'wine: run Windows apps'

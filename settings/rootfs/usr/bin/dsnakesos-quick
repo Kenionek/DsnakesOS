@@ -1,0 +1,213 @@
+#!/usr/bin/python3
+"""Reads and changes what the quick settings show. The panel starts it over
+D-Bus when it opens; a minute after the last question it stops by itself.
+   dsnakesos-quick state | set NAME VALUE | serve"""
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+
+NAME, PATH = "com.dsnakes.os.Quick", "/quick"
+NEVER = "2099,1,1,0,0,0"  # do not disturb until you turn it off
+SYS = os.environ.get("DSNAKESOS_SYS", "/sys")
+
+
+def run(*command):
+    """Output, or None when it failed or is not there. Nothing may keep the panel waiting."""
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=3, check=False, env={**os.environ, "LC_ALL": "C"})
+        return done.stdout if done.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+# --- One function per thing: what it is now, or None when this PC doesn't have it
+def loudness(which):
+    found = re.match(r"Volume: ([\d.]+)( \[MUTED\])?", run("wpctl", "get-volume", which) or "")
+    return {"value": round(float(found[1]) * 100), "muted": bool(found[2])} if found else None
+
+
+def network():
+    devices = [line.split(":", 2) for line in (run("nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device") or "").splitlines()]
+    devices = [d for d in devices if len(d) == 3]
+    names = {kind: name.replace("\\:", ":") for kind, state, name in devices if state.startswith("connected") and "externally" not in state}
+    out = {"cable": "ethernet" in names, "wifi": None}
+    if any(kind == "wifi" for kind, _, _ in devices):
+        out["wifi"] = {"on": (run("nmcli", "-t", "-f", "WIFI", "radio") or "").strip() == "enabled", "name": names.get("wifi", "")}
+    return out
+
+
+def bluez():
+    import dbus
+    bus = dbus.SystemBus()
+    if not bus.name_has_owner("org.bluez"):  # asking would start it, or wait for it
+        return None, [], {}
+    everything = bus.get_object("org.bluez", "/").GetManagedObjects(dbus_interface="org.freedesktop.DBus.ObjectManager")
+    adapters = [p for p, i in everything.items() if "org.bluez.Adapter1" in i]
+    return bus, adapters, everything
+
+
+def bluetooth():
+    _, adapters, everything = bluez()
+    if not adapters:
+        return None
+    names = [str(i["org.bluez.Device1"].get("Alias", "")) for i in everything.values() if i.get("org.bluez.Device1", {}).get("Connected")]
+    return {"on": any(everything[a]["org.bluez.Adapter1"]["Powered"] for a in adapters), "name": ", ".join(filter(None, names))}
+
+
+def brightness_part():
+    import dbus
+    return dbus.Interface(dbus.SessionBus().get_object("org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement/Actions/BrightnessControl"),
+                          "org.kde.Solid.PowerManagement.Actions.BrightnessControl")
+
+
+def brightness():
+    part = brightness_part()
+    most = int(part.brightnessMax(timeout=2))
+    return round(100 * int(part.brightness(timeout=2)) / most) if most > 0 else None
+
+
+def battery():
+    for folder in sorted(glob.glob(f"{SYS}/class/power_supply/*")):
+        def read(name, folder=folder):
+            try:
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    return f.read().strip()
+            except OSError:
+                return ""
+        # A mouse or a headset has a battery too
+        if read("type") == "Battery" and read("scope") != "Device" and read("capacity").isdigit():
+            return {"value": int(read("capacity")), "charging": read("status") in ("Charging", "Full", "Not charging")}
+    return None
+
+
+def setting(file, group, key):
+    return (run("kreadconfig6", "--file", file, "--group", group, "--key", key) or "").strip()
+
+
+def saver():
+    out = run("powerprofilesctl", "get")
+    return out.strip() == "power-saver" if out else None
+
+
+def state():
+    parts = {"volume": lambda: loudness("@DEFAULT_AUDIO_SINK@"), "microphone": lambda: loudness("@DEFAULT_AUDIO_SOURCE@"), "network": network, "bluetooth": bluetooth,
+             "brightness": brightness, "battery": battery, "night": lambda: setting("kwinrc", "NightColor", "Active") == "true",
+             "quiet": lambda: setting("plasmanotifyrc", "DoNotDisturb", "Until") == NEVER,
+             "game": lambda: subprocess.run(["systemctl", "--user", "--quiet", "is-active", "dsnakesos-gamemode.service"], check=False, timeout=3).returncode == 0,
+             "light": lambda: setting("kdeglobals", "General", "ColorScheme") == "DsnakesOSLight", "saver": saver}
+    from concurrent.futures import ThreadPoolExecutor
+    out = {}
+    with ThreadPoolExecutor(len(parts)) as pool:
+        for name, answer in [(n, pool.submit(p)) for n, p in parts.items()]:
+            try:
+                out[name] = answer.result()
+            except Exception as e:  # one missing part must not empty the panel
+                print(f"{name}: {e}", file=sys.stderr)
+                out[name] = None
+    return out
+
+
+def keep(file, group, key, value):
+    command = ["kwriteconfig6", "--notify", "--file", file, "--group", group, "--key", key]
+    return run(*command, *(["--delete", ""] if value is None else [value])) is not None
+
+
+def bluetooth_power(on):
+    import dbus
+    if on:
+        run("rfkill", "unblock", "bluetooth")
+    bus, adapters, _ = bluez()
+    for adapter in adapters:
+        dbus.Interface(bus.get_object("org.bluez", adapter), "org.freedesktop.DBus.Properties").Set("org.bluez.Adapter1", "Powered", dbus.Boolean(on))
+    return bool(adapters)
+
+
+def night(on):
+    if on and setting("kwinrc", "NightColor", "Mode") not in ("DarkLight", "Constant"):
+        keep("kwinrc", "NightColor", "Mode", "Constant")  # warm now, not only after sunset
+    return keep("kwinrc", "NightColor", "Active", "true" if on else "false")
+
+
+def change(name, value):
+    if name in ("volume", "microphone-volume", "brightness"):
+        part = max(0, min(100, round(float(value))))
+        if name == "brightness":
+            most = int((face := brightness_part()).brightnessMax(timeout=2))
+            face.setBrightness(max(1, round(most * max(5, part) / 100)), timeout=2)  # never fully dark
+            return True
+        where = "@DEFAULT_AUDIO_SINK@" if name == "volume" else "@DEFAULT_AUDIO_SOURCE@"
+        return run("wpctl", "set-volume", where, f"{part / 100:.2f}") is not None
+    if value not in ("on", "off"):
+        raise ValueError(value)
+    on = value == "on"
+    return {
+        "sound": lambda: run("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0" if on else "1") is not None,
+        "microphone": lambda: run("wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "0" if on else "1") is not None,
+        "wifi": lambda: run("nmcli", "radio", "wifi", value) is not None,
+        "bluetooth": lambda: bluetooth_power(on),
+        "night": lambda: night(on),
+        "quiet": lambda: keep("plasmanotifyrc", "DoNotDisturb", "Until", NEVER if on else None),
+        "game": lambda: subprocess.Popen(["dsnakesos-gamemode", value], start_new_session=True) is not None,
+        "light": lambda: subprocess.Popen(["dsnakesos-look", "theme", "light" if on else "dsnakes"], start_new_session=True) is not None,
+        "saver": lambda: run("powerprofilesctl", "set", "power-saver" if on else "balanced") is not None,
+    }[name]()
+
+
+def serve():
+    import threading
+
+    import dbus
+    import dbus.mainloop.glib
+    import dbus.service
+    from gi.repository import GLib
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    loop, last = GLib.MainLoop(), []
+
+    def later():
+        for old in last:
+            GLib.source_remove(old)
+        last[:] = [GLib.timeout_add_seconds(60, loop.quit)]
+
+    def aside(work, answer, failed):
+        """The answer comes when it is ready; the next question can already be asked."""
+        def go():
+            try:
+                GLib.idle_add(answer, work())
+            except Exception as e:
+                GLib.idle_add(failed, dbus.DBusException(str(e)))
+        later()
+        threading.Thread(target=go, daemon=True).start()
+
+    class Quick(dbus.service.Object):
+        @dbus.service.method(NAME, in_signature="", out_signature="s", async_callbacks=("answer", "failed"))
+        def State(self, answer, failed):
+            aside(lambda: json.dumps(state()), answer, failed)
+
+        @dbus.service.method(NAME, in_signature="ss", out_signature="b", async_callbacks=("answer", "failed"))
+        def Set(self, name, value, answer, failed):
+            aside(lambda: change(str(name), str(value)), answer, failed)
+
+    bus = dbus.SessionBus()
+    owned = dbus.service.BusName(NAME, bus)
+    panel = Quick(bus, PATH)
+    later()
+    loop.run()
+    del panel, owned
+
+
+if __name__ == "__main__":
+    words = sys.argv[1:]
+    if words == ["serve"]:
+        serve()
+    elif words == ["state"]:
+        print(json.dumps(state()))
+    elif len(words) == 3 and words[0] == "set":
+        try:
+            sys.exit(0 if change(words[1], words[2]) else 1)
+        except (KeyError, ValueError):
+            sys.exit(__doc__)
+    else:
+        sys.exit(__doc__)

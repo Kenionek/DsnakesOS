@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Task Manager
-Exec=plasma-systemmonitor
-Icon=utilities-system-monitor
+Exec=dsnakesos-tasks
+Icon=dsnakes-tasks
 X-KDE-Shortcuts=Ctrl+Shift+Esc

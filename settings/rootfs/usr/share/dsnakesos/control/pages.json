@@ -461,13 +461,13 @@
    },
    {
     "title": "Task Manager",
-    "text": "See what is running and close apps that hang",
-    "icon": "utilities-system-monitor",
+    "text": "Close apps that hang, see how busy the PC is, and choose what starts with it",
+    "icon": "dsnakes-tasks",
     "run": [
-     "plasma-systemmonitor"
+     "dsnakesos-tasks"
     ],
     "button": "Open",
-    "words": "kill process cpu memory"
+    "words": "kill process cpu memory startup autostart performance"
    },
    {
     "title": "DSnakes Timer",

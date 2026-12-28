@@ -240,6 +240,8 @@ ApplicationWindow {
             Options { kind: "size" }
             Part { text: Look.tr("DSnakes Today on the desktop") }
             Options { kind: "today" }
+            Part { text: Look.tr("Quick settings by the clock") }
+            Options { kind: "quick" }
         }
     }
 

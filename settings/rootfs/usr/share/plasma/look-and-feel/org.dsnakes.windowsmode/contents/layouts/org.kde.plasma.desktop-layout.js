@@ -33,6 +33,8 @@ if (imeLanguages.indexOf(languageId) !== -1) {
 }
 
 panel.addWidget("org.kde.plasma.systemtray");
+// Sound, network, brightness and more in one panel, like Windows key + A
+panel.addWidget("com.dsnakes.quick").globalShortcut = "Meta+A";
 // 24-hour clock and day before month, in every language
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];

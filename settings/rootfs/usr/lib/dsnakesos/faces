@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# A DSnakes picture for everyone without one, on the sign-in screen and in
+# Start. Choosing your own in System Settings replaces it. Never copied from
+# someone's home folder: this runs as root and everyone can read the result.
+set -euo pipefail
+root="${DSNAKESOS_ROOT:-}"
+icons="$root/var/lib/AccountsService/icons"
+while IFS=: read -r name _ uid _; do
+    if [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] && [ ! -e "$icons/$name" ]; then
+        install -Dm644 "$root/usr/share/dsnakesos/signin/face.png" "$icons/$name"
+    fi
+done < "${1:-/etc/passwd}"

@@ -1,0 +1,14 @@
+import QtQuick
+
+QtObject {
+    property string language: Qt.locale().name.slice(0, 2)
+    readonly property var t: all[language] || all.en
+    readonly property var all: ({
+        en: { title: "Quick settings", on: "On", off: "Off", none: "Not connected", cable: "Cable", wifi: "Wi-Fi", bluetooth: "Bluetooth", quiet: "Do not disturb", game: "Game Mode", night: "Night light", light: "Light theme", saver: "Save energy", microphone: "Microphone", sound: "Sound", brightness: "Brightness", screenshot: "Screenshot", text: "Copy text", lock: "Lock", settings: "Settings", charging: "charging", more: "More about" },
+        nl: { title: "Snelle instellingen", on: "Aan", off: "Uit", none: "Niet verbonden", cable: "Kabel", wifi: "Wifi", bluetooth: "Bluetooth", quiet: "Niet storen", game: "Spelmodus", night: "Nachtlicht", light: "Licht thema", saver: "Energie sparen", microphone: "Microfoon", sound: "Geluid", brightness: "Helderheid", screenshot: "Schermafbeelding", text: "Tekst kopiëren", lock: "Vergrendelen", settings: "Instellingen", charging: "laadt op", more: "Meer over" },
+        de: { title: "Schnelleinstellungen", on: "Ein", off: "Aus", none: "Nicht verbunden", cable: "Kabel", wifi: "WLAN", bluetooth: "Bluetooth", quiet: "Nicht stören", game: "Spielmodus", night: "Nachtlicht", light: "Helles Design", saver: "Energie sparen", microphone: "Mikrofon", sound: "Ton", brightness: "Helligkeit", screenshot: "Bildschirmfoto", text: "Text kopieren", lock: "Sperren", settings: "Einstellungen", charging: "lädt", more: "Mehr zu" },
+        fr: { title: "Réglages rapides", on: "Activé", off: "Désactivé", none: "Non connecté", cable: "Câble", wifi: "Wi-Fi", bluetooth: "Bluetooth", quiet: "Ne pas déranger", game: "Mode jeu", night: "Éclairage nocturne", light: "Thème clair", saver: "Économie d'énergie", microphone: "Microphone", sound: "Son", brightness: "Luminosité", screenshot: "Capture d'écran", text: "Copier du texte", lock: "Verrouiller", settings: "Paramètres", charging: "en charge", more: "Plus sur" },
+        es: { title: "Ajustes rápidos", on: "Activado", off: "Desactivado", none: "Sin conexión", cable: "Cable", wifi: "Wi-Fi", bluetooth: "Bluetooth", quiet: "No molestar", game: "Modo juego", night: "Luz nocturna", light: "Tema claro", saver: "Ahorrar energía", microphone: "Micrófono", sound: "Sonido", brightness: "Brillo", screenshot: "Captura", text: "Copiar texto", lock: "Bloquear", settings: "Configuración", charging: "cargando", more: "Más sobre" },
+        pl: { title: "Szybkie ustawienia", on: "Wł.", off: "Wył.", none: "Brak połączenia", cable: "Kabel", wifi: "Wi-Fi", bluetooth: "Bluetooth", quiet: "Nie przeszkadzać", game: "Tryb gry", night: "Światło nocne", light: "Jasny motyw", saver: "Oszczędzanie energii", microphone: "Mikrofon", sound: "Dźwięk", brightness: "Jasność", screenshot: "Zrzut ekranu", text: "Kopiuj tekst", lock: "Zablokuj", settings: "Ustawienia", charging: "ładowanie", more: "Więcej o" }
+    })
+}

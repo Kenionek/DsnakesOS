@@ -50,14 +50,23 @@ def scheme(ident, name, accent, grounds):
     (ROOT / f"color-schemes/{ident}.colors").write_text(out)
 
 
+def signin():
+    """The sign-in screen can't look a colour scheme up: it gets the colours themselves."""
+    colours = (ROOT / "color-schemes/DsnakesOSDark.colors").read_text().split("[General]")
+    rest = "[" + colours[1].split("[", 1)[1] if "[" in colours[1] else ""
+    (ROOT / "dsnakesos/signin/kdeglobals").write_text(colours[0] + "[General]\nColorScheme=DsnakesOSDark\nfont=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n\n"
+                                                     "[Icons]\nTheme=breeze-dark\n\n" + rest)
+
+
 def main():
+    signin()
     main_theme = ROOT / "plasma/look-and-feel/org.dsnakes.windowsmode"
     defaults = (main_theme / "contents/defaults").read_text()
     for key, (ident, name, glass, wall, accent, grounds) in THEMES.items():
         scheme(ident, name, accent, grounds)
         out = main_theme.parent / f"org.dsnakes.{key}"
         (out / "contents").mkdir(parents=True, exist_ok=True)
-        text = defaults.replace("ColorScheme=DsnakesOSDark", f"ColorScheme={ident}").replace("name=dsnakes-glass\n", f"name={glass}\n").replace("Image=DsnakesOS\n", f"Image={wall}\n")
+        text = defaults.replace("ColorScheme=DsnakesOSDark", f"ColorScheme={ident}").replace("__svg__DsnakesOSDark", f"__svg__{ident}").replace("name=dsnakes-glass\n", f"name={glass}\n").replace("Image=DsnakesOS\n", f"Image={wall}\n")
         if key == "light":
             text = text.replace("Theme=breeze-dark", "Theme=breeze")
         text = re.sub(r"\n\[ksplashrc\].*?\n\n", "\n", text, flags=re.S)

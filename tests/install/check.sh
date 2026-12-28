@@ -27,9 +27,13 @@ admin() { echo snake-disk-42 | sudo -S -p '' "$@"; }
         DSNAKESOS_OPEN_ONLY=1 LC_ALL=pl_PL.UTF-8 timeout 25 dsnakesos-hello "$page" > /tmp/window.log 2>&1 || exit 1; done; done'
     grep -A12 "most recent call" /tmp/window.log
     ffmpeg -v error -y -f lavfi -i "color=c=white:s=700x120,drawtext=text='Snakes read this':fontsize=40:x=30:y=40" -frames:v 1 /tmp/words.png
+    is "quick settings know this PC" bash -c 'dsnakesos-quick state | grep -q "\"cable\": true"'
+    is "our window frames" test -e /usr/lib/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so
+    is "picture on the sign-in screen" test -s "/var/lib/AccountsService/icons/$USER"
+    is "colours of the sign-in screen" admin test -s /var/lib/plasmalogin/.config/kdeglobals
     is "it reads words in a picture" dsnakesos-text /tmp/words.png
     is "and copies them" bash -c 'busctl --user call org.kde.klipper /klipper org.kde.klipper.klipper getClipboardContents | grep -q "Snakes read this"'
-    for one in stream watch games friends music family backup phone update timer report instead webapps "share /usr/share/dsnakesos/control/diamond.png" "convert /usr/share/dsnakesos/control/diamond.png"; do
+    for one in tasks stream watch games friends music family backup phone update timer report instead webapps "share /usr/share/dsnakesos/control/diamond.png" "convert /usr/share/dsnakesos/control/diamond.png"; do
         # shellcheck disable=SC2086
         is "it opens: ${one%% *}" env DSNAKESOS_OPEN_ONLY=1 timeout 25 dsnakesos-$one
     done

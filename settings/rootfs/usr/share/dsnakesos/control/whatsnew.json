@@ -1,5 +1,31 @@
 [
  {
+  "id": "2026-12-29",
+  "title": "A look of its own",
+  "items": [
+   [
+    "preferences-desktop-theme",
+    "Our own windows and pointer",
+    "New frames, buttons and mouse pointer in the colour of your theme. From an older version? Choose your theme once more in Your look."
+   ],
+   [
+    "configure",
+    "Quick settings",
+    "Press Win+A for sound, network, brightness, Do not disturb and more."
+   ],
+   [
+    "dsnakes-tasks",
+    "Task Manager",
+    "Press Ctrl+Shift+Esc to close an app that hangs, or choose what starts with the PC."
+   ],
+   [
+    "dsnakes",
+    "A new sign-in screen",
+    "In the DSnakes colours, with a picture for everyone."
+   ]
+  ]
+ },
+ {
   "id": "2026-12-28",
   "title": "Handy every day",
   "items": [

@@ -9,6 +9,11 @@ There is no public release yet.
 
 ## Unreleased (0.2.0)
 
+- Our own window frames and buttons for all five themes, and our own mouse pointers.
+- Quick settings by the clock (`Meta+A`): sound, network, Bluetooth, brightness, night light, Do not disturb, Game Mode and more.
+- Our own Task Manager (`Ctrl+Shift+Esc`): apps with all their programs together, graphs, and what starts with the PC.
+- Sign-in screen in our colours, with a DSnakes picture for users without one.
+- The installer opens from a window that says what it is doing, instead of a terminal, and has our colours.
 - Copy text from the screen (`Meta+Shift+T`, or right-click a picture). Read on the PC itself.
 - Convert or make smaller: right-click photos, videos and sound. New files come next to the old ones.
 - Up to six photos in one post on DSnakes Social.

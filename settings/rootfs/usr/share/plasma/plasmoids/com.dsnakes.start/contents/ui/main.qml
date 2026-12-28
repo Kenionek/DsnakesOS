@@ -117,7 +117,7 @@ PlasmoidItem {
     // Right-click on Start, like Windows key + X
     Plasmoid.contextualActions: [
         PlasmaCore.Action { text: texts.t.settings; icon.name: "configure"; onTriggered: root.launch("dsnakesos-control.desktop") },
-        PlasmaCore.Action { text: texts.t.tasks; icon.name: "utilities-system-monitor"; onTriggered: root.launch("org.kde.plasma-systemmonitor.desktop") },
+        PlasmaCore.Action { text: texts.t.tasks; icon.name: "dsnakes-tasks"; onTriggered: root.launch("dsnakesos-tasks.desktop") },
         PlasmaCore.Action { text: texts.t.terminal; icon.name: "utilities-terminal"; onTriggered: root.launch("org.kde.konsole.desktop") },
         PlasmaCore.Action { text: texts.t.disks; icon.name: "partitionmanager"; onTriggered: root.launch("org.kde.partitionmanager.desktop") },
         PlasmaCore.Action { text: texts.t.commands; icon.name: "help-contents"; onTriggered: root.launch("dsnakesos-commands.desktop") }

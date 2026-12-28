@@ -1,0 +1,21 @@
+/* The installer in the colours of DsnakesOS */
+QWidget { font-size: 14px; }
+#mainApp, QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget { background-color: #141a17; color: #e7ece6; }
+QLabel, QCheckBox, QRadioButton, QGroupBox { color: #e7ece6; background: transparent; }
+QPushButton { background-color: #28322c; color: #e7ece6; border: 1px solid transparent; border-radius: 15px; padding: 6px 18px; min-height: 18px; }
+QPushButton:hover { background-color: #35433a; }
+QPushButton:focus { border-color: #4caf50; }
+QPushButton:pressed { background-color: #1e2621; }
+QPushButton:disabled { color: #6d786f; background-color: #1c2320; }
+QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit { background-color: #1e2621; color: #e7ece6; border: 1px solid #364339; border-radius: 10px; padding: 6px 10px; selection-background-color: #4caf50; selection-color: #08140a; }
+QLineEdit:focus, QComboBox:focus { border-color: #4caf50; }
+QComboBox::drop-down { border: none; width: 26px; }
+QComboBox QAbstractItemView { background-color: #1e2621; color: #e7ece6; selection-background-color: #4caf50; selection-color: #08140a; }
+QListView, QTreeView, QTableView { background-color: #1a211d; color: #e7ece6; border: 1px solid #28322c; border-radius: 12px; padding: 4px; }
+QListView::item:selected, QTreeView::item:selected { background-color: #2c5a35; color: #ffffff; }
+QHeaderView::section { background-color: #1e2621; color: #a9b5aa; border: none; padding: 6px; }
+QProgressBar { background-color: #28322c; border: none; border-radius: 8px; min-height: 16px; max-height: 16px; text-align: center; color: #ffffff; }
+QProgressBar::chunk { background-color: #4caf50; border-radius: 8px; }
+QToolTip { background-color: #28322c; color: #e7ece6; border: 1px solid #364339; }
+QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
+#debugButton { background: transparent; border: none; color: #6d786f; font-size: 10px; padding: 0; min-height: 12px; }

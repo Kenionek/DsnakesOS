@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "DSnakes Network" }],
+        "Category": "System Information",
+        "Description": "Sound, network, brightness and more in one place",
+        "Icon": "configure",
+        "Id": "com.dsnakes.quick",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes quick settings",
+        "Version": "1.0",
+        "Website": "https://dsnakes.com/"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

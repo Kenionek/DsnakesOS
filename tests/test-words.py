@@ -15,7 +15,8 @@ sys.path.insert(0, str(ROOTFS / "usr/lib/dsnakesos"))
 import dsnakes_ui as ui  # noqa: E402
 
 source = ""
-for f in [*(ROOTFS / "usr/share/dsnakesos/control").glob("*.[jq]*"), *(p for p in (ROOTFS / "usr/bin").glob("dsnakesos-*")), *(ROOTFS / "usr/lib/dsnakesos").glob("dsnakes_*.py")]:
+for f in [*(ROOTFS / "usr/share/dsnakesos/control").glob("*.[jq]*"), *(p for p in (ROOTFS / "usr/bin").glob("dsnakesos-*")), *(ROOTFS / "usr/lib/dsnakesos").glob("dsnakes_*.py"),
+          *(ROOTFS.parent / "live-rootfs/usr/share/dsnakesos/control").glob("*.qml"), ROOTFS.parent / "live-rootfs/usr/bin/dsnakesos-install"]:
     source += f.read_text().replace('\\"', '"').replace("\\n", "\n") + "\n"
 flat = re.sub(r"\{[^{}\"]*\}", "#", source)  # a number that is filled in
 languages = {p.stem: json.loads(p.read_text()) for p in (ROOTFS / "usr/share/dsnakesos/i18n").glob("*.json")}

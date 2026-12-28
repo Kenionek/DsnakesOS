@@ -1,2 +1,69 @@
-#!/bin/sh
-exec konsole -p tabtitle="Starting the installer" -e /usr/local/bin/calamares-online.sh
+#!/usr/bin/python3
+"""Opens the installer. Getting it ready takes a minute: this shows how far it
+is, and what to do when it doesn't work, instead of a terminal full of text."""
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QCoreApplication, QObject, Property, QTimer, Signal, Slot  # noqa: E402
+
+SCRIPT = os.environ.get("DSNAKESOS_INSTALLER", "/usr/local/bin/calamares-online.sh")
+LOG = os.path.expanduser("~/dsnakesos-installer-start.log")
+# What the script says while it works: from here on it is at this step
+STEPS = (("", 0, "Checking the software sources"), ("USING ISO VERSION", 1, "Getting the newest installer"), ("The installer needs", 2, "Getting a missing part"),
+         ("dsnakesos-ready", 2, "Opening the installer"))
+
+
+def calamares():
+    """Is the installer itself running?"""
+    return subprocess.run(["pgrep", "-x", "calamares"], capture_output=True, check=False).returncode == 0
+
+
+class Start(QObject):
+    changed = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self._script, self._step, self._problem, self._seen = None, 0, "", 0
+        self._timer = QTimer(self, interval=500)
+        self._timer.timeout.connect(self.look)
+        self.again()
+
+    @Slot()
+    def again(self):
+        self._step, self._problem = 0, ""
+        with open(LOG, "w", encoding="utf-8") as log:
+            # A session of its own: it goes on when this window closes
+            self._script = subprocess.Popen([SCRIPT], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        self._timer.start()
+        self.changed.emit()
+
+    def look(self):
+        with open(LOG, encoding="utf-8", errors="replace") as f:
+            log = f.read()
+        self._step = max(i for i, (sign, _, _) in enumerate(STEPS) if sign in log)
+        if calamares():
+            self._seen += 1
+            if self._seen > 4:  # its window is there by now
+                QCoreApplication.quit()
+        elif self._script.poll() is not None:
+            self._timer.stop()
+            lines = [line.strip() for line in log.splitlines() if line.strip()]
+            self._problem = "\n".join(lines[-6:]) or "It stopped without a message."
+        self.changed.emit()
+
+    @Slot()
+    def network(self):
+        subprocess.Popen(["systemsettings", "kcm_networkmanagement"], start_new_session=True)
+
+    text = Property(str, lambda s: STEPS[s._step][2], notify=changed)
+    far = Property(int, lambda s: STEPS[s._step][1], notify=changed)
+    problem = Property(str, lambda s: s._problem, notify=changed)
+
+
+if __name__ == "__main__":
+    if calamares():
+        sys.exit("the installer is already open")
+    sys.exit(ui.show("dsnakesos-install", "Starting.qml", "dsnakes", Start))

@@ -112,6 +112,10 @@ def symbol(kind, top, bottom, size=1024):
         d.ellipse(box(18, 20, 82, 84), fill=255)
         d.ellipse(box(26, 28, 74, 76), fill=0)
         d.pieslice(box(31, 33, 69, 71), 270, 30, fill=255)
+    elif kind == "tasks":  # a pulse
+        d.line(box(12, 54, 30, 54, 41, 26, 57, 78, 68, 44, 73, 54, 88, 54), fill=255, width=round(9 * k), joint="curve")
+        for x in (12, 88):
+            d.ellipse(box(x - 4.5, 49.5, x + 4.5, 58.5), fill=255)
     elif kind == "backup":  # an arrow going into a box
         d.rectangle(box(16, 56, 26, 84), fill=255)
         d.rectangle(box(74, 56, 84, 84), fill=255)
@@ -239,6 +243,7 @@ def main():
              "dsnakes-tutorials": symbol("book", (48, 176, 199), (22, 124, 168)),
              "dsnakes-friends": symbol("friends", (72, 190, 92), (34, 140, 62)),
              "dsnakes-mygames": symbol("gamepad", (104, 116, 255), (150, 60, 220)),
+             "dsnakes-tasks": symbol("tasks", (56, 189, 120), (20, 122, 86)),
              "dsnakes-gamemode": symbol("bolt", (150, 110, 255), (108, 70, 226))}
     for name, art in icons.items():
         side = max(art.size)

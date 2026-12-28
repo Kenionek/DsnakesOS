@@ -1,0 +1,13 @@
+[Unit]
+Description=A DSnakes picture for users without one
+Before=display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/dsnakesos/faces
+ProtectSystem=strict
+ReadWritePaths=-/var/lib/AccountsService
+ProtectHome=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes

@@ -14,11 +14,13 @@ name=dsnakes-glass-ocean
 Image=DsnakesOS-Ocean
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme=dsnakes-cursors
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=org.kde.kwin.aurorae.v2
+theme=__aurorae__svg__DsnakesOSOcean
+BorderSizeAuto=false
+BorderSize=Normal
 ButtonsOnLeft=
 ButtonsOnRight=IAX
 

@@ -2,7 +2,7 @@
 # Changes the look of the running desktop.
 #   dsnakesos-look theme dsnakes|gaming|social|network|light | live on|off
 #   dsnakesos-look accent '#4caf50' | wallpaper DsnakesOS-Gaming
-#   dsnakesos-look taskbar left|center | size small|normal|large | today on|off
+#   dsnakesos-look taskbar left|center | size small|normal|large | today on|off | quick on|off
 set -euo pipefail
 plasma() { busctl --user --quiet call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1"; }
 usage() { sed -n '3,5s/^# *//p' "$0" >&2; exit 2; }
@@ -52,6 +52,10 @@ case "${1:-} ${2:-}" in
     "size small"|"size normal"|"size large")
         declare -A units=([small]=2.3 [normal]=2.9 [large]=3.6)
         plasma "panels().forEach(p => { p.height = 2 * Math.round(gridUnit * ${units[$2]} / 2); })" ;;
+    "quick off")
+        plasma "panels().forEach(p => p.widgets('com.dsnakes.quick').forEach(w => w.remove()))" ;;
+    "quick on")
+        plasma "const p = panels().filter(p => p.widgets('com.dsnakes.start').length)[0]; if (p && !p.widgets('com.dsnakes.quick').length) { const w = p.addWidget('com.dsnakes.quick'); w.globalShortcut = 'Meta+A'; const c = p.widgets('org.kde.plasma.digitalclock')[0]; if (c) w.index = c.index; }" ;;
     "today off")
         plasma "desktops().forEach(d => d.widgets('com.dsnakes.today').forEach(w => w.remove()))" ;;
     "today on")

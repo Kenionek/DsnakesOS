@@ -1,0 +1,91 @@
+#!/usr/bin/python3
+"""The DsnakesOS Task Manager: what runs, how busy the PC is, and what starts with it.
+   dsnakesos-tasks [apps|performance|startup]"""
+import os
+import sys
+import time
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_tasks as tasks  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot  # noqa: E402
+
+KEEP = 60  # points in a graph
+
+
+class Tasks(QObject):
+    changed = Signal()
+    startupChanged = Signal()
+    stuck = Signal(str, str)  # key, name: did not close when asked
+    message = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self._machine, self._groups, self._now = tasks.Machine(), [], {}
+        self._history = {k: [0.0] * KEEP for k in ("cpu", "memory", "disk", "net", "gpu")}
+        self._startup = tasks.startup()
+        self._timer = QTimer(self, interval=2000)
+        self._timer.timeout.connect(self.measure)
+        self.clock = time.monotonic
+        self._machine.sample(self.clock())
+        QTimer.singleShot(400, self.measure)  # the first numbers need a moment to compare with
+        self._timer.start()
+
+    @Slot(bool)
+    def rest(self, resting):
+        """Nothing is measured while the window is minimised."""
+        self._timer.stop() if resting else self._timer.start()
+
+    @Slot()
+    def measure(self):
+        now = self._machine.sample(self.clock())
+        self._groups = self._machine.groups()
+        for key, value in (("cpu", now["cpu"]), ("memory", 100 * now["memory"] / max(1, now["memoryTotal"])), ("disk", sum(now["disk"])),
+                           ("net", sum(now["net"])), ("gpu", now["gpu"])):
+            self._history[key] = self._history[key][1:] + [float(value)]
+        self._now = {**now, "disk": list(now["disk"]), "net": list(now["net"])}
+        self.changed.emit()
+
+    def _find(self, key):
+        return next((g for g in self._groups if g["key"] == key), None)
+
+    @Slot(str, bool)
+    def end(self, key, force):
+        group = self._find(key)
+        if not group:
+            return
+        programs, name = group["programs"], group["name"]
+        if tasks.end(programs, force):
+            self.message.emit("This belongs to the system. It can't be ended from here.")
+            return
+        QTimer.singleShot(700, self.measure)
+        if not force:
+            QTimer.singleShot(5000, lambda: self.stuck.emit(key, name) if tasks.alive(programs) else None)
+
+    @Slot(str, bool)
+    def setStartup(self, name, on):
+        try:
+            tasks.set_startup(name, on)
+        except (OSError, ValueError, StopIteration):
+            self.message.emit("That didn't work.")
+        self._startup = tasks.startup()
+        self.startupChanged.emit()
+
+    groups = Property("QVariantList", lambda s: [{k: v for k, v in g.items() if k != "programs"} | {"count": len(g["programs"])} for g in s._groups], notify=changed)
+    now = Property("QVariantMap", lambda s: s._now, notify=changed)
+    history = Property("QVariantMap", lambda s: s._history, notify=changed)
+    startup = Property("QVariantList", lambda s: s._startup, notify=startupChanged)
+    cpuName = Property(str, lambda s: s._machine.name, constant=True)
+    cores = Property(int, lambda s: s._machine.cores, constant=True)
+
+
+def main():
+    page = sys.argv[1] if len(sys.argv) > 1 else "apps"
+    if page not in ("apps", "performance", "startup"):
+        sys.exit(__doc__)
+    return ui.show("dsnakesos-tasks", "Tasks.qml", "dsnakes-tasks", Tasks, page=page)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    sys.exit(main())

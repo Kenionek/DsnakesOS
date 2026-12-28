@@ -18,6 +18,7 @@
 | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | Copy, cut, paste |
 | `Ctrl+Z` | Undo |
 | `Ctrl+Shift+Esc` | Opens Task Manager |
+| `Meta+A` | Opens the quick settings: sound, network, brightness and more |
 | `F2` | Renames a file |
 | `Delete` | Puts a file in the bin |
 | `Shift+Delete` | Deletes a file forever |

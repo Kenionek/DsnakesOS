@@ -133,5 +133,15 @@
    "value": "off",
    "name": "Hide"
   }
+ ],
+ "quick": [
+  {
+   "value": "on",
+   "name": "Show"
+  },
+  {
+   "value": "off",
+   "name": "Hide"
+  }
  ]
 }

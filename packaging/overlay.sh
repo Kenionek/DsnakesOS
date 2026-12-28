@@ -30,7 +30,7 @@ start="$root/usr/local/bin/calamares-online.sh"
 anchor='sudo cp "/usr/share/calamares/settings_${mode}.conf" /etc/calamares/settings.conf'
 need "$start" "$anchor"
 # shellcheck disable=SC2016
-sed -i 's|^\( *\)sudo cp "/usr/share/calamares/settings_${mode}.conf".*|\1{ sudo dsnakesos-repair-installer \&\& sudo dsnakesos-prepare-installer; } \|\| { read -rp "The installer could not be prepared. Press Enter to close."; exit 1; }\n&|' "$start"
+sed -i 's|^\( *\)sudo cp "/usr/share/calamares/settings_${mode}.conf".*|\1{ sudo dsnakesos-repair-installer \&\& sudo dsnakesos-prepare-installer; } \|\| { read -rp "The installer could not be prepared. Press Enter to close."; exit 1; }\n\1echo dsnakesos-ready\n&|' "$start"
 need "$start" 'sudo dsnakesos-repair-installer && sudo dsnakesos-prepare-installer'
 
 # Upstream lets pacman wait for ever on a connection that died: the installer

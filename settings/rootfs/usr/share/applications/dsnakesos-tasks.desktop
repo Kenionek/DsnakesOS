@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Name[nl]=Taakbeheer
+Name[pl]=Menedżer zadań
+Name[de]=Task-Manager
+Name[fr]=Gestionnaire des tâches
+Name[es]=Administrador de tareas
+Comment=See what is open, close an app that hangs, and choose what starts with the PC
+Comment[nl]=Zie wat er open is, sluit een app die vastloopt en kies wat met de pc start
+Comment[pl]=Zobacz, co jest otwarte, zamknij zawieszoną aplikację i wybierz, co uruchamia się z komputerem
+Exec=dsnakesos-tasks
+Icon=dsnakes-tasks
+Categories=System;Monitor;
+Keywords=taskmgr;system monitor;processes;cpu;memory;startup;autostart;

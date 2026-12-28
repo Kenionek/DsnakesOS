@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=DSnakes
+Comment=The mouse pointers of DsnakesOS
+Inherits=breeze_cursors
