@@ -15,5 +15,5 @@ Korte gidsen in gewone taal. Ze staan op je pc, dus ze werken ook zonder interne
 - [Gids voor gamers](gaming.md): Steam, Proton, launchers en controllers
 - [Veiligheid en back-ups](safety.md): wachtwoorden, oplichting, updates en back-ups
 - [Een probleem oplossen](fix.md): geen geluid, geen wifi, een zwart scherm, mislukte updates
-- [Opdrachten](commands.md): de meest gebruikte opdrachten en wat ze precies doen (in het Engels)
+- [Opdrachten](commands.md): de meest gebruikte opdrachten en wat ze precies doen
 - [DsnakesOS installeren](install.md): van usb-stick tot werkende pc

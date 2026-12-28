@@ -36,6 +36,14 @@ Open Settings > Apps, and choose **Connect** at OneDrive or Google Drive. You si
 - A file is downloaded when you open it, so you need internet.
 - The key to your drive is kept in your own folder on this PC. Use **Disconnect a cloud drive** before you give the PC away.
 
+## Convert a photo, video or sound
+
+Right-click it in the file manager and choose **Convert or make smaller**. Photos become JPG, PNG or one PDF, videos become MP4, a moving picture or only the sound. **Small, to send** is handy for mail. The files you have stay as they are.
+
+## Copy text from a picture
+
+Press `Meta+Shift+T` and drag over the words, also in a video or a picture. Paste them with **Ctrl+V**. For a picture in the file manager: right-click it and choose **Copy the text in this picture**. It happens on your PC, nothing is sent.
+
 ## Removing an app
 
 Open the App store > Installed, and choose Remove. Windows programs are removed in Settings > Windows apps.

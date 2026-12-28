@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Copy text from the screen
+Name[nl]=Tekst van het scherm kopiëren
+Name[pl]=Kopiuj tekst z ekranu
+Comment=Drag over a picture or video and paste the words
+Comment[nl]=Sleep over een plaatje of video en plak de woorden
+Comment[pl]=Zaznacz część obrazu lub filmu i wklej słowa
+Exec=dsnakesos-text
+Icon=edit-select-text
+Categories=Utility;
+Keywords=ocr;text;extract;copy;powertoys;tekst;
+X-KDE-Shortcuts=Meta+Shift+T

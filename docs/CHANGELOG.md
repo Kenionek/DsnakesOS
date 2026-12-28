@@ -9,8 +9,11 @@ There is no public release yet.
 
 ## Unreleased (0.2.0)
 
+- Copy text from the screen (`Meta+Shift+T`, or right-click a picture). Read on the PC itself.
+- Convert or make smaller: right-click photos, videos and sound. New files come next to the old ones.
+- Up to six photos in one post on DSnakes Social.
 - DSnakes Friends: voice messages with sound, photos, reactions, and names in group chats.
-- The help pages in Dutch and Polish, opened in the language of the PC. The command guide is still in English.
+- The help pages in Dutch and Polish, opened in the language of the PC.
 - Signing in, Move in from Windows and the questions about Windows programs in Dutch and Polish.
 - DSnakes News on the desktop shows the latest stories while today's list is still empty.
 - **Fixed: DsnakesOS now survives installation.** Before, only the live USB was customised and an installed PC was plain CachyOS.

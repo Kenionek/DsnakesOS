@@ -429,6 +429,16 @@
     "words": "onedrive google drive remove"
    },
    {
+    "title": "Copy text from the screen",
+    "text": "Drag over a picture or video and paste the words. Also with Meta+Shift+T",
+    "icon": "edit-select-text",
+    "run": [
+     "dsnakesos-text"
+    ],
+    "button": "Start",
+    "words": "ocr extract screenshot"
+   },
+   {
     "title": "Default apps",
     "text": "Which browser, mail and video app opens by itself",
     "icon": "preferences-desktop-default-applications",

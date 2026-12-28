@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/png;image/jpeg;image/webp;image/bmp;
+Actions=text;
+X-KDE-RequiredNumberOfUrls=1
+
+[Desktop Action text]
+Name=Copy the text in this picture
+Name[nl]=Tekst in dit plaatje kopiëren
+Name[pl]=Kopiuj tekst z obrazu
+Icon=edit-select-text
+Exec=dsnakesos-text %f

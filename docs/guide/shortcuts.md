@@ -29,6 +29,7 @@
 |---|---|
 | `Meta+Shift+G` | Turns Game Mode on or off |
 | `Meta+Shift+K` | Marks a moment in your recording or stream |
+| `Meta+Shift+T` | Copies the words in a part of the screen |
 | `Meta+Alt+S` | Shares a part of the screen on DSnakes Social |
 | `Meta+Page Up` | Makes the window as large as possible |
 | `Meta+Page Down` | Hides the window in the taskbar |

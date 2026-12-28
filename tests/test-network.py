@@ -321,7 +321,7 @@ photo.setText("GPSPosition", "52.0 5.1 secret place")
 photo.save(str(tmp / "photo.png"))
 assert b"secret place" in (tmp / "photo.png").read_bytes()
 share = program("dsnakesos-share")
-sharing = share.Share(str(tmp / "photo.png"))
+sharing = share.Share([str(tmp / "photo.png")])
 engine2, win2 = window("Share.qml", sharing)
 find(win2.contentItem(), "words").setProperty("text", "My new desktop")
 shot(win2, "share")
@@ -330,8 +330,18 @@ until(lambda: sharing.done, "not shared: " + sharing.state)
 assert S.posts == [{"body": "My new desktop", "imageUrl": "https://social.dsnakes.com/uploads/posts/new.png", "audience": "friends"}]
 assert b"secret place" not in S.uploads[0] and b"\x89PNG" in S.uploads[0]
 win2.close()
+many = share.Share([str(tmp / "photo.png")] * 8)
+assert len(many.property("pictures")) == 6 and "left out" in many.property("state")
+engine2, win2 = window("Share.qml", many)
+shot(win2, "share-six")
+many.drop(5)
+many.drop(0)
+press(win2, "send")
+until(lambda: many.done, "not shared: " + many.state)
+assert len(S.posts[-1]["images"]) == 4 and S.posts[-1]["imageUrl"] == S.posts[-1]["images"][0], S.posts[-1]
+win2.close()
 S.first_day = True
-assert network.share(str(tmp / "photo.png"), "", "public") is False, "should say that only friends see it"
+assert network.share([str(tmp / "photo.png")], "", "public") is False, "should say that only friends see it"
 noise = QImage(os.urandom(3000 * 2000 * 4), 3000, 2000, QImage.Format.Format_RGB32)
 noise.save(str(tmp / "noise.png"))
 name, kind, data = network.prepare(str(tmp / "noise.png"))

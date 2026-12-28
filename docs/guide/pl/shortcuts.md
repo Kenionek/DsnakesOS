@@ -29,6 +29,7 @@
 |---|---|
 | `Meta+Shift+G` | Włącza lub wyłącza Tryb gry |
 | `Meta+Shift+K` | Zaznacza moment w nagraniu lub transmisji |
+| `Meta+Shift+T` | Kopiuje słowa z części ekranu |
 | `Meta+Alt+S` | Udostępnia część ekranu na DSnakes Social |
 | `Meta+Page Up` | Powiększa okno do maksimum |
 | `Meta+Page Down` | Chowa okno na pasek zadań |

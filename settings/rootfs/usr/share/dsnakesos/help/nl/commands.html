@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Opdrachten - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html">Je komt van Windows</a><a href="apps.html">Apps installeren</a><a href="windows-programs.html">Windows-programma's gebruiken</a><a href="gaming.html">Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html">Veiligheid en back-ups</a><a href="fix.html">Een probleem oplossen</a><a href="commands.html" class=on>Opdrachten</a><a href="install.html">DsnakesOS installeren</a><div class="others"><a href="../commands.html" lang="en">English</a> <a href="../pl/commands.html" lang="pl">Polski</a></div></nav>
+<main><h1>Opdrachten</h1>
+<p>Voor dagelijks gebruik heb je de terminal nooit nodig: met <b>Instellingen</b> en de <b>App store</b> klik je alles bij elkaar. Maar hij is snel als je een paar opdrachten kent.</p>
+<p>Open hem met <b>Start &gt; Konsole</b>. Typ een opdracht en druk op <b>Enter</b>. Hoofdletters tellen mee: <code>Documents</code> en <code>documents</code> zijn twee verschillende mappen. Plakken doe je met <b>Ctrl+Shift+V</b>, kopiëren met <b>Ctrl+Shift+C</b>, en iets stoppen dat draait met <b>Ctrl+C</b>.</p>
+<p>Woorden in HOOFDLETTERS zijn voorbeelden: zet daar je eigen bestand of app neer. De voorbeelden zijn in het Engels, zoals FILE voor een bestand en FOLDER voor een map.</p>
+<blockquote><b>Over <code>sudo</code>:</b> dit voert één opdracht uit als beheerder en vraagt om je wachtwoord (je ziet niets terwijl je typt). Gebruik het alleen bij opdrachten die je begrijpt of vertrouwt.</blockquote>
+<h2 id="je-komt-van-windows">Je komt van Windows</h2>
+<table><thead><tr><th>In Windows</th><th>Hier</th><th>Wat het doet</th></tr></thead><tbody>
+<tr><td><code>dir</code></td><td><code>ls</code></td><td>Laat zien wat er in de map staat</td></tr>
+<tr><td><code>cls</code></td><td><code>clear</code></td><td>Maakt het scherm leeg</td></tr>
+<tr><td><code>copy</code></td><td><code>cp</code></td><td>Kopieert</td></tr>
+<tr><td><code>move</code>, <code>ren</code></td><td><code>mv</code></td><td>Verplaatst of hernoemt</td></tr>
+<tr><td><code>del</code></td><td><code>rm</code></td><td>Verwijdert, zonder prullenbak</td></tr>
+<tr><td><code>type</code></td><td><code>cat</code></td><td>Toont een tekstbestand</td></tr>
+<tr><td><code>ipconfig</code></td><td><code>ip address</code></td><td>Toont je netwerkadressen</td></tr>
+<tr><td><code>tasklist</code></td><td><code>ps aux</code></td><td>Toont welke programma's draaien</td></tr>
+<tr><td><code>taskkill /IM APP.exe</code></td><td><code>pkill APP</code></td><td>Sluit een programma</td></tr>
+<tr><td><code>sfc /scannow</code></td><td>Instellingen &gt; Geavanceerd &gt; Systeembestanden controleren</td><td>Controleert systeembestanden</td></tr>
+<tr><td><code>winget install APP</code></td><td><code>sudo pacman -S APP</code></td><td>Installeert een app</td></tr>
+</tbody></table>
+<h2 id="de-weg-vinden">De weg vinden</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>Toont in welke map je bent</td></tr>
+<tr><td><code>ls</code></td><td>Toont de bestanden en mappen hier</td></tr>
+<tr><td><code>ls -la</code></td><td>Hetzelfde met verborgen bestanden, grootte, datum en eigenaar, één per regel</td></tr>
+<tr><td><code>cd Downloads</code></td><td>Gaat naar de map Downloads</td></tr>
+<tr><td><code>cd ..</code></td><td>Gaat één map omhoog</td></tr>
+<tr><td><code>cd</code></td><td>Gaat terug naar je eigen map</td></tr>
+<tr><td><code>xdg-open .</code></td><td>Opent deze map in het bestandsbeheer</td></tr>
+</tbody></table>
+<h2 id="bestanden-en-mappen">Bestanden en mappen</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>mkdir NEWFOLDER</code></td><td>Maakt een map</td></tr>
+<tr><td><code>cp FILE COPY</code></td><td>Kopieert een bestand. Bestaat COPY al, dan wordt het zonder vragen overschreven</td></tr>
+<tr><td><code>cp -r FOLDER COPY</code></td><td>Kopieert een map met alles erin</td></tr>
+<tr><td><code>mv OLD NEW</code></td><td>Hernoemt OLD naar NEW, of verplaatst het als NEW een map is</td></tr>
+<tr><td><code>rm FILE</code></td><td>Verwijdert een bestand meteen. <b>Het gaat niet naar de prullenbak en je kunt het niet terughalen</b></td></tr>
+<tr><td><code>rm -r FOLDER</code></td><td>Verwijdert een map met alles erin, net zo definitief</td></tr>
+<tr><td><code>kioclient move FILE trash:/</code></td><td>Gooit een bestand in de prullenbak, zodat je het terug kunt halen</td></tr>
+<tr><td><code>cat FILE</code></td><td>Zet een tekstbestand op het scherm</td></tr>
+<tr><td><code>less FILE</code></td><td>Toont een lang tekstbestand per pagina. Spatie is de volgende pagina, <code>q</code> is stoppen</td></tr>
+<tr><td><code>nano FILE</code></td><td>Bewerkt een tekstbestand. Ctrl+O slaat op, Ctrl+X sluit</td></tr>
+<tr><td><code>find . -name "*.pdf"</code></td><td>Vindt alle PDF-bestanden in deze map en de mappen eronder</td></tr>
+<tr><td><code>grep -r "WORD" .</code></td><td>Vindt elke regel met WORD in de bestanden hier en eronder</td></tr>
+<tr><td><code>du -sh *</code></td><td>Toont hoe groot elk bestand en elke map hier is</td></tr>
+<tr><td><code>tar -xf FILE.tar.gz</code></td><td>Pakt hier een archief uit</td></tr>
+<tr><td><code>unzip FILE.zip</code></td><td>Pakt hier een zipbestand uit</td></tr>
+</tbody></table>
+<h2 id="apps-en-updates">Apps en updates</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>sudo pacman -Syu</code></td><td>Werkt alles bij: haalt de nieuwste lijst met pakketten op, laat zien wat er verandert en installeert het als je akkoord gaat</td></tr>
+<tr><td><code>sudo pacman -S APP</code></td><td>Installeert APP en wat die nodig heeft</td></tr>
+<tr><td><code>sudo pacman -Rns APP</code></td><td>Verwijdert APP, de systeeminstellingen ervan en onderdelen die niets anders gebruikt</td></tr>
+<tr><td><code>pacman -Ss WORD</code></td><td>Zoekt apps die je kunt installeren</td></tr>
+<tr><td><code>pacman -Qs WORD</code></td><td>Zoekt in de apps die je al hebt</td></tr>
+<tr><td><code>pacman -Qi APP</code></td><td>Toont versie, grootte en beschrijving van een geïnstalleerde app</td></tr>
+<tr><td><code>flatpak install flathub APP</code></td><td>Installeert een app van Flathub, los van het systeem</td></tr>
+<tr><td><code>flatpak update</code></td><td>Werkt de apps van Flathub bij</td></tr>
+<tr><td><code>paru -S APP</code></td><td>Installeert uit de AUR, een verzameling van gebruikers. Niemand controleert die voor je: installeer alleen wat je vertrouwt</td></tr>
+</tbody></table>
+<p>Gebruik nooit <code>pacman -Sy APP</code>. Dat zet iets nieuws op een oud systeem, en daardoor kan er iets stukgaan. Gebruik <code>sudo pacman -Syu APP</code>.</p>
+<h2 id="windows-programma-s">Windows-programma's</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>wine PROGRAM.exe</code></td><td>Start een Windows-programma en toont de meldingen, handig als het niet wil starten</td></tr>
+<tr><td><code>wine msiexec /i SETUP.msi</code></td><td>Installeert een .msi-bestand</td></tr>
+<tr><td><code>winecfg</code></td><td>Opent de Windows-instellingen voor deze programma's</td></tr>
+<tr><td><code>wine uninstaller</code></td><td>Opent de lijst met geïnstalleerde Windows-programma's, om er een te verwijderen</td></tr>
+<tr><td><code>winetricks</code></td><td>Voegt extra onderdelen toe, zoals .NET of lettertypen</td></tr>
+<tr><td><code>wineserver -k</code></td><td>Sluit alle Windows-programma's tegelijk</td></tr>
+</tbody></table>
+<h2 id="wat-doet-mijn-pc">Wat doet mijn pc?</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>fastfetch</code></td><td>Toont je systeem in één oogopslag</td></tr>
+<tr><td><code>free -h</code></td><td>Toont gebruikt en vrij geheugen. "available" is wat apps nog kunnen gebruiken</td></tr>
+<tr><td><code>df -h</code></td><td>Toont hoe vol elke schijf is</td></tr>
+<tr><td><code>lsblk</code></td><td>Toont schijven en partities</td></tr>
+<tr><td><code>top</code></td><td>Lijst van programma's op processorgebruik, die steeds ververst. <code>q</code> sluit hem</td></tr>
+<tr><td><code>ps aux | grep APP</code></td><td>Toont of APP draait, met het nummer (PID)</td></tr>
+<tr><td><code>kill PID</code></td><td>Vraagt het programma met dat nummer om te sluiten</td></tr>
+<tr><td><code>kill -9 PID</code></td><td>Stopt het meteen. Wat niet is opgeslagen, ben je kwijt</td></tr>
+<tr><td><code>uname -r</code></td><td>Toont de versie van de kernel</td></tr>
+<tr><td><code>sensors</code></td><td>Toont temperaturen en snelheden van de ventilatoren</td></tr>
+</tbody></table>
+<h2 id="netwerk">Netwerk</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>ip address</code></td><td>Toont je netwerkkaarten en adressen</td></tr>
+<tr><td><code>ping -c 4 dsnakes.com</code></td><td>Stuurt 4 kleine berichten en toont hoelang de antwoorden duren</td></tr>
+<tr><td><code>nmcli device wifi list</code></td><td>Toont wifi-netwerken in de buurt</td></tr>
+<tr><td><code>curl -O LINK</code></td><td>Downloadt het bestand achter een link naar deze map</td></tr>
+<tr><td><code>ssh NAME@COMPUTER</code></td><td>Opent een terminal op een andere computer</td></tr>
+</tbody></table>
+<h2 id="diensten-en-problemen">Diensten en problemen</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>systemctl status NAME</code></td><td>Toont of een dienst op de achtergrond draait, met de laatste meldingen</td></tr>
+<tr><td><code>sudo systemctl restart NAME</code></td><td>Stopt de dienst en start hem opnieuw</td></tr>
+<tr><td><code>sudo systemctl enable --now NAME</code></td><td>Start hem nu, en elke keer als de pc start</td></tr>
+<tr><td><code>sudo systemctl disable --now NAME</code></td><td>Stopt hem nu, en start hem niet meer vanzelf</td></tr>
+<tr><td><code>systemctl --failed</code></td><td>Toont wat niet is gestart</td></tr>
+<tr><td><code>journalctl -b -p warning</code></td><td>Toont waarschuwingen en fouten sinds de pc is gestart. <code>q</code> sluit het</td></tr>
+<tr><td><code>systemctl reboot</code></td><td>Start de pc opnieuw op</td></tr>
+<tr><td><code>systemctl poweroff</code></td><td>Zet de pc uit</td></tr>
+</tbody></table>
+<h2 id="rechten">Rechten</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>chmod +x FILE</code></td><td>Laat een bestand als programma draaien</td></tr>
+<tr><td><code>sudo chown $USER FILE</code></td><td>Maakt jou eigenaar van een bestand</td></tr>
+<tr><td><code>passwd</code></td><td>Verandert je wachtwoord</td></tr>
+</tbody></table>
+<h2 id="hulp-krijgen">Hulp krijgen</h2>
+<table><thead><tr><th>Opdracht</th><th>Wat het precies doet</th></tr></thead><tbody>
+<tr><td><code>man COMMAND</code></td><td>Opent de volledige handleiding van een opdracht. <code>q</code> sluit hem</td></tr>
+<tr><td><code>COMMAND --help</code></td><td>Een korte lijst van de opties</td></tr>
+<tr><td><code>history</code></td><td>Toont de opdrachten die je eerder typte</td></tr>
+</tbody></table>
+<p>De <b>pijl omhoog</b> haalt je vorige opdracht terug, en <b>Tab</b> maakt een naam af die je begon te typen.</p>
+<h2 id="voer-deze-nooit-uit">Voer deze nooit uit</h2>
+<p>Zegt een website of een "behulpzame" vreemde dat je een van deze moet typen? Niet doen:</p>
+<ul>
+<li><code>sudo rm -rf /</code> of <code>rm -rf ~</code> verwijdert het hele systeem, of al je bestanden</li>
+<li><code>curl LINK | sudo bash</code> voert ongezien het script van een vreemde uit als beheerder</li>
+<li><code>dd ... of=/dev/sda</code> overschrijft een hele schijf</li>
+<li><code>chmod -R 777 /</code> haalt alle bescherming van je systeem weg</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

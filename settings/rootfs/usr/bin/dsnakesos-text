@@ -1,0 +1,58 @@
+#!/usr/bin/python3
+"""Copies the words in a part of the screen, or in a picture. Everything
+happens on this PC.   dsnakesos-text [PICTURE]"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import languages, tr  # noqa: E402
+
+THREE = {"en": "eng", "nl": "nld", "pl": "pol", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "uk": "ukr", "ru": "rus", "tr": "tur", "cs": "ces", "sv": "swe"}
+
+
+def say(title, text=""):
+    subprocess.run(["notify-send", "--app-name=DsnakesOS", "--icon=edit-select-text", title, re.sub("[&<>]", lambda m: {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[m[0]], text)], check=False)
+
+
+def speaks():
+    """The languages to look for: yours first, then the others that are here."""
+    have = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True, check=False).stdout.split()
+    mine = [THREE.get(re.split(r"[-_.@]", name)[0]) for name in languages()]
+    return list(dict.fromkeys(x for x in [*mine, "eng", "nld", "pol"] if x in have))[:3]
+
+
+def words(picture):
+    with tempfile.TemporaryDirectory(dir=os.environ.get("XDG_RUNTIME_DIR")) as folder:
+        big = os.path.join(folder, "big.png")
+        # Letters on a screen are small for this: it reads them better enlarged
+        subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", picture, "-frames:v", "1", "-vf", "scale='min(iw*3,6000)':-1:flags=lanczos,format=gray", big], check=False)
+        out = subprocess.run(["tesseract", big if os.path.exists(big) else picture, "-", "-l", "+".join(speaks()) or "eng", "--psm", "6"], capture_output=True, text=True, check=False)
+    return re.sub(r"\n{3,}", "\n\n", out.stdout.replace("\f", "")).strip()
+
+
+def main():
+    if len(sys.argv) > 2 or sys.argv[1:2] and not os.path.isfile(sys.argv[1]):
+        sys.exit(__doc__)
+    with tempfile.TemporaryDirectory(dir=os.environ.get("XDG_RUNTIME_DIR")) as folder:
+        picture = os.path.abspath(sys.argv[1]) if len(sys.argv) == 2 else os.path.join(folder, "part.png")
+        if len(sys.argv) == 1:
+            subprocess.run(["spectacle", "--background", "--nonotify", "--region", "--output", picture], check=False)
+            if not os.path.exists(picture):
+                return 0  # changed your mind
+        found = words(picture)[:100_000]
+    if not re.search(r"\w", found):
+        say(tr("No text found"), tr("Try a larger part, or zoom in first."))
+        return 1
+    done = subprocess.run(["busctl", "--user", "--", "call", "org.kde.klipper", "/klipper", "org.kde.klipper.klipper", "setClipboardContents", "s", found], capture_output=True, check=False)
+    if done.returncode:
+        say(tr("The text couldn't be copied"))
+        return 1
+    say(tr("Text copied. Paste it with Ctrl+V."), found[:160] + ("…" if len(found) > 160 else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

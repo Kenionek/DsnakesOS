@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Polecenia - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html">Przechodzisz z Windows</a><a href="apps.html">Instalowanie aplikacji</a><a href="windows-programs.html">Używanie programów Windows</a><a href="gaming.html">Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html">Bezpieczeństwo i kopie zapasowe</a><a href="fix.html">Rozwiąż problem</a><a href="commands.html" class=on>Polecenia</a><a href="install.html">Instalacja DsnakesOS</a><div class="others"><a href="../commands.html" lang="en">English</a> <a href="../nl/commands.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Polecenia</h1>
+<p>Na co dzień terminal nie jest potrzebny: w <b>Ustawieniach</b> i <b>App store</b> wszystko zrobisz kliknięciami. Ale jest szybki, gdy znasz kilka poleceń.</p>
+<p>Otwórz go przez <b>Start &gt; Konsole</b>. Wpisz polecenie i naciśnij <b>Enter</b>. Wielkość liter ma znaczenie: <code>Documents</code> i <code>documents</code> to dwa różne foldery. Wklejasz przez <b>Ctrl+Shift+V</b>, kopiujesz przez <b>Ctrl+Shift+C</b>, a działające polecenie zatrzymujesz przez <b>Ctrl+C</b>.</p>
+<p>Słowa WIELKIMI LITERAMI to przykłady: wpisz tam nazwę swojego pliku lub aplikacji. Przykłady są po angielsku, na przykład FILE to plik, a FOLDER to folder.</p>
+<blockquote><b>O <code>sudo</code>:</b> wykonuje jedno polecenie jako administrator i pyta o hasło (podczas pisania nic nie widać). Używaj go tylko z poleceniami, które rozumiesz lub którym ufasz.</blockquote>
+<h2 id="przechodzisz-z-windows">Przechodzisz z Windows</h2>
+<table><thead><tr><th>W Windows</th><th>Tutaj</th><th>Co robi</th></tr></thead><tbody>
+<tr><td><code>dir</code></td><td><code>ls</code></td><td>Pokazuje, co jest w folderze</td></tr>
+<tr><td><code>cls</code></td><td><code>clear</code></td><td>Czyści ekran</td></tr>
+<tr><td><code>copy</code></td><td><code>cp</code></td><td>Kopiuje</td></tr>
+<tr><td><code>move</code>, <code>ren</code></td><td><code>mv</code></td><td>Przenosi lub zmienia nazwę</td></tr>
+<tr><td><code>del</code></td><td><code>rm</code></td><td>Usuwa, bez kosza</td></tr>
+<tr><td><code>type</code></td><td><code>cat</code></td><td>Pokazuje plik tekstowy</td></tr>
+<tr><td><code>ipconfig</code></td><td><code>ip address</code></td><td>Pokazuje adresy sieciowe</td></tr>
+<tr><td><code>tasklist</code></td><td><code>ps aux</code></td><td>Pokazuje działające programy</td></tr>
+<tr><td><code>taskkill /IM APP.exe</code></td><td><code>pkill APP</code></td><td>Zamyka program</td></tr>
+<tr><td><code>sfc /scannow</code></td><td>Ustawienia &gt; Zaawansowane &gt; Sprawdź pliki systemowe</td><td>Sprawdza pliki systemowe</td></tr>
+<tr><td><code>winget install APP</code></td><td><code>sudo pacman -S APP</code></td><td>Instaluje aplikację</td></tr>
+</tbody></table>
+<h2 id="poruszanie-się">Poruszanie się</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>Pokazuje, w którym folderze jesteś</td></tr>
+<tr><td><code>ls</code></td><td>Pokazuje pliki i foldery w tym miejscu</td></tr>
+<tr><td><code>ls -la</code></td><td>To samo z ukrytymi plikami, rozmiarem, datą i właścicielem, po jednym w wierszu</td></tr>
+<tr><td><code>cd Downloads</code></td><td>Przechodzi do folderu Downloads</td></tr>
+<tr><td><code>cd ..</code></td><td>Przechodzi o jeden folder wyżej</td></tr>
+<tr><td><code>cd</code></td><td>Wraca do Twojego folderu domowego</td></tr>
+<tr><td><code>xdg-open .</code></td><td>Otwiera ten folder w menedżerze plików</td></tr>
+</tbody></table>
+<h2 id="pliki-i-foldery">Pliki i foldery</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>mkdir NEWFOLDER</code></td><td>Tworzy folder</td></tr>
+<tr><td><code>cp FILE COPY</code></td><td>Kopiuje plik. Jeśli COPY już istnieje, zostanie nadpisany bez pytania</td></tr>
+<tr><td><code>cp -r FOLDER COPY</code></td><td>Kopiuje folder z całą zawartością</td></tr>
+<tr><td><code>mv OLD NEW</code></td><td>Zmienia nazwę OLD na NEW albo przenosi, gdy NEW jest folderem</td></tr>
+<tr><td><code>rm FILE</code></td><td>Usuwa plik od razu. <b>Nie trafia do kosza i nie da się tego cofnąć</b></td></tr>
+<tr><td><code>rm -r FOLDER</code></td><td>Usuwa folder z całą zawartością, tak samo nieodwracalnie</td></tr>
+<tr><td><code>kioclient move FILE trash:/</code></td><td>Przenosi plik do kosza, więc można go odzyskać</td></tr>
+<tr><td><code>cat FILE</code></td><td>Wyświetla plik tekstowy na ekranie</td></tr>
+<tr><td><code>less FILE</code></td><td>Pokazuje długi plik tekstowy strona po stronie. Spacja to następna strona, <code>q</code> to wyjście</td></tr>
+<tr><td><code>nano FILE</code></td><td>Edytuje plik tekstowy. Ctrl+O zapisuje, Ctrl+X zamyka</td></tr>
+<tr><td><code>find . -name "*.pdf"</code></td><td>Znajduje wszystkie pliki PDF w tym folderze i jego podfolderach</td></tr>
+<tr><td><code>grep -r "WORD" .</code></td><td>Znajduje każdy wiersz ze słowem WORD w plikach tutaj i w podfolderach</td></tr>
+<tr><td><code>du -sh *</code></td><td>Pokazuje, ile miejsca zajmuje każdy plik i folder</td></tr>
+<tr><td><code>tar -xf FILE.tar.gz</code></td><td>Rozpakowuje tutaj archiwum</td></tr>
+<tr><td><code>unzip FILE.zip</code></td><td>Rozpakowuje tutaj plik zip</td></tr>
+</tbody></table>
+<h2 id="aplikacje-i-aktualizacje">Aplikacje i aktualizacje</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>sudo pacman -Syu</code></td><td>Aktualizuje wszystko: pobiera najnowszą listę pakietów, pokazuje, co się zmieni, i instaluje po Twojej zgodzie</td></tr>
+<tr><td><code>sudo pacman -S APP</code></td><td>Instaluje APP i to, czego potrzebuje</td></tr>
+<tr><td><code>sudo pacman -Rns APP</code></td><td>Usuwa APP, jej ustawienia systemowe i części, których nic innego nie używa</td></tr>
+<tr><td><code>pacman -Ss WORD</code></td><td>Szuka aplikacji do zainstalowania</td></tr>
+<tr><td><code>pacman -Qs WORD</code></td><td>Szuka wśród zainstalowanych aplikacji</td></tr>
+<tr><td><code>pacman -Qi APP</code></td><td>Pokazuje wersję, rozmiar i opis zainstalowanej aplikacji</td></tr>
+<tr><td><code>flatpak install flathub APP</code></td><td>Instaluje aplikację z Flathub, oddzieloną od systemu</td></tr>
+<tr><td><code>flatpak update</code></td><td>Aktualizuje aplikacje z Flathub</td></tr>
+<tr><td><code>paru -S APP</code></td><td>Instaluje z AUR, zbioru tworzonego przez użytkowników. Nikt tego za Ciebie nie sprawdza: instaluj tylko to, czemu ufasz</td></tr>
+</tbody></table>
+<p>Nigdy nie używaj <code>pacman -Sy APP</code>. Instaluje coś nowego w starym systemie, co może go popsuć. Użyj <code>sudo pacman -Syu APP</code>.</p>
+<h2 id="programy-windows">Programy Windows</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>wine PROGRAM.exe</code></td><td>Uruchamia program Windows i pokazuje komunikaty, przydatne, gdy nie chce się włączyć</td></tr>
+<tr><td><code>wine msiexec /i SETUP.msi</code></td><td>Instaluje plik .msi</td></tr>
+<tr><td><code>winecfg</code></td><td>Otwiera ustawienia Windows dla tych programów</td></tr>
+<tr><td><code>wine uninstaller</code></td><td>Otwiera listę zainstalowanych programów Windows, aby któryś usunąć</td></tr>
+<tr><td><code>winetricks</code></td><td>Dodaje składniki, na przykład .NET lub czcionki</td></tr>
+<tr><td><code>wineserver -k</code></td><td>Zamyka naraz wszystkie programy Windows</td></tr>
+</tbody></table>
+<h2 id="co-robi-mój-komputer">Co robi mój komputer?</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>fastfetch</code></td><td>Pokazuje system w skrócie</td></tr>
+<tr><td><code>free -h</code></td><td>Pokazuje zajętą i wolną pamięć. "available" to tyle, ile aplikacje mogą jeszcze użyć</td></tr>
+<tr><td><code>df -h</code></td><td>Pokazuje, jak pełny jest każdy dysk</td></tr>
+<tr><td><code>lsblk</code></td><td>Pokazuje dyski i partycje</td></tr>
+<tr><td><code>top</code></td><td>Lista programów według użycia procesora, na bieżąco. <code>q</code> ją zamyka</td></tr>
+<tr><td><code>ps aux | grep APP</code></td><td>Pokazuje, czy APP działa, razem z numerem (PID)</td></tr>
+<tr><td><code>kill PID</code></td><td>Prosi program o tym numerze o zamknięcie</td></tr>
+<tr><td><code>kill -9 PID</code></td><td>Zatrzymuje go od razu. Niezapisana praca przepada</td></tr>
+<tr><td><code>uname -r</code></td><td>Pokazuje wersję jądra</td></tr>
+<tr><td><code>sensors</code></td><td>Pokazuje temperatury i prędkości wentylatorów</td></tr>
+</tbody></table>
+<h2 id="sieć">Sieć</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>ip address</code></td><td>Pokazuje karty sieciowe i adresy</td></tr>
+<tr><td><code>ping -c 4 dsnakes.com</code></td><td>Wysyła 4 małe wiadomości i pokazuje, jak długo trwają odpowiedzi</td></tr>
+<tr><td><code>nmcli device wifi list</code></td><td>Pokazuje sieci Wi-Fi w pobliżu</td></tr>
+<tr><td><code>curl -O LINK</code></td><td>Pobiera plik z linku do tego folderu</td></tr>
+<tr><td><code>ssh NAME@COMPUTER</code></td><td>Otwiera terminal na innym komputerze</td></tr>
+</tbody></table>
+<h2 id="usługi-i-problemy">Usługi i problemy</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>systemctl status NAME</code></td><td>Pokazuje, czy usługa w tle działa, i jej ostatnie komunikaty</td></tr>
+<tr><td><code>sudo systemctl restart NAME</code></td><td>Zatrzymuje usługę i uruchamia ją ponownie</td></tr>
+<tr><td><code>sudo systemctl enable --now NAME</code></td><td>Uruchamia ją teraz i przy każdym starcie komputera</td></tr>
+<tr><td><code>sudo systemctl disable --now NAME</code></td><td>Zatrzymuje ją teraz i nie uruchamia już sama</td></tr>
+<tr><td><code>systemctl --failed</code></td><td>Pokazuje, co się nie uruchomiło</td></tr>
+<tr><td><code>journalctl -b -p warning</code></td><td>Pokazuje ostrzeżenia i błędy od startu komputera. <code>q</code> zamyka</td></tr>
+<tr><td><code>systemctl reboot</code></td><td>Uruchamia komputer ponownie</td></tr>
+<tr><td><code>systemctl poweroff</code></td><td>Wyłącza komputer</td></tr>
+</tbody></table>
+<h2 id="uprawnienia">Uprawnienia</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>chmod +x FILE</code></td><td>Pozwala uruchamiać plik jako program</td></tr>
+<tr><td><code>sudo chown $USER FILE</code></td><td>Ustawia Cię jako właściciela pliku</td></tr>
+<tr><td><code>passwd</code></td><td>Zmienia Twoje hasło</td></tr>
+</tbody></table>
+<h2 id="pomoc">Pomoc</h2>
+<table><thead><tr><th>Polecenie</th><th>Co dokładnie robi</th></tr></thead><tbody>
+<tr><td><code>man COMMAND</code></td><td>Otwiera pełną instrukcję polecenia. <code>q</code> ją zamyka</td></tr>
+<tr><td><code>COMMAND --help</code></td><td>Krótka lista opcji</td></tr>
+<tr><td><code>history</code></td><td>Pokazuje wcześniej wpisane polecenia</td></tr>
+</tbody></table>
+<p><b>Strzałka w górę</b> przywraca ostatnie polecenie, a <b>Tab</b> kończy zaczętą nazwę.</p>
+<h2 id="nigdy-tego-nie-uruchamiaj">Nigdy tego nie uruchamiaj</h2>
+<p>Jeśli strona lub "pomocny" nieznajomy każe Ci wpisać coś z tej listy, nie rób tego:</p>
+<ul>
+<li><code>sudo rm -rf /</code> lub <code>rm -rf ~</code> usuwa cały system albo wszystkie Twoje pliki</li>
+<li><code>curl LINK | sudo bash</code> uruchamia bez sprawdzenia cudzy skrypt jako administrator</li>
+<li><code>dd ... of=/dev/sda</code> nadpisuje cały dysk</li>
+<li><code>chmod -R 777 /</code> usuwa wszystkie zabezpieczenia systemu</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

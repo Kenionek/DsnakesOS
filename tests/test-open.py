@@ -23,7 +23,7 @@ engine.write_text("#!/bin/sh\nexec sleep 20\n")
 engine.chmod(0o755)
 subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:d=2", "-pix_fmt", "yuv420p", str(tmp / "film.mp4")], check=True)
 picture = ROOTFS / "usr/share/dsnakesos/control/diamond.png"
-WINDOWS = {"stream": [""], "watch": ["", "tutorials"], "games": [""], "share": [str(picture), str(tmp / "film.mp4")], "friends": [""], "music": [""], "hello": ["", "new"], "control": ["", "gaming"],
+WINDOWS = {"stream": [""], "watch": ["", "tutorials"], "games": [""], "share": [str(picture), str(tmp / "film.mp4")], "convert": [str(picture)], "friends": [""], "music": [""], "hello": ["", "new"], "control": ["", "gaming"],
            "family": [""], "backup": [""], "phone": [""], "update": [""], "timer": [""], "report": [""], "instead": [""], "webapps": [""]}
 
 if importlib.util.find_spec("PySide6.QtMultimedia") is None:

@@ -1,0 +1,101 @@
+#!/usr/bin/python3
+"""Another kind or size for pictures, videos and sound.   dsnakesos-convert FILE..."""
+import os
+import subprocess
+import sys
+import threading
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_convert as convert  # noqa: E402
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, Property, Signal, Slot  # noqa: E402
+from dsnakes_words import tr  # noqa: E402
+
+
+def amount(size):
+    return f"{size / 1e9:.1f} GB" if size >= 1e9 else f"{size / 1e6:.1f} MB" if size >= 1e6 else f"{max(1, round(size / 1000))} kB"
+
+
+class Convert(QObject):
+    changed = Signal()
+    told = Signal(float)
+    ended = Signal(list, str)
+
+    def __init__(self, paths):
+        super().__init__()
+        self._kind = convert.kind_of(paths[0])
+        self._paths = [p for p in paths if convert.kind_of(p) == self._kind]
+        self._state = tr("Files of another kind are left out.") if len(self._paths) < len(paths) else ""
+        self._busy = self._gone = False
+        self._far, self._made, self._work = 0.0, [], []
+        self.told.connect(self._told)
+        self.ended.connect(self._ended)
+
+    def _told(self, far):
+        self._far = far
+        self.changed.emit()
+
+    def _ended(self, made, problem):
+        self._busy, self._made = False, made
+        before, after = sum(map(os.path.getsize, self._paths)), sum(map(os.path.getsize, made))
+        self._state = problem or (tr("Stopped.") if self._gone else tr("Done. The files you had are still there.") + f"\n{amount(before)} → {amount(after)}")
+        self.changed.emit()
+
+    @Slot(str, str)
+    def start(self, target, size):
+        if self._busy or target not in convert.TARGETS[self._kind] or size not in convert.SIZES[self._kind]:
+            return
+        self._busy, self._gone, self._far, self._state, self._made = True, False, 0.0, "", []
+        self.changed.emit()
+
+        def work():
+            try:
+                self.ended.emit(convert.convert(self._paths, target, size, self.told.emit, lambda: self._gone, self._work), "")
+            except convert.Problem as e:
+                self.ended.emit([], str(e))
+            except OSError:
+                self.ended.emit([], tr("The new file couldn't be saved. Is the disk full?"))
+        self._thread = threading.Thread(target=work, daemon=True)
+        self._thread.start()
+
+    @Slot()
+    def stop(self):
+        self._gone = True
+        for one in list(self._work):
+            if one.poll() is None:
+                one.terminate()
+
+    @Slot()
+    def show(self):
+        if self._made:
+            subprocess.Popen(["dolphin", "--select", self._made[0]], start_new_session=True)
+
+    kind = Property(str, lambda s: s._kind, constant=True)
+    names = Property("QStringList", lambda s: [os.path.basename(p) for p in s._paths], constant=True)
+    size = Property(str, lambda s: amount(sum(map(os.path.getsize, s._paths))), constant=True)
+    state = Property(str, lambda s: s._state, notify=changed)
+    far = Property(float, lambda s: s._far, notify=changed)
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    done = Property(bool, lambda s: bool(s._made), notify=changed)
+
+
+def main():
+    paths = [os.path.abspath(p) for p in sys.argv[1:]]
+    if not paths or not all(map(os.path.isfile, paths)) or not convert.kind_of(paths[0]):
+        sys.exit(__doc__)
+    made = []
+
+    def backend():
+        made.append(Convert(paths))
+        return made[0]
+    try:
+        return ui.show("dsnakesos-convert", "Convert.qml", "dsnakes", backend)
+    finally:
+        for one in made:
+            one.stop()
+            if one._busy:
+                one._thread.join(5)  # so that it can clean up its half file
+
+
+if __name__ == "__main__":
+    sys.exit(main())

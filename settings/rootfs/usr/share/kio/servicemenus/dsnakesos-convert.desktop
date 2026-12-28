@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/jpeg;image/png;image/webp;image/bmp;image/gif;image/heif;image/avif;image/tiff;image/svg+xml;video/mp4;video/x-matroska;video/webm;video/quicktime;video/vnd.avi;video/x-msvideo;video/x-ms-wmv;video/mpeg;video/mp2t;audio/mpeg;audio/x-wav;audio/vnd.wave;audio/flac;audio/x-vorbis+ogg;audio/x-opus+ogg;audio/mp4;audio/aac;audio/x-ms-wma;
+Actions=convert;
+
+[Desktop Action convert]
+Name=Convert or make smaller
+Name[nl]=Omzetten of kleiner maken
+Name[pl]=Przekształć lub zmniejsz
+Icon=document-export
+Exec=dsnakesos-convert %F

@@ -36,6 +36,14 @@ Open Instellingen > Apps en kies **Verbind** bij OneDrive of Google Drive. Je lo
 - Een bestand wordt gedownload als je het opent, dus je hebt internet nodig.
 - De sleutel van je schijf staat in je eigen map op deze pc. Kies **Een cloudschijf loskoppelen** voordat je de pc weggeeft.
 
+## Een foto, video of geluid omzetten
+
+Rechtsklik erop in het bestandsbeheer en kies **Omzetten of kleiner maken**. Foto's worden JPG, PNG of één PDF, video's worden MP4, een bewegend plaatje of alleen het geluid. **Klein, om te versturen** is handig voor mail. De bestanden die je hebt, blijven zoals ze zijn.
+
+## Tekst uit een plaatje kopiëren
+
+Druk op `Meta+Shift+T` en sleep over de woorden, ook in een video of plaatje. Plak ze met **Ctrl+V**. Voor een plaatje in het bestandsbeheer: rechtsklik erop en kies **Tekst in dit plaatje kopiëren**. Het gebeurt op je pc, er wordt niets verstuurd.
+
 ## Een app verwijderen
 
 Open de App store > Geïnstalleerd en kies Verwijderen. Windows-programma's verwijder je in Instellingen > Windows-apps.

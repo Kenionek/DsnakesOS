@@ -1,8 +1,18 @@
 [
  {
   "id": "2026-12-28",
-  "title": "Closer to your friends",
+  "title": "Handy every day",
   "items": [
+   [
+    "edit-select-text",
+    "Copy text from the screen",
+    "Press Win+Shift+T, drag over any picture or video, and paste the words."
+   ],
+   [
+    "document-export",
+    "Convert or make smaller",
+    "Right-click photos, videos or sound in the file manager."
+   ],
    [
     "dsnakes-friends",
     "Hear, see and react",
@@ -12,6 +22,11 @@
     "dsnakes-help",
     "Help in Dutch and Polish",
     "The guides open in the language of your PC, and search works in it too."
+   ],
+   [
+    "dsnakes-social",
+    "Six photos in one post",
+    "Select them, right-click, and share them on DSnakes Social together."
    ]
   ]
  },

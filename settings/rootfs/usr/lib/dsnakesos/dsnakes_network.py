@@ -361,11 +361,14 @@ def _put(kind, upload):
     return urljoin("https://social.dsnakes.com/", account.call("POST", f"/uploads/{kind}", api=account.SOCIAL, upload=upload)["url"])
 
 
-def share(path, text, audience):
-    """Returns True when shared as asked; False when the server showed it to
+MOST_PHOTOS = 6  # in one post
+
+
+def share(paths, text, audience):
+    """One picture or up to six in a post. Returns True when shared as asked; False when the server showed it to
     friends only, which it does for accounts on their first day."""
-    url = _put("post", prepare(path))
-    done = account.call("POST", "/posts", {"body": text, "imageUrl": url, "audience": audience}, account.SOCIAL)
+    urls = [_put("post", prepare(p)) for p in paths[:MOST_PHOTOS]]
+    done = account.call("POST", "/posts", {"body": text, "imageUrl": urls[0], "audience": audience, **({"images": urls} if len(urls) > 1 else {})}, account.SOCIAL)
     return not (audience == "public" and (done.get("limitedReach") or done.get("audience") == "friends"))
 
 

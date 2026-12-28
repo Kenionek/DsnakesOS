@@ -19,7 +19,24 @@ ApplicationWindow {
             Txt { anchors.verticalCenter: parent.verticalCenter; text: Look.tr("Share on DSnakes Social"); font { pixelSize: 20; weight: Font.DemiBold } } }
         Rectangle {
             width: parent.width; height: parent.height - 320; radius: 18; color: Look.card
-            Image { objectName: "picture"; anchors { fill: parent; margins: 10 } source: win.backend.picture; fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; sourceSize: Qt.size(1200, 1200) }
+            Grid {
+                id: grid
+                readonly property int many: win.backend.pictures.length
+                anchors { fill: parent; margins: 10 }
+                columns: many < 2 ? 1 : many < 5 ? 2 : 3; spacing: 8
+                Repeater {
+                    model: win.backend.pictures
+                    Item {
+                        id: photo
+                        required property var modelData
+                        required property int index
+                        readonly property int rows: Math.ceil(grid.many / grid.columns)
+                        width: (grid.width - 8 * (grid.columns - 1)) / grid.columns; height: (grid.height - 8 * (rows - 1)) / rows
+                        Image { objectName: "picture"; anchors.fill: parent; source: photo.modelData; fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; sourceSize: Qt.size(1200, 1200) }
+                        Choice { objectName: "drop"; anchors { right: parent.right; top: parent.top } visible: grid.many > 1 && !win.backend.busy && !win.backend.done; width: 30; height: 30; text: "×"; Accessible.name: Look.tr("Leave this one out"); onClicked: win.backend.drop(photo.index) }
+                    }
+                }
+            }
         }
         Rectangle {
             width: parent.width; height: 104; radius: 16; color: Look.card; border { width: words.activeFocus ? 2 : 0; color: Look.accent }
@@ -33,7 +50,7 @@ ApplicationWindow {
             Txt { anchors.verticalCenter: parent.verticalCenter; text: Look.tr("Who can see it?"); color: Look.dim }
             Choice { text: Look.tr("Friends"); chosen: !win.everyone; onClicked: win.everyone = false }
             Choice { objectName: "everyone"; text: Look.tr("Everyone"); chosen: win.everyone; onClicked: win.everyone = true } }
-        Txt { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: Look.dim; text: win.backend.state || Look.tr("Hidden details, such as where a photo was taken, are left out.") }
+        Txt { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: Look.dim; text: Look.tr(win.backend.state) || Look.tr("Hidden details, such as where a photo was taken, are left out.") }
         Row { anchors.right: parent.right; spacing: 10
             Choice { text: win.backend.done ? Look.tr("Close") : Look.tr("Cancel"); onClicked: win.close() }
             Choice { visible: win.backend.done; strong: true; text: Look.tr("See it on Social"); onClicked: { win.backend.site(); win.close() } }

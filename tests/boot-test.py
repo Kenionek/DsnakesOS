@@ -299,7 +299,7 @@ try:
     shot("18-music")
     keys("alt", "f4")
     time.sleep(2)
-    for name, start in (("watch", "dsnakesos-watch"), ("tutorials", "dsnakesos-watch tutorials"), ("live", "dsnakesos-stream"), ("games", "dsnakesos-games"), ("share-film", "dsnakesos-share /tmp/clip.mp4")):
+    for name, start in (("watch", "dsnakesos-watch"), ("tutorials", "dsnakesos-watch tutorials"), ("live", "dsnakesos-stream"), ("games", "dsnakesos-games"), ("share-film", "dsnakesos-share /tmp/clip.mp4"), ("convert", "dsnakesos-convert /tmp/clip.mp4")):
         if name == "share-film":
             command("ffmpeg -y -f lavfi -i testsrc2=s=1280x720 -t 8 -pix_fmt yuv420p /tmp/clip.mp4")
             time.sleep(8)

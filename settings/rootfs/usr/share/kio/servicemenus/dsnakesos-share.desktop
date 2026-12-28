@@ -7,5 +7,6 @@ X-KDE-Priority=TopLevel
 [Desktop Action share]
 Name=Share on DSnakes Social
 Name[nl]=Delen op DSnakes Social
+Name[pl]=Udostępnij na DSnakes Social
 Icon=dsnakes-social
-Exec=dsnakesos-share %f
+Exec=dsnakesos-share %F

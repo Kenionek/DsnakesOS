@@ -29,6 +29,7 @@
 |---|---|
 | `Meta+Shift+G` | Zet de Gamemodus aan of uit |
 | `Meta+Shift+K` | Markeert een moment in je opname of stream |
+| `Meta+Shift+T` | Kopieert de woorden in een stuk van het scherm |
 | `Meta+Alt+S` | Deelt een stuk van het scherm op DSnakes Social |
 | `Meta+Page Up` | Maakt het venster zo groot mogelijk |
 | `Meta+Page Down` | Verbergt het venster in de taakbalk |

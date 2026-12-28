@@ -22,7 +22,7 @@ Otwórz Start i kliknij swoją nazwę, aby się zalogować. Wtedy:
 - poziom, XP i seria DSnakes Daily są na dole Start. Wieczorem dostaniesz jedno przypomnienie, jeśli seria może przepaść (wyłączysz je w Ustawienia > DSnakes Network)
 - powiadomienia ze stron DSnakes pojawiają się na pulpicie
 - **DSnakes Friends** ma Twoje wiadomości i zaproszenia oraz pokazuje, kto jest na TeamSpeaku i kto jest na żywo. Zobaczysz tam zdjęcia, odsłuchasz wiadomości głosowe i zareagujesz ikoną
-- możesz udostępniać zdjęcia: kliknij je prawym przyciskiem albo naciśnij `Meta+Alt+S`, aby udostępnić część ekranu. Ukryte dane, na przykład miejsce zrobienia zdjęcia, są pomijane
+- możesz udostępniać zdjęcia, do sześciu w jednym poście: zaznacz je i kliknij prawym przyciskiem albo naciśnij `Meta+Alt+S`, aby udostępnić część ekranu. Ukryte dane, na przykład miejsce zrobienia zdjęcia, są pomijane
 
 ## Transmisja na żywo
 

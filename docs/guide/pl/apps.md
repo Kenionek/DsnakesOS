@@ -36,6 +36,14 @@ Otwórz Ustawienia > Aplikacje i wybierz **Połącz** przy OneDrive lub Google D
 - Plik pobiera się, gdy go otwierasz, więc potrzebny jest internet.
 - Klucz do dysku jest w Twoim folderze na tym komputerze. Zanim oddasz komputer, wybierz **Odłącz dysk w chmurze**.
 
+## Przekształć zdjęcie, film lub dźwięk
+
+Kliknij plik prawym przyciskiem w menedżerze plików i wybierz **Przekształć lub zmniejsz**. Zdjęcia zmienisz w JPG, PNG lub jeden PDF, a filmy w MP4, ruchomy obraz lub sam dźwięk. **Mały, do wysłania** przydaje się do poczty. Twoje pliki zostają bez zmian.
+
+## Kopiuj tekst z obrazu
+
+Naciśnij `Meta+Shift+T` i zaznacz słowa, także w filmie lub na obrazie. Wklej je przez **Ctrl+V**. Obraz w menedżerze plików: kliknij go prawym przyciskiem i wybierz **Kopiuj tekst z obrazu**. Dzieje się to na Twoim komputerze, nic nie jest wysyłane.
+
 ## Usuwanie aplikacji
 
 Otwórz App store > Zainstalowane i wybierz Usuń. Programy Windows usuwa się w Ustawienia > Programy Windows.

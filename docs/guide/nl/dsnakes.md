@@ -22,7 +22,7 @@ Open Start en klik op je naam om in te loggen. Daarna:
 - staan je level, XP en DSnakes Daily-reeks onderin Start. 's Avonds krijg je één herinnering als je de reeks dreigt te verliezen (uit te zetten in Instellingen > DSnakes Network)
 - verschijnen meldingen van de DSnakes-sites op je bureaublad
 - heeft **DSnakes Friends** je berichten en vriendschapsverzoeken, en zie je wie er op TeamSpeak zit en wie live is. Je ziet foto's, luistert naar spraakberichten en reageert met een pictogram
-- kun je foto's delen: rechtsklik erop, of druk op `Meta+Alt+S` om een stuk van je scherm te delen. Verborgen gegevens, zoals waar een foto is gemaakt, worden weggelaten
+- kun je foto's delen, tot zes in één bericht: selecteer ze en rechtsklik, of druk op `Meta+Alt+S` om een stuk van je scherm te delen. Verborgen gegevens, zoals waar een foto is gemaakt, worden weggelaten
 
 ## Live gaan
 

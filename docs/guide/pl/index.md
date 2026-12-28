@@ -15,5 +15,5 @@ Krótkie poradniki prostym językiem. Są na Twoim komputerze, więc działają 
 - [Poradnik dla graczy](gaming.md): Steam, Proton, launchery i kontrolery
 - [Bezpieczeństwo i kopie zapasowe](safety.md): hasła, oszustwa, aktualizacje i kopie
 - [Rozwiąż problem](fix.md): brak dźwięku, brak Wi-Fi, czarny ekran, nieudane aktualizacje
-- [Polecenia](commands.md): najczęściej używane polecenia i co dokładnie robią (po angielsku)
+- [Polecenia](commands.md): najczęściej używane polecenia i co dokładnie robią
 - [Instalacja DsnakesOS](install.md): od pendrive'a do działającego komputera

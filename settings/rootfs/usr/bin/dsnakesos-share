@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Share a picture or a video on DSnakes Social.   dsnakesos-share FILE | --screenshot"""
+"""Share pictures or a video on DSnakes Social.   dsnakesos-share FILE... | --screenshot"""
 import os
 import subprocess
 import sys
@@ -18,9 +18,10 @@ class Share(QObject):
     changed = Signal()
     ended = Signal(str, bool)
 
-    def __init__(self, path):
+    def __init__(self, paths):
         super().__init__()
-        self._path, self._state, self._busy, self._done = path, "", False, False
+        self._paths, self._busy, self._done = paths[:network.MOST_PHOTOS], False, False
+        self._state = "" if len(paths) <= network.MOST_PHOTOS else "One post has room for 6 photos. The others are left out."
         self.ended.connect(self._ended)
 
     def _ended(self, state, done):
@@ -36,7 +37,7 @@ class Share(QObject):
 
         def work():
             try:
-                asked = network.share(self._path, text, audience)
+                asked = network.share(self._paths, text, audience)
                 self.ended.emit("Shared!" if asked else "Shared with your friends. New accounts can post to everyone after their first day.", True)
             except account.SignedOut:
                 subprocess.Popen(["dsnakesos-account"], start_new_session=True)
@@ -45,11 +46,18 @@ class Share(QObject):
                 self.ended.emit("DSnakes doesn't let apps in yet, so this was not shared." if e.status == 403 and str(e).startswith("The DSnakes server") else str(e), False)
         threading.Thread(target=work, daemon=True).start()
 
+    @Slot(int)
+    def drop(self, n):
+        if not self._busy and not self._done and len(self._paths) > 1 and 0 <= n < len(self._paths):
+            self._paths = self._paths[:n] + self._paths[n + 1:]
+            self._state = ""
+            self.changed.emit()
+
     @Slot()
     def site(self):
         subprocess.Popen(["xdg-open", "https://social.dsnakes.com/"], start_new_session=True)
 
-    picture = Property(QUrl, lambda s: QUrl.fromLocalFile(s._path), constant=True)
+    pictures = Property("QVariantList", lambda s: [QUrl.fromLocalFile(p) for p in s._paths], notify=changed)
     state = Property(str, lambda s: s._state, notify=changed)
     busy = Property(bool, lambda s: s._busy, notify=changed)
     done = Property(bool, lambda s: s._done, notify=changed)
@@ -131,12 +139,16 @@ class Film(QObject):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
     if sys.argv[1] != "--screenshot":
-        path = os.path.abspath(sys.argv[1])
-        if not os.path.isfile(path):
-            sys.exit(f"no such file: {path}")
+        paths = [os.path.abspath(p) for p in sys.argv[1:]]
+        for path in paths:
+            if not os.path.isfile(path):
+                sys.exit(f"no such file: {path}")
+        # A video goes alone; next to pictures the pictures go
+        paths = [p for p in paths if not p.lower().endswith(film.KINDS)] or paths[:1]
+        path = paths[0]
         if path.lower().endswith(film.KINDS):
             made = []
 
@@ -148,13 +160,13 @@ def main():
             finally:
                 for one in made:
                     one.stop()
-        return ui.show("dsnakesos-share", "Share.qml", "dsnakes-social", lambda: Share(path))
+        return ui.show("dsnakesos-share", "Share.qml", "dsnakes-social", lambda: Share(paths))
     with tempfile.TemporaryDirectory(dir=os.environ.get("XDG_RUNTIME_DIR")) as folder:
         path = os.path.join(folder, "screenshot.png")
         subprocess.run(["spectacle", "--background", "--nonotify", "--region", "--output", path], check=False)
         if not os.path.exists(path):
             return 0  # changed your mind
-        return ui.show("dsnakesos-share", "Share.qml", "dsnakes-social", lambda: Share(path))
+        return ui.show("dsnakesos-share", "Share.qml", "dsnakes-social", lambda: Share([path]))
 
 
 if __name__ == "__main__":
