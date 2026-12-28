@@ -9,6 +9,7 @@ say() { kdialog --icon dsnakes-windows --title "$title" "$@"; }
 
 if ! command -v wine >/dev/null 2>&1; then
     say --yesno "$(words "Support for Windows apps isn't installed yet. Install it now? (about 1 GB)")" || exit 0
+    # shellcheck disable=SC2016  # the inner shell fills in $1
     konsole -p tabtitle="$title" -e bash -c 'sudo pacman -Syu --needed wine wine-mono wine-gecko winetricks; echo; read -rp "$1 "' _ "$(words "Press Enter to continue.")"
     command -v wine >/dev/null 2>&1 || exit 1
 fi
