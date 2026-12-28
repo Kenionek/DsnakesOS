@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Je komt van Windows - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html" class=on>Je komt van Windows</a><a href="apps.html">Apps installeren</a><a href="windows-programs.html">Windows-programma's gebruiken</a><a href="gaming.html">Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html">Veiligheid en back-ups</a><a href="fix.html">Een probleem oplossen</a><a href="../commands.html">Command guide</a><a href="install.html">DsnakesOS installeren</a><div class="others"><a href="../windows.html" lang="en">English</a> <a href="../pl/windows.html" lang="pl">Polski</a></div></nav>
+<main><h1>Je komt van Windows</h1>
+<p>De meeste dingen zitten waar je ze verwacht: Start in de taakbalk, open vensters ernaast, de klok rechts. Deze pagina gaat over de rest.</p>
+<h2 id="waar-is-het-gebleven">Waar is het gebleven?</h2>
+<table><thead><tr><th>In Windows</th><th>In DsnakesOS</th></tr></thead><tbody>
+<tr><td>Menu Start</td><td>De DSnakes-knop of de Windows-toets. Begin te typen om te zoeken</td></tr>
+<tr><td>Instellingen en Configuratiescherm</td><td><b>Instellingen</b></td></tr>
+<tr><td>Verkenner</td><td><b>Dolphin</b>, de map in de taakbalk</td></tr>
+<tr><td>Taakbeheer</td><td>Rechtsklik op Start &gt; Taakbeheer</td></tr>
+<tr><td>Schijfbeheer</td><td>Rechtsklik op Start &gt; Schijfbeheer</td></tr>
+<tr><td>Apparaatbeheer</td><td>Instellingen &gt; Geavanceerd &gt; Apparaatinformatie</td></tr>
+<tr><td>Microsoft Store</td><td><b>Discover</b>, de App store</td></tr>
+<tr><td>Windows Update</td><td><b>Bijwerken</b> in Start</td></tr>
+<tr><td>Kladblok</td><td><b>Kate</b></td></tr>
+<tr><td>Knipprogramma</td><td><b>Spectacle</b>, of de toets Print Screen</td></tr>
+<tr><td>Opdrachtprompt en PowerShell</td><td><b>Konsole</b>, zie de <a href="../commands.html">gids met opdrachten</a></td></tr>
+<tr><td>Telefoonkoppeling</td><td>DSnakes Phone in Start</td></tr>
+<tr><td>Bestandsgeschiedenis</td><td>DSnakes Backup in Start</td></tr>
+<tr><td>Systeemherstel</td><td>DSnakes Backup &gt; Ging er een update mis?</td></tr>
+</tbody></table>
+<h2 id="bestanden-en-schijven">Bestanden en schijven</h2>
+<ul>
+<li>Er is geen <code>C:</code>-schijf. Alles wat je maakt komt in je eigen map, met Documenten, Downloads en Afbeeldingen zoals je ze kent.</li>
+<li>Usb-sticks en andere schijven verschijnen links in Dolphin.</li>
+<li>Daar open je ook je oude Windows-schijf. Kun je er alleen van lezen? Dan is Windows niet helemaal afgesloten: start Windows één keer en houd Shift ingedrukt terwijl je op Afsluiten klikt.</li>
+<li>Hoofdletters tellen mee: <code>Foto.jpg</code> en <code>foto.jpg</code> zijn twee verschillende bestanden.</li>
+<li>Bestanden waarvan de naam met een punt begint zijn verborgen. <b>Ctrl+H</b> laat ze zien.</li>
+</ul>
+<h2 id="neem-je-bestanden-mee">Neem je bestanden mee</h2>
+<p>Zit je Windows-schijf nog in deze pc, of hangt hij aan usb? Open Instellingen &gt; Windows-apps &gt; <b>Verhuizen vanaf Windows</b>. Dat kopieert Documenten, Afbeeldingen en de rest naar een map met de naam From Windows en verandert niets aan de Windows-schijf.</p>
+<h2 id="programma-s-installeren">Programma's installeren</h2>
+<p>Zoek niet eerst naar een downloadpagina. Open de <b>App store</b>, of DSnakes Hello &gt; Apps installeren. Die apps worden samen met het systeem bijgewerkt. Meer staat in <a href="apps.html">Apps installeren</a>.</p>
+<h2 id="wat-gewoon-anders-is">Wat gewoon anders is</h2>
+<ul>
+<li><b>Er wordt om je wachtwoord gevraagd</b> als iets het systeem verandert, zoals het venster "Wilt u toestaan dat..." in Windows. Verschijnt het terwijl je niets deed? Kies dan Annuleren.</li>
+<li><b>Updates wachten op jou.</b> De pc start nooit vanzelf opnieuw op.</li>
+<li><b>Stuurprogramma's zijn er al.</b> Ze horen bij het systeem en worden mee bijgewerkt. Een printer hoef je meestal alleen aan te sluiten.</li>
+<li><b>Een virusscanner is niet nodig</b> bij normaal gebruik, zolang je uit de App store installeert. Zie <a href="safety.html">Veiligheid en back-ups</a>.</li>
+</ul>
+<h2 id="goede-vervangers">Goede vervangers</h2>
+<p>De hele lijst, met knoppen om te installeren: <b>Zoek mijn Windows-app</b> in Start. Dubbelklik je op het Windows-installatieprogramma van een bekende app, dan laat DsnakesOS eerst de betere keuze zien.</p>
+<table><thead><tr><th>Je gebruikte</th><th>Probeer</th></tr></thead><tbody>
+<tr><td>Microsoft Office</td><td>LibreOffice, of Office op het web</td></tr>
+<tr><td>Outlook</td><td>Thunderbird</td></tr>
+<tr><td>Photoshop</td><td>GIMP of Krita</td></tr>
+<tr><td>Illustrator</td><td>Inkscape</td></tr>
+<tr><td>Premiere</td><td>Kdenlive</td></tr>
+<tr><td>Paint</td><td>KolourPaint</td></tr>
+<tr><td>WinRAR en 7-Zip</td><td>Ark, staat er al op</td></tr>
+<tr><td>MSI Afterburner</td><td>MangoHud, in Instellingen &gt; Gamen</td></tr>
+</tbody></table>
+<p>TeamSpeak, Spotify, Steam, OBS, VLC en Telegram zijn er hier ook.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

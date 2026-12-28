@@ -2,8 +2,9 @@
 Type=Application
 Name=Command guide
 Name[nl]=Uitleg van opdrachten
+Name[pl]=Opis poleceń
 Comment=The most used commands, and what they do
-Exec=xdg-open /usr/share/dsnakesos/help/commands.html
+Exec=dsnakesos-help commands
 Icon=dsnakes-help
 Categories=Documentation;System;
 Keywords=terminal;commands;linux;help;cmd;powershell;

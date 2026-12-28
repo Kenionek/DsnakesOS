@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Rozwiąż problem - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html">Przechodzisz z Windows</a><a href="apps.html">Instalowanie aplikacji</a><a href="windows-programs.html">Używanie programów Windows</a><a href="gaming.html">Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html">Bezpieczeństwo i kopie zapasowe</a><a href="fix.html" class=on>Rozwiąż problem</a><a href="../commands.html">Command guide</a><a href="install.html">Instalacja DsnakesOS</a><div class="others"><a href="../fix.html" lang="en">English</a> <a href="../nl/fix.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Rozwiąż problem</h1>
+<p>Zacznij od <b>DSnakes Hello &gt; Przegląd komputera</b>. Znajduje najczęstsze przyczyny. Spróbuj też uruchomić komputer ponownie: to naprawdę dużo daje.</p>
+<h2 id="brak-dźwięku">Brak dźwięku</h2>
+<ul>
+<li>Kliknij głośnik obok zegara i wybierz właściwe wyjście. Monitor podłączony przez HDMI często przejmuje dźwięk.</li>
+<li>Ustawienia &gt; System &gt; Dźwięk: sprawdź, czy głośność nie jest zerowa, a profil nie jest wyłączony.</li>
+<li>Nadal nic? Wpisz <code>systemctl --user restart pipewire wireplumber</code> w Konsole. To uruchamia ponownie tylko dźwięk.</li>
+</ul>
+<h2 id="brak-wi-fi-lub-internetu">Brak Wi-Fi lub internetu</h2>
+<ul>
+<li>Kliknij ikonę sieci obok zegara. Czy Wi-Fi jest włączone, a tryb samolotowy wyłączony?</li>
+<li>Nie widać żadnych sieci? Niektóre laptopy mają klawisz lub przełącznik Wi-Fi.</li>
+<li>Jest połączenie, ale strony się nie otwierają? Wyłącz Ustawienia &gt; Zaawansowane &gt; Szyfrowany DNS i spróbuj ponownie.</li>
+<li>Nie znaleziono urządzenia Wi-Fi: podłącz kabel albo udostępnij internet z telefonu przez USB i zainstaluj aktualizacje. Potem uruchom komputer ponownie.</li>
+</ul>
+<h2 id="po-aktualizacji-ekran-jest-czarny">Po aktualizacji ekran jest czarny</h2>
+<ul>
+<li>Najpierw poczekaj dwie minuty.</li>
+<li>Uruchom ponownie i w menu startowym komputera wybierz starsze lub inne jądro, jeśli jest na liście.</li>
+<li>Są w tym menu migawki? Wybierz najnowszą sprzed aktualizacji. Twoje pliki się nie zmienią.</li>
+<li>Z kartą NVIDIA: naciśnij <b>Ctrl+Alt+F3</b>, zaloguj się i wpisz <code>sudo chwd -a</code>. To ponownie zainstaluje właściwy sterownik.</li>
+</ul>
+<h2 id="aktualizacje-się-nie-udają">Aktualizacje się nie udają</h2>
+<p>Okno Aktualizuj mówi, co poszło nie tak, i ma na to przycisk. Dopóki pisze, że nic nie zostało zmienione, możesz bezpiecznie uruchomić komputer ponownie. <b>Aktualizacja zatrzymała się w połowie?</b> Nie wyłączaj komputera i wybierz <b>Spróbuj ponownie</b>: to ją dokończy.</p>
+<p>W terminalu komunikaty są po angielsku:</p>
+<table><thead><tr><th>Komunikat</th><th>Co zrobić</th></tr></thead><tbody>
+<tr><td>unable to lock database</td><td>Ustawienia &gt; Zaawansowane &gt; Odblokuj aktualizacje</td></tr>
+<tr><td>invalid or corrupted package (PGP signature)</td><td>Ustawienia &gt; Zaawansowane &gt; Napraw klucze pakietów</td></tr>
+<tr><td>failed retrieving file, lub bardzo wolno</td><td>Ustawienia &gt; Zaawansowane &gt; Znajdź najszybsze serwery pobierania</td></tr>
+<tr><td>not enough free disk space</td><td>Ustawienia &gt; Zaawansowane &gt; Porządki</td></tr>
+<tr><td>exists in filesystem</td><td>Zapytaj kogoś, zanim coś wymusisz: możesz nadpisać coś potrzebnego</td></tr>
+</tbody></table>
+<h2 id="aplikacja-się-zawiesiła">Aplikacja się zawiesiła</h2>
+<p>Naciśnij <b>Meta+Ctrl+Esc</b> i kliknij jej okno. Albo kliknij Start prawym przyciskiem &gt; Menedżer zadań i zakończ ją tam.</p>
+<h2 id="zawiesił-się-cały-komputer">Zawiesił się cały komputer</h2>
+<ul>
+<li>Naciśnij <b>Ctrl+Alt+F3</b>. Jeśli widzisz tekst logowania, zaloguj się i wpisz <code>systemctl reboot</code>.</li>
+<li>Nic się nie dzieje? Przytrzymaj przycisk zasilania przez dziesięć sekund. Niezapisana praca przepadnie.</li>
+</ul>
+<h2 id="pasek-zadań-lub-pulpit-zniknął-albo-jest-pomieszany">Pasek zadań lub pulpit zniknął albo jest pomieszany</h2>
+<ul>
+<li>Ustawienia &gt; Personalizacja &gt; <b>Powrót do wyglądu DSnakes</b> przywraca wygląd.</li>
+<li>Nie ma w ogóle paska zadań? Naciśnij <b>Alt+Space</b>, wpisz <code>konsole</code>, a tam <code>systemctl --user restart plasma-plasmashell</code>.</li>
+</ul>
+<h2 id="bluetooth-się-nie-łączy">Bluetooth się nie łączy</h2>
+<p>Usuń urządzenie w Ustawienia &gt; System &gt; Bluetooth, włącz w nim ponownie tryb parowania i dodaj je. Słuchawki sparowane z telefonem w pobliżu często łączą się najpierw z nim.</p>
+<h2 id="zły-czas-obok-windows">Zły czas obok Windows</h2>
+<p>Windows i Linux inaczej zapisują czas. Wpisz <code>sudo timedatectl set-local-rtc 1</code> w Konsole, aby dopasować się do Windows.</p>
+<h2 id="poproś-o-pomoc">Poproś o pomoc</h2>
+<p>Napisz, co było robione, czego się spodziewasz i co się stało, z dokładnym komunikatem. To pokazuje Twój system bez danych osobowych: <code>fastfetch</code>. To pokazuje ostatnie błędy: <code>journalctl -b -p err</code>. Przeczytaj, co publikujesz, bo mogą tam być nazwy plików i sieci.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Instalowanie aplikacji - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html">Przechodzisz z Windows</a><a href="apps.html" class=on>Instalowanie aplikacji</a><a href="windows-programs.html">Używanie programów Windows</a><a href="gaming.html">Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html">Bezpieczeństwo i kopie zapasowe</a><a href="fix.html">Rozwiąż problem</a><a href="../commands.html">Command guide</a><a href="install.html">Instalacja DsnakesOS</a><div class="others"><a href="../apps.html" lang="en">English</a> <a href="../nl/apps.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Instalowanie aplikacji</h1>
+<h2 id="najłatwiejsze-sposoby">Najłatwiejsze sposoby</h2>
+<ul>
+<li><b>DSnakes Hello &gt; Pakiety aplikacji</b>: wszystko dla graczy, streamerów, youtuberów, studentów, programistów i innych. Weź całość albo tylko to, co chcesz.</li>
+<li><b>DSnakes Hello &gt; Pobierz aplikacje</b>: zaznacz popularne aplikacje i zainstaluj je za jednym razem.</li>
+<li><b>Znajdź mój program z Windows</b> (w Start): wpisz, czego używasz w Windows, i zobacz, co działa tutaj.</li>
+<li><b>App store</b> (Discover): szukaj wszystkiego innego, czytaj opinie i usuwaj aplikacje.</li>
+</ul>
+<p>Aplikacje aktualizują się razem z systemem.</p>
+<h2 id="aplikacji-tam-nie-ma">Aplikacji tam nie ma</h2>
+<p>Próbuj po kolei. Im wyżej na liście, tym bezpieczniej.</p>
+<ul>
+<li>Poszukaj w App store pod inną nazwą. Niektóre aplikacje nazywają się tu trochę inaczej.</li>
+<li>Użyj strony internetowej. Wiele programów, na przykład Microsoft Office i Canva, działa w całości w przeglądarce. <b>Strony jako aplikacje</b> w Start daje stronie własną ikonę i okno.</li>
+<li>Czy autor oferuje <b>AppImage</b>? Pobierz plik, kliknij go prawym przyciskiem &gt; Właściwości &gt; Uprawnienia i zezwól na uruchamianie. Potem kliknij go dwukrotnie.</li>
+<li>Jest tylko wersja dla Windows? Zobacz <a href="windows-programs.html">Używanie programów Windows</a>.</li>
+<li>Zajrzyj do <b>AUR</b>, dużego zbioru tworzonego przez użytkowników. Wpisz <code>paru NAZWA</code> w Konsole. Nikt tego za Ciebie nie sprawdza, więc instaluj tylko to, czego wyraźnie używa wiele osób.</li>
+</ul>
+<h2 id="który-plik-pobrać">Który plik pobrać?</h2>
+<table><thead><tr><th>Strona oferuje</th><th>Czy zadziała?</th></tr></thead><tbody>
+<tr><td>Flatpak lub Flathub</td><td>Tak, otworzy się w App store</td></tr>
+<tr><td>AppImage</td><td>Tak, najpierw zezwól na uruchamianie</td></tr>
+<tr><td><code>.exe</code> lub <code>.msi</code></td><td>Często, dzięki obsłudze Windows</td></tr>
+<tr><td><code>.deb</code> lub <code>.rpm</code></td><td>Nie, to dla Ubuntu i Fedory. Poszukaj w App store lub AUR</td></tr>
+<tr><td><code>.tar.gz</code></td><td>Czasem. Rozpakuj i przeczytaj plik README</td></tr>
+</tbody></table>
+<h2 id="onedrive-i-dysk-google">OneDrive i Dysk Google</h2>
+<p>Otwórz Ustawienia &gt; Aplikacje i wybierz <b>Połącz</b> przy OneDrive lub Google Drive. Logujesz się na stronie Microsoftu lub Google. Potem Twoje pliki są w folderze w menedżerze plików.</p>
+<ul>
+<li>Plik pobiera się, gdy go otwierasz, więc potrzebny jest internet.</li>
+<li>Klucz do dysku jest w Twoim folderze na tym komputerze. Zanim oddasz komputer, wybierz <b>Odłącz dysk w chmurze</b>.</li>
+</ul>
+<h2 id="usuwanie-aplikacji">Usuwanie aplikacji</h2>
+<p>Otwórz App store &gt; Zainstalowane i wybierz Usuń. Programy Windows usuwa się w Ustawienia &gt; Programy Windows.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

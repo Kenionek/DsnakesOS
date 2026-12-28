@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Bezpieczeństwo i kopie zapasowe - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html">Przechodzisz z Windows</a><a href="apps.html">Instalowanie aplikacji</a><a href="windows-programs.html">Używanie programów Windows</a><a href="gaming.html">Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html" class=on>Bezpieczeństwo i kopie zapasowe</a><a href="fix.html">Rozwiąż problem</a><a href="../commands.html">Command guide</a><a href="install.html">Instalacja DsnakesOS</a><div class="others"><a href="../safety.html" lang="en">English</a> <a href="../nl/safety.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Bezpieczeństwo i kopie zapasowe</h1>
+<h2 id="czy-potrzebuję-antywirusa">Czy potrzebuję antywirusa?</h2>
+<p>Nie przy zwykłym używaniu. Instaluj z App store, aktualizuj system i uważaj, co pobierasz z innych miejsc. Żaden system nie ochroni Cię przed wpisaniem hasła na fałszywej stronie.</p>
+<h2 id="pięć-najważniejszych-nawyków">Pięć najważniejszych nawyków</h2>
+<ul>
+<li><b>Instaluj aktualizacje</b> co tydzień lub dwa: wpisz <b>Aktualizuj</b> w Start. Jeden przycisk aktualizuje system, DsnakesOS, DSnakes Browse i aplikacje ze sklepu. Ty wybierasz, kiedy uruchomić komputer ponownie.</li>
+<li><b>Używaj menedżera haseł</b> i innego hasła do każdej strony. Bitwarden i KeePassXC są w DSnakes Hello &gt; Pobierz aplikacje.</li>
+<li><b>Włącz logowanie dwuetapowe</b> do poczty i konta DSnakes.</li>
+<li><b>Rób kopie zapasowe.</b> Zobacz niżej.</li>
+<li><b>Nigdy nie wklejaj polecenia, którego nie rozumiesz</b>, zwłaszcza z <code>sudo</code>. Strona, która każe otworzyć terminal, aby "udowodnić, że jesteś człowiekiem", to zawsze oszustwo.</li>
+</ul>
+<h2 id="pojawia-się-okno-z-hasłem">Pojawia się okno z hasłem</h2>
+<p>Powinno pojawiać się tylko wtedy, gdy coś robisz: instalujesz aplikację albo zmieniasz ustawienie systemu. Jeśli wyskoczy bez powodu, wybierz Anuluj.</p>
+<h2 id="kopia-i-migawka-to-nie-to-samo">Kopia i migawka to nie to samo</h2>
+<table><thead><tr><th></th><th>Migawka</th><th>Kopia zapasowa</th></tr></thead><tbody>
+<tr><td>Pomaga, gdy</td><td>aktualizacja zepsuje system</td><td>dysk się zepsuje albo ktoś ukradnie komputer</td></tr>
+<tr><td>Gdzie</td><td>na tym samym dysku</td><td>na innym dysku lub w internecie</td></tr>
+<tr><td>Twoje pliki</td><td>nie są w niej zapisane</td><td>są w niej zapisane</td></tr>
+</tbody></table>
+<p>Warto mieć obie. Migawki są w Ustawienia &gt; Zaawansowane, jeśli podczas instalacji wybrano btrfs. Aby zrobić kopię, otwórz <b>DSnakes Backup</b> w Start, podłącz dysk USB i wybierz <b>Zrób kopię teraz</b>. Starsze wersje zmienionych plików zostają na dysku i nic nigdy nie jest usuwane. <b>Przywróć pliki</b> oddaje to, czego brakuje na komputerze, i nigdy nie nadpisuje tego, co masz. Dysk nie jest zabezpieczony hasłem, więc trzymaj go w bezpiecznym miejscu.</p>
+<h2 id="dzieci-przy-tym-komputerze">Dzieci przy tym komputerze</h2>
+<p>Daj dziecku własne konto typu <b>Standardowe</b>, a potem otwórz <b>DSnakes Family</b> w Start. Wybierasz, jak długo i w jakich godzinach dziecko może używać komputera oraz które rodzaje aplikacji są zamknięte. Przed końcem czasu dziecko dostaje wiadomość, a potem ekran się blokuje. <b>Dodatkowe pół godziny</b> daje dziś więcej czasu.</p>
+<p><b>Blokuj strony dla dorosłych</b> działa dla wszystkich na tym komputerze. Żaden filtr nie zatrzyma wszystkiego, a kto uruchomi komputer z pendrive'a, ominie to wszystko.</p>
+<h2 id="laptop-zgubiony-lub-skradziony">Laptop zgubiony lub skradziony?</h2>
+<p>Hasło logowania nie zatrzyma kogoś, kto wyjmie dysk. Robi to tylko <b>szyfrowanie</b>, które wybierasz podczas instalacji DsnakesOS. Nie zgub tego hasła: nikt go nie odzyska, my też nie.</p>
+<h2 id="co-wysyła-dsnakesos">Co wysyła DsnakesOS</h2>
+<ul>
+<li>Sam DsnakesOS nie wysyła statystyk ani raportów.</li>
+<li>Menu Start i DSnakes Today pobierają z DSnakes grę dnia i nagłówki wiadomości. Jak na każdej stronie, serwer widzi Twój adres internetowy.</li>
+<li>Jeśli wybierzesz miejscowość do pogody, widżet pyta open-meteo.com o pogodę w tym miejscu. Dostaje położenie zaokrąglone do około kilometra. Bez miejscowości nic nie jest wysyłane.</li>
+<li>To, czego szukasz w DSnakes Search, trafia do DSnakes Search. To, co wpisujesz tylko w menu Start, zostaje na Twoim komputerze.</li>
+<li>Po zalogowaniu na konto DSnakes komputer co kilka minut pobiera Twoje powiadomienia.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

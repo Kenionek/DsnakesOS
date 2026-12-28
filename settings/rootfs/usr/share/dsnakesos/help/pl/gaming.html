@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Poradnik dla graczy - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html">Przechodzisz z Windows</a><a href="apps.html">Instalowanie aplikacji</a><a href="windows-programs.html">Używanie programów Windows</a><a href="gaming.html" class=on>Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html">Bezpieczeństwo i kopie zapasowe</a><a href="fix.html">Rozwiąż problem</a><a href="../commands.html">Command guide</a><a href="install.html">Instalacja DsnakesOS</a><div class="others"><a href="../gaming.html" lang="en">English</a> <a href="../nl/gaming.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Poradnik dla graczy</h1>
+<h2 id="gotowe-w-pięć-minut">Gotowe w pięć minut</h2>
+<ul>
+<li>Otwórz Ustawienia &gt; Gry &gt; <b>Przygotuj do grania</b> i poczekaj, aż się skończy.</li>
+<li>Uruchom <b>Steam</b> i zaloguj się.</li>
+<li>W Steamie otwórz Ustawienia &gt; Zgodność i sprawdź, czy Steam Play jest włączony dla wszystkich tytułów. Dzięki temu zainstalujesz gry dla Windows.</li>
+<li>Zainstaluj grę i naciśnij Graj. Pierwsze uruchomienie trwa dłużej.</li>
+</ul>
+<h2 id="czy-moja-gra-zadziała">Czy moja gra zadziała?</h2>
+<ul>
+<li><b>ProtonDB</b> pokazuje dla każdej gry ze Steama, jak dobrze działa, razem ze wskazówkami graczy. Złoto i wyżej zwykle oznacza, że po prostu działa.</li>
+<li><b>Are We Anti-Cheat Yet</b> ma listę gier online. O tym, czy Linux jest dozwolony, decyduje twórca gry. Na przykład Valorant i Fortnite go blokują i nic na tym komputerze tego nie zmieni.</li>
+</ul>
+<p>Oba są w Ustawienia &gt; Gry.</p>
+<h2 id="gry-z-innych-sklepów">Gry z innych sklepów</h2>
+<table><thead><tr><th>Sklep</th><th>Użyj</th></tr></thead><tbody>
+<tr><td>Epic, GOG i Amazon</td><td>Heroic, instaluje go Przygotuj do grania</td></tr>
+<tr><td>Battle.net, EA i Ubisoft</td><td>Lutris</td></tr>
+<tr><td>Minecraft Java</td><td>Prism Launcher</td></tr>
+<tr><td>Minecraft Bedrock</td><td>Niedostępny na komputery z Linuksem</td></tr>
+<tr><td>Gry w przeglądarce</td><td><a href="https://games.dsnakes.com/">DSnakes Games</a>. Wpisz nazwę, na przykład Tetris, w Start</td></tr>
+</tbody></table>
+<h2 id="wszystkie-gry-w-jednym-oknie">Wszystkie gry w jednym oknie</h2>
+<p><b>Moje gry</b> (w Start) pokazuje, co masz na Steamie, Epic, GOG, Amazon i Lutris, gry na tym komputerze i gry DSnakes. Wpisz nazwę i naciśnij Enter, aby zagrać. Kliknij grę prawym przyciskiem, aby dodać ją do ulubionych lub ukryć. <b>Dodaj grę</b> służy do gier Windows pobranych samodzielnie.</p>
+<h2 id="gra-się-nie-uruchamia">Gra się nie uruchamia</h2>
+<ul>
+<li>Kliknij ją prawym przyciskiem w Steamie &gt; Właściwości &gt; Zgodność, zaznacz pole i wybierz inną wersję Protona. Najpierw Proton Experimental.</li>
+<li>Zobacz na ProtonDB, jakich opcji uruchamiania używają inni.</li>
+<li>Gra jest na dysku Windows (NTFS)? Przenieś ją na dysk sformatowany przez Linuksa. Gry na NTFS często nie działają.</li>
+</ul>
+<h2 id="więcej-szybkości">Więcej szybkości</h2>
+<ul>
+<li><b>Tryb gry</b> (<code>Meta+Shift+G</code>) daje pełną szybkość i wyłącza powiadomienia, blokadę ekranu i światło nocne. Naciśnij ponownie, gdy skończysz.</li>
+<li>Ustawienia &gt; Gry &gt; <b>Najwyższa wydajność</b> dla laptopa podłączonego do ładowarki.</li>
+<li>Ustawienia &gt; Gry &gt; <b>Pokaż klatki na sekundę</b>, aby mierzyć, a nie zgadywać.</li>
+<li>W opcjach uruchamiania gry <code>game-performance %command%</code> daje pełną szybkość tylko podczas grania.</li>
+<li>Aktualizuj system: razem z nim przychodzą nowe sterowniki grafiki.</li>
+</ul>
+<h2 id="kontrolery">Kontrolery</h2>
+<p>Kontrolery Xbox, PlayStation i Switch działają po kablu, a większość także przez Ustawienia &gt; Bluetooth. Przyciski sprawdzisz w Ustawienia &gt; Gry &gt; Kontrolery do gier.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

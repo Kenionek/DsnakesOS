@@ -22,6 +22,7 @@ REMINDED = os.path.join(CACHE, "streak-reminder")  # the day of the last one
 NO_REMINDER = os.path.join(account.CONFIG, "no-streak-reminder")
 SYNC = os.path.join(account.CONFIG, "sync-look")
 KINDS = ("theme", "live", "wallpaper", "accent", "taskbar", "size", "today")  # the order they go on: each may undo a later one
+REACTIONS = ("like", "love", "laugh", "wow", "sad", "fire", "thanks", "snake")  # as on Social; the drawings are in control/reactions
 MAX_PICTURE = 5 * 1024 * 1024  # the server's limit
 
 
@@ -93,7 +94,7 @@ def chats():
         other = c.get("other") or {}
         out.append({"id": int(c["id"]), "name": str((c.get("name") if c.get("is_group") else other.get("display_name")) or "Chat"),
                     "picture": picture(c.get("photo_url") if c.get("is_group") else other.get("avatar_url"), account.SOCIAL if c.get("is_group") else account.API),
-                    "last": str(c.get("last_message") or ""), "unread": int(c.get("unread_count") or 0), "request": bool(c.get("is_request"))})
+                    "last": str(c.get("last_message") or ""), "media": str(c.get("last_media") or ""), "muted": bool(c.get("muted")), "group": bool(c.get("is_group")), "unread": int(c.get("unread_count") or 0), "request": bool(c.get("is_request"))})
     return out
 
 
@@ -101,9 +102,21 @@ def messages(chat):
     me = profile().get("id")
     out = []
     for m in social(f"/chats/{int(chat)}/messages").get("messages") or []:
-        text = m.get("body") or ("Message deleted" if m.get("deleted") else "Call" if m.get("type") == "call" else "Picture or video. Open it in the browser" if m.get("media_url") else "")
-        out.append({"id": int(m["id"]), "mine": str(m.get("sender_uuid")) == me, "name": str(m.get("sender_name") or ""), "text": str(text), "plain": bool(m.get("body"))})
+        media = picture(m.get("media_url"), account.SOCIAL)
+        path = urlsplit(media).path
+        kind = "voice" if re.search(r"/uploads/voice/[\w-]+\.m4a$", path) else "photo" if re.search(r"/uploads/chat/[\w-]+\.(png|jpe?g|webp|gif)$", path) else ""
+        text = m.get("body") or ("Message deleted" if m.get("deleted") else "Call" if m.get("type") == "call" else "" if kind else "Picture or video. Open it in the browser" if m.get("media_url") else "")
+        given = [{"name": r["reaction"], "count": len(r.get("uuids") or []), "mine": me in map(str, r.get("uuids") or []), "who": ", ".join(map(str, r.get("names") or []))}
+                 for r in m.get("reactions") or [] if r.get("reaction") in REACTIONS]
+        out.append({"id": int(m["id"]), "mine": str(m.get("sender_uuid")) == me, "name": str(m.get("sender_name") or ""), "text": str(text), "plain": bool(m.get("body")),
+                    "kind": kind, "media": media if kind else "", "seconds": int(m.get("media_seconds") or 0), "reactions": given,
+                    "open": not m.get("deleted") and m.get("type") != "call"})
     return out
+
+
+def react(chat, message, reaction):
+    """One reaction per person; None takes it back."""
+    return account.call("PUT", f"/chats/{int(chat)}/messages/{int(message)}/reaction", {"reaction": reaction}, account.SOCIAL)
 
 
 def send(chat, text):

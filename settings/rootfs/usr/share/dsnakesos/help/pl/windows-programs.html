@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Używanie programów Windows - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html">Przechodzisz z Windows</a><a href="apps.html">Instalowanie aplikacji</a><a href="windows-programs.html" class=on>Używanie programów Windows</a><a href="gaming.html">Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html">Bezpieczeństwo i kopie zapasowe</a><a href="fix.html">Rozwiąż problem</a><a href="../commands.html">Command guide</a><a href="install.html">Instalacja DsnakesOS</a><div class="others"><a href="../windows-programs.html" lang="en">English</a> <a href="../nl/windows-programs.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Używanie programów Windows</h1>
+<p>Kliknij dwukrotnie plik <code>.exe</code> lub <code>.msi</code>, tak jak w Windows. Za pierwszym razem trwa to około minuty, bo przygotowywana jest obsługa Windows. DsnakesOS używa do tego <b>Wine</b>. To nie jest Windows, ale rozumie większość programów Windows.</p>
+<h2 id="czego-się-spodziewać">Czego się spodziewać?</h2>
+<table><thead><tr><th>Rodzaj programu</th><th>Szansa, że zadziała</th></tr></thead><tbody>
+<tr><td>Małe narzędzia i starsze programy</td><td>Bardzo duża</td></tr>
+<tr><td>Gry na Steamie</td><td>Duża, używaj Steama zamiast Wine</td></tr>
+<tr><td>Duże programy, na przykład Photoshop</td><td>Różnie, zależy od wersji</td></tr>
+<tr><td>Najnowszy Microsoft Office</td><td>Mała. Użyj Office w przeglądarce albo LibreOffice</td></tr>
+<tr><td>Programy z własnym sterownikiem, na przykład VPN i RGB</td><td>Zwykle nie działają</td></tr>
+<tr><td>Gry z ostrym anti-cheatem</td><td>Zwykle nie działają</td></tr>
+<tr><td>Antywirusy i programy czyszczące</td><td>Nie, i nie są potrzebne</td></tr>
+</tbody></table>
+<h2 id="program-się-nie-uruchamia">Program się nie uruchamia</h2>
+<ul>
+<li>Sprawdź go w bazie Wine: Ustawienia &gt; Programy Windows &gt; Czy mój program zadziała?</li>
+<li>Komunikat mówi o .NET, Visual C++ lub DirectX? Dodaj to w Ustawienia &gt; Programy Windows &gt; Dodatkowe składniki.</li>
+<li>Spróbuj innej wersji Windows w Ustawienia &gt; Programy Windows &gt; Wersja Windows i grafika.</li>
+<li>Zobacz, co mówi program: kliknij folder prawym przyciskiem, otwórz tam terminal i wpisz <code>wine NAZWA.exe</code>.</li>
+<li>Tekst lub okna są za małe? Zwiększ dpi w karcie Grafika tego samego okna ustawień.</li>
+</ul>
+<h2 id="gdy-nic-nie-pomaga">Gdy nic nie pomaga</h2>
+<p><b>WinBoat</b> uruchamia prawdziwy Windows w oknie. Znajdziesz go w Ustawienia &gt; Programy Windows &gt; Prawdziwy Windows w oknie. Potrzebuje około 32 GB miejsca, dość szybkiego komputera i Twojej licencji Windows. Gry z anti-cheatem tam też nie działają.</p>
+<h2 id="warto-wiedzieć">Warto wiedzieć</h2>
+<ul>
+<li>Programy Windows są w ukrytym folderze w Twoim folderze domowym. Otwiera go Ustawienia &gt; Programy Windows &gt; Twój dysk C:.</li>
+<li>Programy Windows mają dostęp do Twoich plików. Wirus dla Windows może je uszkodzić, więc otwieraj tylko programy, którym ufasz.</li>
+<li>Wszystko się zepsuło? Ustawienia &gt; Programy Windows &gt; Zacznij od nowa przywraca stan początkowy.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

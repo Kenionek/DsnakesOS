@@ -7,14 +7,24 @@ ApplicationWindow {
     required property var backend
     property string page: "chats"
     property var chat: null // the open conversation
-    readonly property int waiting: backend.chats.reduce((n, c) => n + (c.unread > 0 ? 1 : 0), 0)
+    property int speaking: 0 // the voice message that plays
+    function clock(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") }
+    function listen(m) {
+        speaking = m.id
+        voice.active = true
+        if (!voice.item) return backend.show(m.media) // no player on this PC
+        if (voice.item.broken) { voice.item.stop(); return backend.show(m.media) }
+        voice.item.play(m.media)
+    }
+    function hush() { speaking = 0; if (voice.item) voice.item.stop() }
+    readonly property int waiting: backend.chats.reduce((n, c) => n + (c.unread > 0 && !c.muted ? 1 : 0), 0)
     width: 480; height: 680; minimumWidth: 460; minimumHeight: 460
     visible: true
     title: Look.tr("DSnakes Friends")
     color: Look.window
     Component.onCompleted: backend.load(page)
-    function go(id) { page = id; chat = null; backend.close(); backend.load(id) }
-    function open(c) { chat = c; backend.open(c.id); write.forceActiveFocus() }
+    function go(id) { page = id; chat = null; hush(); backend.close(); backend.load(id) }
+    function open(c) { chat = c; talk.reading = -1; backend.open(c.id); write.forceActiveFocus() }
     Shortcut { sequence: "Esc"; onActivated: win.chat ? win.go("chats") : win.close() }
     onActiveChanged: backend.watch(active)
 
@@ -88,10 +98,10 @@ ApplicationWindow {
             delegate: Row2 {
                 required property var modelData
                 objectName: "chat"
-                person: modelData; sub: modelData.request ? Look.tr("Wants to send you a message") : modelData.last; strong: modelData.unread > 0
+                person: modelData; sub: modelData.request ? Look.tr("Wants to send you a message") : modelData.last || (modelData.media === "voice" ? Look.tr("Voice message") : modelData.media === "photo" ? Look.tr("Photo") : ""); strong: modelData.unread > 0
                 onClicked: modelData.request ? win.backend.site("social") : win.open(modelData)
-                Rectangle { visible: parent.modelData.unread > 0; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } width: Math.max(22, count.implicitWidth + 12); height: 22; radius: 11; color: Look.accent
-                    Txt { id: count; anchors.centerIn: parent; text: parent.parent.modelData.unread; font { pixelSize: 12; weight: Font.Bold } color: Look.onAccent } }
+                Rectangle { visible: parent.modelData.unread > 0; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } width: Math.max(22, count.implicitWidth + 12); height: 22; radius: 11; color: parent.modelData.muted ? Look.track : Look.accent
+                    Txt { id: count; anchors.centerIn: parent; text: parent.parent.modelData.unread; font { pixelSize: 12; weight: Font.Bold } color: parent.parent.modelData.muted ? Look.text : Look.onAccent } }
             }
             Txt { anchors.centerIn: parent; visible: parent.count === 0 && !win.backend.problem; text: win.backend.busy ? Look.tr("Loading…") : Look.tr("No messages yet"); color: Look.dim }
         }
@@ -101,20 +111,141 @@ ApplicationWindow {
             visible: !!win.chat
             anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: writer.top; margins: 12 }
             clip: true; spacing: 6; model: win.backend.messages
-            onCountChanged: positionViewAtEnd()
+            // New messages show at the bottom, unless you are reading further up
+            property int reading: -1
+            onMovementEnded: reading = atYEnd ? -1 : indexAt(20, contentY + 30)
+            onModelChanged: Qt.callLater(() => reading >= 0 ? positionViewAtIndex(Math.min(reading, count - 1), ListView.Beginning) : positionViewAtEnd())
             delegate: Item {
                 id: said
                 required property var modelData
-                width: talk.width; height: bubble.height
+                readonly property bool speaking: win.speaking === modelData.id && !!voice.item
+                readonly property bool photo: modelData.kind === "photo"
+                readonly property bool sound: modelData.kind === "voice"
+                readonly property bool named: !!win.chat && win.chat.group && !modelData.mine
+                width: talk.width; height: bubble.y + bubble.height + (given.visible ? 22 : 0)
+                HoverHandler { id: over }
+                Txt { visible: said.named; x: 14; text: said.modelData.name; color: Look.dim; font.pixelSize: 12 }
                 Rectangle {
                     id: bubble
+                    y: said.named ? 18 : 0
                     anchors.right: said.modelData.mine ? parent.right : undefined
-                    width: Math.min(talk.width * 0.8, words.implicitWidth + 28); height: words.height + 18; radius: 17
+                    width: said.photo ? 252 : said.sound ? 270 : Math.min(talk.width * 0.8, words.implicitWidth + 28)
+                    height: inside.height + (said.photo ? 12 : 18); radius: 17
                     color: said.modelData.mine ? Look.accent : Look.card
-                    Txt { id: words; x: 14; y: 9; width: bubble.width - 28; wrapMode: Text.Wrap; text: said.modelData.text; font { pixelSize: 14; italic: !said.modelData.plain } color: said.modelData.mine ? Look.onAccent : Look.text }
+                    readonly property color ink: said.modelData.mine ? Look.onAccent : Look.text
+                    Column {
+                        id: inside
+                        x: said.photo ? 6 : 14; y: said.photo ? 6 : 9; width: parent.width - 2 * x; spacing: 6
+                        Rectangle {
+                            visible: said.photo; width: parent.width; height: 170; radius: 12; clip: true; color: Look.track
+                            Image { anchors.fill: parent; source: said.photo ? said.modelData.media : ""; asynchronous: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: 480 }
+                            MouseArea { objectName: "photo"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.backend.show(said.modelData.media)
+                                Accessible.name: Look.tr("Photo"); Accessible.role: Accessible.Button }
+                        }
+                        Row {
+                            visible: said.sound; width: parent.width; height: 34; spacing: 10
+                            Rectangle {
+                                id: play
+                                objectName: "voice"
+                                signal clicked
+                                onClicked: win.listen(said.modelData)
+                                width: 34; height: 34; radius: 17; color: Qt.alpha(bubble.ink, 0.16)
+                                activeFocusOnTab: visible; border { width: activeFocus ? 2 : 0; color: bubble.ink }
+                                Accessible.name: Look.tr("Voice message"); Accessible.role: Accessible.Button
+                                Keys.onReturnPressed: clicked()
+                                Keys.onSpacePressed: clicked()
+                                Text { anchors.centerIn: parent; textFormat: Text.PlainText; color: bubble.ink; font.pixelSize: 15; text: said.speaking && voice.item.playing ? "⏸\uFE0E" : "▶\uFE0E" }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: play.clicked() }
+                            }
+                            Slider {
+                                id: along
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 34 - 40 - 20; height: 18; from: 0; to: Math.max(1, said.modelData.seconds); enabled: said.speaking
+                                value: pressed ? value : said.speaking ? voice.item.position : 0
+                                onPressedChanged: if (!pressed && said.speaking) voice.item.seek(value)
+                                background: Rectangle { y: 7; width: along.width; height: 4; radius: 2; color: Qt.alpha(bubble.ink, 0.25); Rectangle { width: along.visualPosition * parent.width; height: 4; radius: 2; color: bubble.ink } }
+                                handle: Rectangle { x: along.visualPosition * (along.width - 12); y: 3; width: 12; height: 12; radius: 6; color: bubble.ink }
+                            }
+                            Txt { anchors.verticalCenter: parent.verticalCenter; width: 40; color: bubble.ink; font.pixelSize: 12; text: win.clock(said.speaking && voice.item.position > 0 ? voice.item.position : said.modelData.seconds) }
+                        }
+                        Txt { id: words; visible: text !== ""; width: parent.width; leftPadding: said.photo ? 6 : 0; wrapMode: Text.Wrap; text: said.modelData.plain ? said.modelData.text : Look.tr(said.modelData.text); font { pixelSize: 14; italic: !said.modelData.plain } color: bubble.ink }
+                    }
+                    TapHandler { acceptedButtons: Qt.RightButton; enabled: said.modelData.open; onTapped: feel.ask(said.modelData.id, bubble) }
+                }
+                Rectangle { // react; also with the right mouse button
+                    id: smile
+                    objectName: "react"
+                    signal clicked
+                    onClicked: feel.ask(said.modelData.id, bubble)
+                    visible: said.modelData.open; opacity: over.hovered || activeFocus ? 1 : 0
+                    anchors { verticalCenter: bubble.verticalCenter; left: said.modelData.mine ? undefined : bubble.right; right: said.modelData.mine ? bubble.left : undefined; margins: 8 }
+                    width: 30; height: 30; radius: 15; color: Look.hover; border { width: activeFocus ? 2 : 0; color: Look.accent }
+                    activeFocusOnTab: true
+                    Accessible.name: Look.tr("React"); Accessible.role: Accessible.Button
+                    Keys.onReturnPressed: clicked()
+                    Keys.onSpacePressed: clicked()
+                    Image { anchors.centerIn: parent; width: 18; height: 18; sourceSize: Qt.size(36, 36); source: "reactions/laugh.svg" }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: smile.clicked() }
+                }
+                Row {
+                    id: given
+                    visible: said.modelData.reactions.length > 0
+                    anchors { top: bubble.bottom; topMargin: -6; right: said.modelData.mine ? bubble.right : undefined; left: said.modelData.mine ? undefined : bubble.left; margins: 12 }
+                    spacing: 4
+                    Repeater {
+                        model: said.modelData.reactions
+                        Rectangle {
+                            id: one
+                            required property var modelData
+                            objectName: "given"
+                            signal clicked
+                            onClicked: win.backend.react(said.modelData.id, modelData.name)
+                            width: faces.width + 14; height: 26; radius: 13; color: Look.popup; border { width: modelData.mine ? 2 : 1; color: modelData.mine ? Look.accent : Look.track }
+                            Accessible.name: modelData.who; Accessible.role: Accessible.Button
+                            Row { id: faces; anchors.centerIn: parent; spacing: 4
+                                Image { width: 16; height: 16; sourceSize: Qt.size(32, 32); source: "reactions/" + one.modelData.name + ".svg" }
+                                Txt { visible: one.modelData.count > 1; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; text: one.modelData.count } }
+                            MouseArea { id: onto; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: one.clicked() }
+                            ToolTip.visible: onto.containsMouse; ToolTip.delay: 400; ToolTip.text: modelData.who
+                        }
+                    }
                 }
             }
         }
+        Popup {
+            id: feel
+            objectName: "feel"
+            property int message: 0
+            function ask(id, by) {
+                message = id
+                const at = by.mapToItem(win.contentItem, 0, 0)
+                x = Math.max(8, Math.min(win.width - width - 8, at.x)); y = Math.max(8, at.y - height - 6)
+                open()
+            }
+            padding: 6; focus: true
+            background: Rectangle { radius: 24; color: Look.popup; border { width: 1; color: Look.track } }
+            contentItem: Row {
+                Repeater {
+                    model: [["like", "Like"], ["love", "Love"], ["laugh", "Funny"], ["wow", "Wow"], ["sad", "Sad"], ["fire", "Fire"], ["thanks", "Thanks"], ["snake", "Snake"]]
+                    Rectangle {
+                        id: pick
+                        required property var modelData
+                        required property int index
+                        objectName: "feel-" + modelData[0]
+                        signal clicked
+                        onClicked: { win.backend.react(feel.message, modelData[0]); feel.close() }
+                        width: 40; height: 40; radius: 20; color: hovering.containsMouse ? Look.hover : "transparent"
+                        focus: index === 0; activeFocusOnTab: true; border { width: activeFocus ? 2 : 0; color: Look.accent }
+                        Accessible.name: Look.tr(modelData[1]); Accessible.role: Accessible.Button
+                        Keys.onReturnPressed: clicked()
+                        Keys.onSpacePressed: clicked()
+                        Image { anchors.centerIn: parent; width: 24; height: 24; sourceSize: Qt.size(48, 48); source: "reactions/" + pick.modelData[0] + ".svg" }
+                        MouseArea { id: hovering; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pick.clicked() }
+                    }
+                }
+            }
+        }
+        Loader { id: voice; active: false; source: "Voice.qml" }
         Rectangle {
             id: writer
             visible: !!win.chat

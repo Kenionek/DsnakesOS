@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Een probleem oplossen - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html">Je komt van Windows</a><a href="apps.html">Apps installeren</a><a href="windows-programs.html">Windows-programma's gebruiken</a><a href="gaming.html">Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html">Veiligheid en back-ups</a><a href="fix.html" class=on>Een probleem oplossen</a><a href="../commands.html">Command guide</a><a href="install.html">DsnakesOS installeren</a><div class="others"><a href="../fix.html" lang="en">English</a> <a href="../pl/fix.html" lang="pl">Polski</a></div></nav>
+<main><h1>Een probleem oplossen</h1>
+<p>Begin met <b>DSnakes Hello &gt; Pc-controle</b>. Die vindt de meest voorkomende oorzaken. En probeer opnieuw op te starten: dat lost echt veel op.</p>
+<h2 id="geen-geluid">Geen geluid</h2>
+<ul>
+<li>Klik op de luidspreker bij de klok en kies de juiste uitgang. Een monitor aan HDMI neemt het geluid vaak over.</li>
+<li>Instellingen &gt; Systeem &gt; Geluid: controleer of het volume niet op nul staat en het profiel niet op Uit.</li>
+<li>Nog steeds niets? Typ <code>systemctl --user restart pipewire wireplumber</code> in Konsole. Dat herstart alleen het geluid.</li>
+</ul>
+<h2 id="geen-wifi-of-internet">Geen wifi of internet</h2>
+<ul>
+<li>Klik op het netwerkpictogram bij de klok. Staat wifi aan en de vliegtuigmodus uit?</li>
+<li>Helemaal geen netwerken? Sommige laptops hebben een toets of schakelaar voor wifi.</li>
+<li>Wel verbonden, maar pagina's openen niet? Zet Instellingen &gt; Geavanceerd &gt; Versleutelde DNS uit en probeer het opnieuw.</li>
+<li>Geen wifi-hardware gevonden: sluit een kabel aan of deel het internet van je telefoon via usb, en installeer updates. Start daarna opnieuw op.</li>
+</ul>
+<h2 id="het-scherm-blijft-zwart-na-een-update">Het scherm blijft zwart na een update</h2>
+<ul>
+<li>Wacht eerst twee minuten.</li>
+<li>Start opnieuw op en kies een oudere of andere kernel in het startmenu van de pc, als die er staat.</li>
+<li>Staan er momentopnamen in dat menu? Kies de nieuwste van vóór de update. Je eigen bestanden blijven zoals ze zijn.</li>
+<li>Met een NVIDIA-kaart: druk op <b>Ctrl+Alt+F3</b>, log in en typ <code>sudo chwd -a</code>. Dat installeert het juiste stuurprogramma opnieuw.</li>
+</ul>
+<h2 id="updates-mislukken">Updates mislukken</h2>
+<p>Het venster Bijwerken zegt wat er misging en heeft daar een knop voor. Zolang er staat dat er niets veranderd is, kun je veilig opnieuw opstarten. <b>Is de update halverwege gestopt?</b> Laat de pc aan en kies <b>Opnieuw proberen</b>: dat maakt hem af.</p>
+<p>In de terminal zijn de meldingen in het Engels:</p>
+<table><thead><tr><th>Er staat</th><th>Wat je doet</th></tr></thead><tbody>
+<tr><td>unable to lock database</td><td>Instellingen &gt; Geavanceerd &gt; Updates ontgrendelen</td></tr>
+<tr><td>invalid or corrupted package (PGP signature)</td><td>Instellingen &gt; Geavanceerd &gt; Pakketsleutels herstellen</td></tr>
+<tr><td>failed retrieving file, of heel traag</td><td>Instellingen &gt; Geavanceerd &gt; De snelste downloadservers zoeken</td></tr>
+<tr><td>not enough free disk space</td><td>Instellingen &gt; Geavanceerd &gt; Opruimen</td></tr>
+<tr><td>exists in filesystem</td><td>Vraag eerst hulp voordat je iets forceert: je kunt iets overschrijven dat je nodig hebt</td></tr>
+</tbody></table>
+<h2 id="een-app-hangt">Een app hangt</h2>
+<p>Druk op <b>Meta+Ctrl+Esc</b> en klik op het venster. Of rechtsklik op Start &gt; Taakbeheer en beëindig de app daar.</p>
+<h2 id="de-hele-pc-hangt">De hele pc hangt</h2>
+<ul>
+<li>Druk op <b>Ctrl+Alt+F3</b>. Zie je een tekst om in te loggen, log dan in en typ <code>systemctl reboot</code>.</li>
+<li>Gebeurt er niets? Houd de aan-uitknop tien seconden ingedrukt. Wat je niet had opgeslagen, ben je kwijt.</li>
+</ul>
+<h2 id="de-taakbalk-of-het-bureaublad-is-weg-of-in-de-war">De taakbalk of het bureaublad is weg of in de war</h2>
+<ul>
+<li>Instellingen &gt; Persoonlijk &gt; <b>Terug naar het DSnakes-uiterlijk</b> zet het terug.</li>
+<li>Helemaal geen taakbalk? Druk op <b>Alt+Space</b>, typ <code>konsole</code> en daarin <code>systemctl --user restart plasma-plasmashell</code>.</li>
+</ul>
+<h2 id="bluetooth-maakt-geen-verbinding">Bluetooth maakt geen verbinding</h2>
+<p>Verwijder het apparaat in Instellingen &gt; Systeem &gt; Bluetooth, zet het weer in de koppelstand en voeg het toe. Een koptelefoon die met een telefoon in de buurt gekoppeld is, verbindt vaak eerst daarmee.</p>
+<h2 id="de-klok-klopt-niet-naast-windows">De klok klopt niet naast Windows</h2>
+<p>Windows en Linux bewaren de tijd op een andere manier. Typ <code>sudo timedatectl set-local-rtc 1</code> in Konsole om Windows te volgen.</p>
+<h2 id="vraag-om-hulp">Vraag om hulp</h2>
+<p>Vertel wat je deed, wat je verwachtte en wat er gebeurde, met de precieze melding. Dit toont je systeem zonder persoonlijke gegevens: <code>fastfetch</code>. Dit toont recente fouten: <code>journalctl -b -p err</code>. Lees door wat je plaatst, want er kunnen namen van bestanden en netwerken in staan.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

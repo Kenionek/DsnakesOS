@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Windows-programma&#x27;s gebruiken - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html">Je komt van Windows</a><a href="apps.html">Apps installeren</a><a href="windows-programs.html" class=on>Windows-programma's gebruiken</a><a href="gaming.html">Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html">Veiligheid en back-ups</a><a href="fix.html">Een probleem oplossen</a><a href="../commands.html">Command guide</a><a href="install.html">DsnakesOS installeren</a><div class="others"><a href="../windows-programs.html" lang="en">English</a> <a href="../pl/windows-programs.html" lang="pl">Polski</a></div></nav>
+<main><h1>Windows-programma's gebruiken</h1>
+<p>Dubbelklik op een <code>.exe</code>- of <code>.msi</code>-bestand, net als in Windows. De eerste keer duurt het ongeveer een minuut, omdat de Windows-ondersteuning wordt klaargezet. DsnakesOS gebruikt daarvoor <b>Wine</b>. Dat is geen Windows, maar het begrijpt de meeste Windows-programma's.</p>
+<h2 id="wat-kun-je-verwachten">Wat kun je verwachten?</h2>
+<table><thead><tr><th>Soort programma</th><th>Kans dat het werkt</th></tr></thead><tbody>
+<tr><td>Kleine hulpprogramma's en oudere programma's</td><td>Heel goed</td></tr>
+<tr><td>Spellen op Steam</td><td>Goed, gebruik Steam in plaats van Wine</td></tr>
+<tr><td>Grote programma's, zoals Photoshop</td><td>Wisselend, hangt af van de versie</td></tr>
+<tr><td>Nieuwste Microsoft Office</td><td>Slecht. Gebruik Office op het web, of LibreOffice</td></tr>
+<tr><td>Programma's met een eigen stuurprogramma, zoals VPN en RGB</td><td>Meestal niet</td></tr>
+<tr><td>Spellen met strenge anti-cheat</td><td>Meestal niet</td></tr>
+<tr><td>Virusscanners en opschoonprogramma's</td><td>Nee, en je hebt ze niet nodig</td></tr>
+</tbody></table>
+<h2 id="het-start-niet">Het start niet</h2>
+<ul>
+<li>Zoek het programma op in de Wine-database: Instellingen &gt; Windows-apps &gt; Werkt mijn programma?</li>
+<li>Gaat de melding over .NET, Visual C++ of DirectX? Voeg het toe via Instellingen &gt; Windows-apps &gt; Extra onderdelen.</li>
+<li>Probeer een andere Windows-versie in Instellingen &gt; Windows-apps &gt; Windows-versie en beeld.</li>
+<li>Kijk wat het programma zegt: rechtsklik in de map, open daar een terminal en typ <code>wine NAAM.exe</code>.</li>
+<li>Zijn tekst of vensters te klein? Verhoog de dpi op het tabblad Grafisch van hetzelfde instelvenster.</li>
+</ul>
+<h2 id="als-niets-helpt">Als niets helpt</h2>
+<p><b>WinBoat</b> draait een echte Windows in een venster. Je vindt het in Instellingen &gt; Windows-apps &gt; Een echte Windows in een venster. Het heeft ongeveer 32 GB ruimte nodig, een redelijk snelle pc en je eigen Windows-licentie. Spellen met anti-cheat werken ook daar niet.</p>
+<h2 id="goed-om-te-weten">Goed om te weten</h2>
+<ul>
+<li>Je Windows-programma's staan in een verborgen map in je persoonlijke map. Instellingen &gt; Windows-apps &gt; Je C:-schijf opent die.</li>
+<li>Windows-programma's kunnen bij je eigen bestanden. Een Windows-virus kan die beschadigen, dus open alleen programma's die je vertrouwt.</li>
+<li>Alles kapot? Instellingen &gt; Windows-apps &gt; Opnieuw beginnen maakt het weer als nieuw.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

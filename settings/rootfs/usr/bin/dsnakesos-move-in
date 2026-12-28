@@ -9,7 +9,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-TITLE = "Move in from Windows"
+sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import tr  # noqa: E402
+
+TITLE = tr("Move in from Windows")
 FOLDERS = {"Desktop": "DESKTOP", "Documents": "DOCUMENTS", "Downloads": "DOWNLOAD", "Music": "MUSIC", "Pictures": "PICTURES", "Videos": "VIDEOS"}
 NOT_PEOPLE = {"public", "default", "default user", "all users", "defaultapppool", "wdagutilityaccount"}
 SKIP = ["desktop.ini", "Thumbs.db", "~$*", "*.tmp"]
@@ -74,11 +77,11 @@ def copy(plan):
                                f"{source}/", f"{target}/"], check=False)
         problems += done.returncode != 0
     if problems:
-        print("\nDone, but some files could not be copied; they are listed above."
-              "\nFiles that are only in OneDrive, not on the disk, can be downloaded at onedrive.live.com.")
+        print("\n" + tr("Done, but some files could not be copied; they are listed above.") + "\n"
+              + tr("Files that are only in OneDrive, not on the disk, can be downloaded at onedrive.live.com."))
     else:
-        print("\nDone. Look for the folder \"From Windows\" in Documents, Pictures and so on."
-              "\nCheck that everything is there before you remove anything from the Windows disk.")
+        print("\n" + tr("Done. Look for the folder \"From Windows\" in Documents, Pictures and so on.") + "\n"
+              + tr("Check that everything is there before you remove anything from the Windows disk."))
     return 1 if problems else 0
 
 
@@ -96,29 +99,30 @@ def main():
     found = [p for d in ntfs if (m := mounted(d)) for p in people(m)]
     if not found:
         if locked:
-            dialog("--sorry", "Your Windows disk is locked with BitLocker.\n\nOpen it once in Files (left side) with your recovery key, then try again. "
-                   "You find that key at account.microsoft.com/devices/recoverykey.")
+            dialog("--sorry", tr("Your Windows disk is locked with BitLocker.") + "\n\n" + tr("Open it once in Files (left side) with your recovery key, then try again.") + " "
+                   + tr("You find that key at account.microsoft.com/devices/recoverykey."))
         else:
-            dialog("--sorry", "No Windows disk with files was found.\n\nIs it in another PC? Copy your folders to a USB stick or disk there, and open that here in Files.")
+            dialog("--sorry", tr("No Windows disk with files was found.") + "\n\n"
+                   + tr("Is it in another PC? Copy your folders to a USB stick or disk there, and open that here in Files."))
         return 1
     person = found[0]
     if len(found) > 1:
-        choice = dialog("--menu", "Whose files do you want to copy?", *[x for i, p in enumerate(found) for x in (str(i), f"{p.name}  ({p})")])
+        choice = dialog("--menu", tr("Whose files do you want to copy?"), *[x for i, p in enumerate(found) for x in (str(i), f"{p.name}  ({p})")])
         if choice is None:
             return 0
         person = found[int(choice)]
     available = folders(person)
     if not available:
-        dialog("--sorry", f"The folders of {person.name} are empty.")
+        dialog("--sorry", f"{person.name}: " + tr("These folders are empty."))
         return 1
-    choice = dialog("--separate-output", "--checklist", f"What do you want to copy from {person.name}?\n\nThe Windows disk itself is not changed.",
-                    *[x for i, (_n, label, _s) in enumerate(available) for x in (str(i), label, "on")])
+    choice = dialog("--separate-output", "--checklist", f"{person.name}: " + tr("What do you want to copy?") + "\n\n" + tr("The Windows disk itself is not changed."),
+                    *[x for i, (_n, label, _s) in enumerate(available) for x in (str(i), label.replace(_n, tr(_n)), "on")])
     if not choice:
         return 0
     chosen = [available[int(i)] for i in choice.split()]
     need, free = sum(size(s) for _n, _l, s in chosen), shutil.disk_usage(Path.home()).free
     if need > free - 2 * 10**9:
-        dialog("--sorry", f"That is {need / 10**9:.0f} GB, and this disk has {free / 10**9:.0f} GB free. Choose fewer folders, or make space first.")
+        dialog("--sorry", tr(f"That is {need / 10**9:.0f} GB, and this disk has {free / 10**9:.0f} GB free. Choose fewer folders, or make space first."))
         return 1
     plan = []
     for name, label, source in chosen:

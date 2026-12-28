@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Veiligheid en back-ups - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html">Je komt van Windows</a><a href="apps.html">Apps installeren</a><a href="windows-programs.html">Windows-programma's gebruiken</a><a href="gaming.html">Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html" class=on>Veiligheid en back-ups</a><a href="fix.html">Een probleem oplossen</a><a href="../commands.html">Command guide</a><a href="install.html">DsnakesOS installeren</a><div class="others"><a href="../safety.html" lang="en">English</a> <a href="../pl/safety.html" lang="pl">Polski</a></div></nav>
+<main><h1>Veiligheid en back-ups</h1>
+<h2 id="heb-ik-een-virusscanner-nodig">Heb ik een virusscanner nodig?</h2>
+<p>Niet bij normaal gebruik. Installeer uit de App store, houd het systeem bijgewerkt en let op wat je ergens anders downloadt. Geen enkel systeem houdt je tegen als je je wachtwoord op een nepwebsite typt.</p>
+<h2 id="de-vijf-belangrijkste-gewoontes">De vijf belangrijkste gewoontes</h2>
+<ul>
+<li><b>Installeer updates</b> elke week of twee: typ <b>Bijwerken</b> in Start. Eén knop werkt het systeem, DsnakesOS, DSnakes Browse en je apps uit de store bij. Jij kiest wanneer je opnieuw opstart.</li>
+<li><b>Gebruik een wachtwoordbeheerder</b> en voor elke site een ander wachtwoord. Bitwarden en KeePassXC staan in DSnakes Hello &gt; Apps installeren.</li>
+<li><b>Zet inloggen in twee stappen aan</b> voor je mail en je DSnakes-account.</li>
+<li><b>Maak back-ups.</b> Zie hieronder.</li>
+<li><b>Plak nooit een opdracht die je niet begrijpt</b>, vooral niet met <code>sudo</code>. Een website die je vraagt een terminal te openen om te "bewijzen dat je een mens bent" is altijd oplichting.</li>
+</ul>
+<h2 id="er-verschijnt-een-wachtwoordvenster">Er verschijnt een wachtwoordvenster</h2>
+<p>Dat hoort alleen te gebeuren nadat je iets deed: een app installeren of een systeeminstelling veranderen. Komt het uit het niets, kies dan Annuleren.</p>
+<h2 id="back-ups-en-momentopnamen-zijn-niet-hetzelfde">Back-ups en momentopnamen zijn niet hetzelfde</h2>
+<table><thead><tr><th></th><th>Momentopname</th><th>Back-up</th></tr></thead><tbody>
+<tr><td>Helpt als</td><td>een update het systeem stukmaakt</td><td>je schijf kapotgaat of de pc gestolen wordt</td></tr>
+<tr><td>Waar</td><td>op dezelfde schijf</td><td>op een andere schijf of online</td></tr>
+<tr><td>Je eigen bestanden</td><td>zitten er niet in</td><td>zitten erin</td></tr>
+</tbody></table>
+<p>Je wilt ze allebei. Momentopnamen vind je in Instellingen &gt; Geavanceerd, als je bij het installeren btrfs koos. Open voor back-ups <b>DSnakes Backup</b> in Start, sluit een usb-schijf aan en kies <b>Nu back-up maken</b>. Oudere versies van veranderde bestanden blijven op de schijf staan en er wordt nooit iets verwijderd. <b>Bestanden terugzetten</b> brengt terug wat op je pc ontbreekt en overschrijft nooit wat je hebt. De schijf is niet met een wachtwoord beveiligd, dus bewaar hem op een veilige plek.</p>
+<h2 id="kinderen-op-deze-pc">Kinderen op deze pc</h2>
+<p>Geef je kind een eigen account van het type <b>Standaard</b> en open daarna <b>DSnakes Family</b> in Start. Je kiest hoelang en tussen welke tijden je kind de pc mag gebruiken, en welke soorten apps dicht blijven. Je kind krijgt een bericht voordat de tijd om is, en dan gaat het scherm op slot. <b>Half uur extra</b> geeft vandaag meer tijd.</p>
+<p><b>Websites voor volwassenen blokkeren</b> geldt voor iedereen op de pc. Geen filter houdt alles tegen, en wie de pc vanaf een usb-stick start, komt om dit alles heen.</p>
+<h2 id="laptop-kwijt-of-gestolen">Laptop kwijt of gestolen?</h2>
+<p>Een inlogwachtwoord houdt niemand tegen die de schijf eruit haalt. Alleen <b>versleuteling</b> doet dat, en die kies je tijdens het installeren van DsnakesOS. Raak dat wachtwoord niet kwijt: niemand kan het terughalen, wij ook niet.</p>
+<h2 id="wat-dsnakesos-verstuurt">Wat DsnakesOS verstuurt</h2>
+<ul>
+<li>DsnakesOS zelf verstuurt geen statistieken of rapporten.</li>
+<li>Het menu Start en DSnakes Today halen het spel van de dag en nieuwskoppen op bij DSnakes. Zoals bij elke website ziet de server je internetadres.</li>
+<li>Kies je een plaats voor het weer, dan vraagt de widget open-meteo.com naar het weer daar. Die krijgt de plek, afgerond op ongeveer een kilometer. Zonder plaats wordt er niets verstuurd.</li>
+<li>Wat je met DSnakes Search zoekt, gaat naar DSnakes Search. Wat je alleen in het menu Start typt, blijft op je pc.</li>
+<li>Log je in op een DSnakes-account, dan haalt de pc om de paar minuten je meldingen op.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

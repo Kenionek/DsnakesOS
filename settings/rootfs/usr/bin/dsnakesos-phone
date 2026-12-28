@@ -116,7 +116,7 @@ def window(folder):
         @Slot(str)
         def send(self, ident):
             def work():
-                asked = subprocess.run(["kdialog", "--title", "Send to your phone", "--multiple", "--separate-output", "--getopenfilename", os.path.expanduser("~")],
+                asked = subprocess.run(["kdialog", "--title", ui.dsnakes_words.tr("Send to your phone"), "--multiple", "--separate-output", "--getopenfilename", os.path.expanduser("~")],
                                        stdout=subprocess.PIPE, text=True, check=False)
                 files = asked.stdout.splitlines() if asked.returncode == 0 else []
                 sent = [f for f in files if cli("--device", ident, "--share", f, timeout=60) is not None]

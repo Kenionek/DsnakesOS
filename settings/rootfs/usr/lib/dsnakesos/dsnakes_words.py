@@ -1,9 +1,11 @@
 """Our texts in your language, from i18n/LANGUAGE.json: English text to
 translated text, with # for a number. What isn't there stays English.
-Without Qt, so a pop-up message doesn't have to load all of it."""
+Without Qt, so a pop-up message doesn't have to load all of it.
+From a shell script: python3 /usr/lib/dsnakesos/dsnakes_words.py "Text" """
 import json
 import os
 import re
+import sys
 
 FOLDER = os.path.join(os.path.dirname(os.environ.get("DSNAKESOS_CONTROL") or "/usr/share/dsnakesos/control"), "i18n")
 NUMBER = r"\d+(?:[.,]\d+)?"
@@ -54,3 +56,7 @@ def tr(text):
     if not hasattr(tr, "words"):
         tr.words = Dictionary()
     return tr.words.find(text)
+
+
+if __name__ == "__main__":
+    print("\n".join(map(tr, sys.argv[1:])))

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Przechodzisz z Windows - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html" class=on>Przechodzisz z Windows</a><a href="apps.html">Instalowanie aplikacji</a><a href="windows-programs.html">Używanie programów Windows</a><a href="gaming.html">Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html">Bezpieczeństwo i kopie zapasowe</a><a href="fix.html">Rozwiąż problem</a><a href="../commands.html">Command guide</a><a href="install.html">Instalacja DsnakesOS</a><div class="others"><a href="../windows.html" lang="en">English</a> <a href="../nl/windows.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Przechodzisz z Windows</h1>
+<p>Większość rzeczy jest tam, gdzie się ich spodziewasz: Start na pasku zadań, obok otwarte okna, zegar po prawej. Ta strona jest o całej reszcie.</p>
+<h2 id="gdzie-to-teraz-jest">Gdzie to teraz jest?</h2>
+<table><thead><tr><th>W Windows</th><th>W DsnakesOS</th></tr></thead><tbody>
+<tr><td>Menu Start</td><td>Przycisk DSnakes lub klawisz Windows. Zacznij pisać, aby szukać</td></tr>
+<tr><td>Ustawienia i Panel sterowania</td><td><b>Ustawienia</b></td></tr>
+<tr><td>Eksplorator plików</td><td><b>Dolphin</b>, folder na pasku zadań</td></tr>
+<tr><td>Menedżer zadań</td><td>Prawy przycisk na Start &gt; Menedżer zadań</td></tr>
+<tr><td>Zarządzanie dyskami</td><td>Prawy przycisk na Start &gt; Zarządzanie dyskami</td></tr>
+<tr><td>Menedżer urządzeń</td><td>Ustawienia &gt; Zaawansowane &gt; Informacje o urządzeniach</td></tr>
+<tr><td>Microsoft Store</td><td><b>Discover</b>, czyli App store</td></tr>
+<tr><td>Windows Update</td><td><b>Aktualizuj</b> w Start</td></tr>
+<tr><td>Notatnik</td><td><b>Kate</b></td></tr>
+<tr><td>Narzędzie Wycinanie</td><td><b>Spectacle</b> albo klawisz Print Screen</td></tr>
+<tr><td>Wiersz polecenia i PowerShell</td><td><b>Konsole</b>, zobacz <a href="../commands.html">polecenia</a></td></tr>
+<tr><td>Łącze z telefonem</td><td>DSnakes Phone w Start</td></tr>
+<tr><td>Historia plików</td><td>DSnakes Backup w Start</td></tr>
+<tr><td>Przywracanie systemu</td><td>DSnakes Backup &gt; Aktualizacja się nie udała?</td></tr>
+</tbody></table>
+<h2 id="pliki-i-dyski">Pliki i dyski</h2>
+<ul>
+<li>Nie ma dysku <code>C:</code>. Wszystko, co tworzysz, trafia do Twojego folderu, z Dokumentami, Pobranymi i Obrazami, jakie znasz.</li>
+<li>Pendrive'y i inne dyski pojawiają się po lewej stronie w Dolphinie.</li>
+<li>Tam otworzysz też stary dysk Windows. Jeśli można go tylko czytać, Windows nie został całkiem wyłączony: uruchom go raz i przytrzymaj Shift, klikając Zamknij.</li>
+<li>Wielkość liter ma znaczenie: <code>Foto.jpg</code> i <code>foto.jpg</code> to dwa różne pliki.</li>
+<li>Pliki, których nazwa zaczyna się od kropki, są ukryte. Pokazuje je <b>Ctrl+H</b>.</li>
+</ul>
+<h2 id="zabierz-swoje-pliki">Zabierz swoje pliki</h2>
+<p>Dysk Windows jest nadal w tym komputerze albo podłączony przez USB? Otwórz Ustawienia &gt; Programy Windows &gt; <b>Przeprowadzka z Windows</b>. Skopiuje to Dokumenty, Obrazy i resztę do folderu o nazwie From Windows i niczego nie zmieni na dysku Windows.</p>
+<h2 id="instalowanie-programów">Instalowanie programów</h2>
+<p>Nie szukaj najpierw strony z plikiem do pobrania. Otwórz <b>App store</b> albo DSnakes Hello &gt; Pobierz aplikacje. Takie aplikacje aktualizują się razem z systemem. Więcej w poradniku <a href="apps.html">Instalowanie aplikacji</a>.</p>
+<h2 id="co-jest-po-prostu-inne">Co jest po prostu inne</h2>
+<ul>
+<li><b>Komputer pyta o hasło</b>, gdy coś zmienia system, podobnie jak okno "Czy chcesz zezwolić..." w Windows. Jeśli pojawi się, choć nic nie robisz, wybierz Anuluj.</li>
+<li><b>Aktualizacje czekają na Ciebie.</b> Komputer nigdy nie uruchamia się ponownie sam.</li>
+<li><b>Sterowniki już są.</b> Należą do systemu i aktualizują się razem z nim. Drukarkę zwykle wystarczy podłączyć.</li>
+<li><b>Antywirus nie jest potrzebny</b> przy zwykłym używaniu, o ile instalujesz z App store. Zobacz <a href="safety.html">Bezpieczeństwo i kopie zapasowe</a>.</li>
+</ul>
+<h2 id="dobre-zamienniki">Dobre zamienniki</h2>
+<p>Cała lista, z przyciskami do instalacji: <b>Znajdź mój program z Windows</b> w Start. Gdy klikniesz dwukrotnie instalator znanego programu dla Windows, DsnakesOS najpierw pokaże lepszy wybór.</p>
+<table><thead><tr><th>W Windows</th><th>Spróbuj</th></tr></thead><tbody>
+<tr><td>Microsoft Office</td><td>LibreOffice albo Office w przeglądarce</td></tr>
+<tr><td>Outlook</td><td>Thunderbird</td></tr>
+<tr><td>Photoshop</td><td>GIMP lub Krita</td></tr>
+<tr><td>Illustrator</td><td>Inkscape</td></tr>
+<tr><td>Premiere</td><td>Kdenlive</td></tr>
+<tr><td>Paint</td><td>KolourPaint</td></tr>
+<tr><td>WinRAR i 7-Zip</td><td>Ark, jest już zainstalowany</td></tr>
+<tr><td>MSI Afterburner</td><td>MangoHud, w Ustawienia &gt; Gry</td></tr>
+</tbody></table>
+<p>TeamSpeak, Spotify, Steam, OBS, VLC i Telegram też tu są.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

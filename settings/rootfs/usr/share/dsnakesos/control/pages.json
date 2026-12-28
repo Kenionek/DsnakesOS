@@ -1080,8 +1080,8 @@
     "text": "Passwords, scams, updates and backups in plain language",
     "icon": "help-contents",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/safety.html"
+     "dsnakesos-help",
+     "safety"
     ],
     "button": "Read",
     "words": "virus antivirus scam"
@@ -1259,8 +1259,8 @@
     "text": "Where everything went, and what is different",
     "icon": "help-contents",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/windows.html"
+     "dsnakesos-help",
+     "windows"
     ],
     "button": "Read",
     "words": "start switch"
@@ -1270,8 +1270,8 @@
     "text": "The App store, and what to do when an app isn't there",
     "icon": "plasmadiscover",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/apps.html"
+     "dsnakesos-help",
+     "apps"
     ],
     "button": "Read",
     "words": "download exe deb rpm appimage"
@@ -1281,8 +1281,8 @@
     "text": "What works, what doesn't, and what to try",
     "icon": "dsnakes-windows",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/windows-programs.html"
+     "dsnakesos-help",
+     "windows-programs"
     ],
     "button": "Read",
     "words": "exe wine"
@@ -1292,8 +1292,8 @@
     "text": "Steam, Proton, launchers and controllers",
     "icon": "input-gaming",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/gaming.html"
+     "dsnakesos-help",
+     "gaming"
     ],
     "button": "Read",
     "words": "steam"
@@ -1303,8 +1303,8 @@
     "text": "The ones you know from Windows, and a few better ones",
     "icon": "preferences-desktop-keyboard-shortcut",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/shortcuts.html"
+     "dsnakesos-help",
+     "shortcuts"
     ],
     "button": "Read",
     "words": "hotkeys keys"
@@ -1314,8 +1314,8 @@
     "text": "Your account, friends, music and themes",
     "icon": "dsnakes",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/dsnakes.html"
+     "dsnakesos-help",
+     "dsnakes"
     ],
     "button": "Read",
     "words": "social account music theme"
@@ -1325,8 +1325,8 @@
     "text": "No sound, no Wi-Fi, a black screen, failed updates",
     "icon": "tools-report-bug",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/fix.html"
+     "dsnakesos-help",
+     "fix"
     ],
     "button": "Read",
     "words": "broken error help sound wifi"
@@ -1336,8 +1336,8 @@
     "text": "Passwords, scams, updates and backups",
     "icon": "security-high",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/safety.html"
+     "dsnakesos-help",
+     "safety"
     ],
     "button": "Read",
     "words": "virus backup"
@@ -1347,8 +1347,8 @@
     "text": "The most used commands, and exactly what each one does",
     "icon": "utilities-terminal",
     "run": [
-     "xdg-open",
-     "/usr/share/dsnakesos/help/commands.html"
+     "dsnakesos-help",
+     "commands"
     ],
     "button": "Read",
     "words": "terminal linux learn"

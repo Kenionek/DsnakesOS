@@ -3,32 +3,33 @@
 #   dsnakesos-windows [open|remove|drive|parts|settings|reset]
 set -u
 prefix="${WINEPREFIX:-$HOME/.wine}"
-title="Windows apps"
+words() { python3 "${DSNAKESOS_LIB:-/usr/lib/dsnakesos}/dsnakes_words.py" "$1" 2>/dev/null || printf '%s\n' "$1"; }
+title="$(words "Windows apps")"
 say() { kdialog --icon dsnakes-windows --title "$title" "$@"; }
 
 if ! command -v wine >/dev/null 2>&1; then
-    say --yesno "Support for Windows apps isn't installed yet. Install it now? (about 1 GB)" || exit 0
-    konsole -p tabtitle="$title" -e bash -c 'sudo pacman -Syu --needed wine wine-mono wine-gecko winetricks; echo; read -rp "Press Enter to continue."'
+    say --yesno "$(words "Support for Windows apps isn't installed yet. Install it now? (about 1 GB)")" || exit 0
+    konsole -p tabtitle="$title" -e bash -c 'sudo pacman -Syu --needed wine wine-mono wine-gecko winetricks; echo; read -rp "$1 "' _ "$(words "Press Enter to continue.")"
     command -v wine >/dev/null 2>&1 || exit 1
 fi
 
 case "${1:-menu}" in
     ready) exit 0 ;;
     open)
-        file="$(kdialog --icon dsnakes-windows --title "Choose a Windows program" --getopenfilename "$(xdg-user-dir DOWNLOAD)" "Windows programs (*.exe *.msi *.EXE *.MSI)")" || exit 0
+        file="$(kdialog --icon dsnakes-windows --title "$(words "Choose a Windows program")" --getopenfilename "$(xdg-user-dir DOWNLOAD)" "$(words "Windows programs") (*.exe *.msi *.EXE *.MSI)")" || exit 0
         exec dsnakesos-wine-launch "$file" ;;
     remove) exec wine uninstaller ;;
     drive) [ -d "$prefix/drive_c" ] || wineboot --init; exec xdg-open "$prefix/drive_c" ;;
     parts) exec winetricks --gui ;;
     settings) exec winecfg ;;
     reset)
-        [ -d "$prefix" ] || { say --msgbox "There is nothing to reset yet."; exit 0; }
-        say --warningcontinuecancel "This removes all Windows programs you installed and everything saved in them. Documents in your own folders stay.
+        [ -d "$prefix" ] || { say --msgbox "$(words "There is nothing to reset yet.")"; exit 0; }
+        say --warningcontinuecancel "$(words "This removes all Windows programs you installed and everything saved in them. Documents in your own folders stay.")
 
-Continue?" || exit 0
+$(words "Continue?")" || exit 0
         wineserver -k 2>/dev/null
         # Moved, not deleted: a mistake can still be undone from the bin
-        kioclient move "$prefix" trash:/ && say --msgbox "Done. The next Windows program you open starts fresh." ;;
+        kioclient move "$prefix" trash:/ && say --msgbox "$(words "Done. The next Windows program you open starts fresh.")" ;;
     menu) exec dsnakesos-control windows ;;
     *) echo "usage: dsnakesos-windows [open|remove|drive|parts|settings|reset]" >&2; exit 2 ;;
 esac

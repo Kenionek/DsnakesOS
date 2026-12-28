@@ -6,6 +6,7 @@ if [ "$1" = --anyway ]; then
 elif dsnakesos-instead --known "$1"; then
     exec dsnakesos-instead "$1"
 fi
+words() { python3 "${DSNAKESOS_LIB:-/usr/lib/dsnakesos}/dsnakes_words.py" "$1" 2>/dev/null || printf '%s\n' "$1"; }
 file="$1"
 if ! command -v wine >/dev/null 2>&1; then
     dsnakesos-windows ready # offers to install it
@@ -13,8 +14,8 @@ if ! command -v wine >/dev/null 2>&1; then
 fi
 prefix="${WINEPREFIX:-$HOME/.wine}"
 if [ ! -f "$prefix/system.reg" ]; then
-    notify-send --app-name="Windows apps" --icon=dsnakes-windows "Preparing Windows support" \
-        "This takes a minute, only the first time."
+    notify-send --app-name="$(words "Windows apps")" --icon=dsnakes-windows "$(words "Preparing Windows support")" \
+        "$(words "This takes a minute, only the first time.")"
     wineboot --init >/dev/null 2>&1
 fi
 # Many Windows programs look for their files next to the .exe

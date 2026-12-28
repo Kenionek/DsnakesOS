@@ -1,5 +1,21 @@
 [
  {
+  "id": "2026-12-28",
+  "title": "Closer to your friends",
+  "items": [
+   [
+    "dsnakes-friends",
+    "Hear, see and react",
+    "DSnakes Friends plays voice messages, shows photos, and lets you react to a message."
+   ],
+   [
+    "dsnakes-help",
+    "Help in Dutch and Polish",
+    "The guides open in the language of your PC, and search works in it too."
+   ]
+  ]
+ },
+ {
   "id": "2026-12-26",
   "title": "Watch, learn and go live",
   "items": [

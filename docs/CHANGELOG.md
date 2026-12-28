@@ -9,6 +9,10 @@ There is no public release yet.
 
 ## Unreleased (0.2.0)
 
+- DSnakes Friends: voice messages with sound, photos, reactions, and names in group chats.
+- The help pages in Dutch and Polish, opened in the language of the PC. The command guide is still in English.
+- Signing in, Move in from Windows and the questions about Windows programs in Dutch and Polish.
+- DSnakes News on the desktop shows the latest stories while today's list is still empty.
 - **Fixed: DsnakesOS now survives installation.** Before, only the live USB was customised and an installed PC was plain CachyOS.
 - **Fixed:** the Windows Mode desktop was never applied (wrong setting name), `.exe` files didn't open with Wine (outdated file type), and .NET support was switched off in new Wine setups.
 - DSnakes Social, Games and News on the taskbar; Search, Tools and Music in the Start menu.

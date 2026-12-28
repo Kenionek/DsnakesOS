@@ -21,7 +21,7 @@ Open Start and click your name to sign in. Then:
 
 - your level, XP and DSnakes Daily streak show at the bottom of Start. In the evening you get one reminder if you would lose the streak (Settings > DSnakes Network turns it off)
 - notifications from the DSnakes sites pop up on your desktop
-- **DSnakes Friends** has your messages and friend requests, and shows who is on TeamSpeak and who is live. **Join** takes you there
+- **DSnakes Friends** has your messages and friend requests, and shows who is on TeamSpeak and who is live. **Join** takes you there. You see photos, listen to voice messages, and react to a message with a picture
 - you can share pictures: right-click one, or press `Meta+Alt+S` to share a part of your screen. Hidden details, such as where a photo was taken, are left out
 
 ## Going live

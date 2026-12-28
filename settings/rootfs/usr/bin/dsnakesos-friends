@@ -98,6 +98,22 @@ class Friends(QObject):
             self.arrived.emit("messages", (chat, network.messages(chat)))
         self._work(job, told=True)
 
+    @Slot(int, str)
+    def react(self, message, reaction):
+        chat = self._chat
+        given = next((r["name"] for m in self._have["messages"] if m["id"] == message for r in m["reactions"] if r["mine"]), None)
+
+        def job():
+            network.react(chat, message, None if given == reaction else reaction)
+            self.arrived.emit("messages", (chat, network.messages(chat)))
+        if reaction in network.REACTIONS:
+            self._work(job, told=True)
+
+    @Slot(str)
+    def show(self, address):
+        if any(m["media"] == address for m in self._have["messages"]):
+            subprocess.Popen(["xdg-open", address], start_new_session=True)
+
     @Slot(int, bool)
     def answer(self, request, yes):
         def job():

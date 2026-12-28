@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Gids voor gamers - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html">Je komt van Windows</a><a href="apps.html">Apps installeren</a><a href="windows-programs.html">Windows-programma's gebruiken</a><a href="gaming.html" class=on>Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html">Veiligheid en back-ups</a><a href="fix.html">Een probleem oplossen</a><a href="../commands.html">Command guide</a><a href="install.html">DsnakesOS installeren</a><div class="others"><a href="../gaming.html" lang="en">English</a> <a href="../pl/gaming.html" lang="pl">Polski</a></div></nav>
+<main><h1>Gids voor gamers</h1>
+<h2 id="in-vijf-minuten-klaar">In vijf minuten klaar</h2>
+<ul>
+<li>Open Instellingen &gt; Gamen &gt; <b>Gamen instellen</b> en wacht tot het klaar is.</li>
+<li>Start <b>Steam</b> en log in.</li>
+<li>Open in Steam Instellingen &gt; Compatibiliteit en controleer of Steam Play voor alle titels aanstaat. Dan kun je Windows-spellen installeren.</li>
+<li>Installeer een spel en druk op Spelen. De eerste start duurt langer.</li>
+</ul>
+<h2 id="werkt-mijn-spel">Werkt mijn spel?</h2>
+<ul>
+<li><b>ProtonDB</b> laat per Steam-spel zien hoe goed het draait, met tips van spelers. Goud of hoger betekent meestal dat het gewoon werkt.</li>
+<li><b>Are We Anti-Cheat Yet</b> heeft een lijst van online spellen. De maker bepaalt of Linux mag. Valorant en Fortnite bijvoorbeeld blokkeren het, en niets op deze pc kan dat veranderen.</li>
+</ul>
+<p>Allebei staan ze in Instellingen &gt; Gamen.</p>
+<h2 id="spellen-uit-andere-winkels">Spellen uit andere winkels</h2>
+<table><thead><tr><th>Winkel</th><th>Gebruik</th></tr></thead><tbody>
+<tr><td>Epic, GOG en Amazon</td><td>Heroic, komt mee met Gamen instellen</td></tr>
+<tr><td>Battle.net, EA en Ubisoft</td><td>Lutris</td></tr>
+<tr><td>Minecraft Java</td><td>Prism Launcher</td></tr>
+<tr><td>Minecraft Bedrock</td><td>Niet beschikbaar voor Linux-pc's</td></tr>
+<tr><td>Browserspellen</td><td><a href="https://games.dsnakes.com/">DSnakes Games</a>. Typ een naam, zoals Tetris, in Start</td></tr>
+</tbody></table>
+<h2 id="al-je-spellen-in-één-venster">Al je spellen in één venster</h2>
+<p><b>Mijn spellen</b> (in Start) laat zien wat je hebt van Steam, Epic, GOG, Amazon en Lutris, de spellen op deze pc en die van DSnakes. Typ een naam en druk op Enter om te spelen. Rechtsklik op een spel om het favoriet te maken of te verbergen. <b>Spel toevoegen</b> is voor een Windows-spel dat je zelf hebt gedownload.</p>
+<h2 id="een-spel-start-niet">Een spel start niet</h2>
+<ul>
+<li>Rechtsklik erop in Steam &gt; Eigenschappen &gt; Compatibiliteit, zet het vinkje en kies een andere Proton-versie. Eerst Proton Experimental.</li>
+<li>Kijk op ProtonDB welke startopties anderen gebruiken.</li>
+<li>Staat het spel op een Windows-schijf (NTFS)? Verplaats het naar een schijf die door Linux is geformatteerd. Spellen op NTFS gaan vaak mis.</li>
+</ul>
+<h2 id="meer-snelheid">Meer snelheid</h2>
+<ul>
+<li><b>Gamemodus</b> (<code>Meta+Shift+G</code>) geeft volle snelheid en stopt pop-ups, de schermvergrendeling en het nachtlicht. Druk er nog eens op als je klaar bent.</li>
+<li>Instellingen &gt; Gamen &gt; <b>Hoogste prestaties</b> voor een laptop aan de lader.</li>
+<li>Instellingen &gt; Gamen &gt; <b>Beelden per seconde tonen</b> om te meten in plaats van te gokken.</li>
+<li>In de startopties van een spel geeft <code>game-performance %command%</code> alleen volle snelheid terwijl je speelt.</li>
+<li>Werk je systeem bij: nieuwe grafische stuurprogramma's komen mee.</li>
+</ul>
+<h2 id="controllers">Controllers</h2>
+<p>Controllers van Xbox, PlayStation en Switch werken met een kabel, en de meeste ook via Instellingen &gt; Bluetooth. Test de knoppen in Instellingen &gt; Gamen &gt; Gamecontrollers.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

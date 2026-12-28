@@ -6,8 +6,9 @@ import sys
 sys.path.insert(0, "/usr/lib/dsnakesos")
 import dsnakes_account as account  # noqa: E402
 import dsnakes_network as network  # noqa: E402
+from dsnakes_words import tr  # noqa: E402
 
-TITLE = "DSnakes account"
+TITLE = tr("DSnakes account")
 TIMER = "dsnakesos-notify-sync.timer"
 CALLS = "dsnakesos-calls.service"
 
@@ -19,32 +20,39 @@ def dialog(*args):
     return out.stdout.rstrip("\n") if out.returncode == 0 else None
 
 
+def said(error):
+    """The server answers in English, and rather short."""
+    known = {"Invalid credentials": "That email address or password isn't right.", "Incorrect code. Please try again.": "That code isn't right. Try again.",
+             "Invalid code": "That code isn't right. Try again.", "Account suspended": "This account is suspended."}
+    return tr(known.get(str(error), str(error)))
+
+
 def notifications(on):
     subprocess.run(["systemctl", "--user", "enable" if on else "disable", "--now", TIMER], check=False)
 
 
 def sign_in():
-    email = dialog("--inputbox", "Email address of your DSnakes account:")
+    email = dialog("--inputbox", tr("Email address of your DSnakes account:"))
     if not email:
         return 1
-    password = dialog("--password", f"Password for {email}:\n\n"
-                      "(Signed up with Google or a passkey only? First set a password at account.dsnakes.com.)")
+    password = dialog("--password", tr("Password for") + f" {email}:\n\n" +
+                      tr("(Signed up with Google or a passkey only? First set a password at account.dsnakes.com.)"))
     if not password:
         return 1
     try:
         challenge = account.login(email.strip(), password)
     except account.ApiError as e:
-        dialog("--error", str(e))
+        dialog("--error", said(e))
         return 1
     while challenge:
-        code = dialog("--inputbox", "Enter the code from your authenticator app or email, or a backup code:")
+        code = dialog("--inputbox", tr("Enter the code from your authenticator app or email, or a backup code:"))
         if not code:
             return 1
         try:
             account.verify(challenge, code.strip())
             break
         except account.ApiError as e:
-            dialog("--error", str(e))
+            dialog("--error", said(e))
             if e.status != 401:
                 return 1
     try:
@@ -54,7 +62,7 @@ def sign_in():
     notifications(True)
     if subprocess.run(["dsnakesos-calls", "status"], check=False).returncode == 0:
         subprocess.run(["systemctl", "--user", "restart", CALLS], check=False)
-    dialog("--msgbox", "You're signed in. Your level is in the Start menu, and notifications, friends and messages work on this PC.")
+    dialog("--msgbox", tr("You're signed in. Your level is in the Start menu, and notifications, friends and messages work on this PC."))
     return 0
 
 
@@ -84,7 +92,7 @@ def main():
     if command == "logout":
         return sign_out()
     if signed_in():
-        if dialog("--yesno", "You're signed in to your DSnakes account on this PC.\n\nSign out?") is None:
+        if dialog("--yesno", tr("You're signed in to your DSnakes account on this PC.\n\nSign out?")) is None:
             return 0
         return sign_out()
     return sign_in()

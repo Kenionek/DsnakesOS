@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Instalacja DsnakesOS - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Szukaj we wszystkich poradnikach" aria-label="Szukaj we wszystkich poradnikach"><a href="index.html">Zacznij tutaj</a><a href="windows.html">Przechodzisz z Windows</a><a href="apps.html">Instalowanie aplikacji</a><a href="windows-programs.html">Używanie programów Windows</a><a href="gaming.html">Poradnik dla graczy</a><a href="shortcuts.html">Skróty klawiszowe</a><a href="dsnakes.html">DSnakes na Twoim komputerze</a><a href="safety.html">Bezpieczeństwo i kopie zapasowe</a><a href="fix.html">Rozwiąż problem</a><a href="../commands.html">Command guide</a><a href="install.html" class=on>Instalacja DsnakesOS</a><div class="others"><a href="../install.html" lang="en">English</a> <a href="../nl/install.html" lang="nl">Nederlands</a></div></nav>
+<main><h1>Instalacja DsnakesOS</h1>
+<blockquote><b>DsnakesOS jest wciąż testowany.</b> Najpierw wypróbuj go w maszynie wirtualnej lub na zapasowym komputerze i zrób kopię zapasową, zanim zainstalujesz go na komputerze z ważnymi plikami.</blockquote>
+<h2 id="czego-potrzebujesz">Czego potrzebujesz</h2>
+<ul>
+<li>Komputera z 64-bitowym procesorem Intel lub AMD, 4 GB pamięci (lepiej 8) i 40 GB wolnego miejsca</li>
+<li>Pendrive'a 8 GB lub większego. Wszystko na nim zostanie usunięte</li>
+<li>Internetu podczas instalacji</li>
+</ul>
+<h2 id="nagraj-na-pendrive">Nagraj na pendrive</h2>
+<ul>
+<li>W Windows: użyj <b>Rufus</b> lub <b>balenaEtcher</b>. Wybierz plik ISO, a potem pendrive.</li>
+<li>W Linuksie: użyj <b>Impression</b> lub <b>balenaEtcher</b>.</li>
+</ul>
+<h2 id="uruchom-z-pendrive-a">Uruchom z pendrive'a</h2>
+<ul>
+<li>Wyłącz komputer i włącz go, naciskając ciągle klawisz menu rozruchu. Często to F12, F11, F9 lub Esc.</li>
+<li>Wybierz pendrive, a potem DsnakesOS.</li>
+<li>Nie uruchamia się? Wyłącz <b>Secure Boot</b> w ustawieniach BIOS.</li>
+</ul>
+<p>Teraz możesz się rozejrzeć. Na komputerze nic się jeszcze nie zmienia.</p>
+<h2 id="instalacja">Instalacja</h2>
+<ul>
+<li>Na pulpicie z pendrive'a otwórz DSnakes Hello i wybierz <b>Czy zadziała na tym komputerze?</b> Sprawdza Wi-Fi, dźwięk, grafikę i dysk oraz ostrzega przed dyskiem Windows.</li>
+<li>Otwórz <b>Install DsnakesOS</b> na pulpicie.</li>
+<li>Wybierz język, strefę czasową i klawiaturę.</li>
+<li>Wybierz miejsce instalacji. <b>Wymaż dysk</b> usuwa z niego wszystko, także Windows i pliki. <b>Zainstaluj obok</b> zostawia Windows i dzieli dysk.</li>
+<li>Zostaw <b>btrfs</b> jako system plików, jeśli chcesz mieć migawki.</li>
+<li>Na laptopie zaznacz szyfrowanie.</li>
+<li>Na stronie z pakietami możesz zaznaczyć <b>Office</b> albo pakiet pod <b>Apps for what you do</b>. Możesz też dodać je później w DSnakes Hello, gdzie jest więcej aplikacji.</li>
+<li>Przeczytaj podsumowanie. Po wybraniu Zainstaluj nie ma już odwrotu.</li>
+</ul>
+<p>Trwa to od 10 do 30 minut, zależnie od internetu. Uruchom ponownie i wyjmij pendrive.</p>
+<h2 id="obok-windows">Obok Windows</h2>
+<ul>
+<li>Najpierw w Windows: zrób kopię zapasową, wyłącz Szybkie uruchamianie i zapisz klucz odzyskiwania BitLocker, jeśli go używasz.</li>
+<li>Po instalacji przy każdym starcie wybierasz między Windows a DsnakesOS.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

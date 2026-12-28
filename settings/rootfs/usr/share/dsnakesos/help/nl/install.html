@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>DsnakesOS installeren - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html">Je komt van Windows</a><a href="apps.html">Apps installeren</a><a href="windows-programs.html">Windows-programma's gebruiken</a><a href="gaming.html">Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html">Veiligheid en back-ups</a><a href="fix.html">Een probleem oplossen</a><a href="../commands.html">Command guide</a><a href="install.html" class=on>DsnakesOS installeren</a><div class="others"><a href="../install.html" lang="en">English</a> <a href="../pl/install.html" lang="pl">Polski</a></div></nav>
+<main><h1>DsnakesOS installeren</h1>
+<blockquote><b>DsnakesOS wordt nog getest.</b> Probeer het eerst in een virtuele machine of op een reserve-pc, en maak een back-up voordat je het installeert op een pc met bestanden die je nodig hebt.</blockquote>
+<h2 id="wat-je-nodig-hebt">Wat je nodig hebt</h2>
+<ul>
+<li>Een pc met een 64-bits processor van Intel of AMD, 4 GB geheugen (8 is beter) en 40 GB vrije ruimte</li>
+<li>Een usb-stick van 8 GB of meer. Alles wat erop staat wordt gewist</li>
+<li>Internet tijdens het installeren</li>
+</ul>
+<h2 id="zet-het-op-een-usb-stick">Zet het op een usb-stick</h2>
+<ul>
+<li>In Windows: gebruik <b>Rufus</b> of <b>balenaEtcher</b>. Kies het ISO-bestand en daarna de usb-stick.</li>
+<li>In Linux: gebruik <b>Impression</b> of <b>balenaEtcher</b>.</li>
+</ul>
+<h2 id="start-vanaf-de-stick">Start vanaf de stick</h2>
+<ul>
+<li>Zet de pc uit en weer aan terwijl je steeds op de toets voor het opstartmenu drukt. Dat is vaak F12, F11, F9 of Esc.</li>
+<li>Kies de usb-stick en daarna DsnakesOS.</li>
+<li>Start het niet? Zet <b>Secure Boot</b> uit in de BIOS-instellingen.</li>
+</ul>
+<p>Je kunt nu rondkijken. Er verandert nog niets op de pc.</p>
+<h2 id="installeren">Installeren</h2>
+<ul>
+<li>Open op het usb-bureaublad DSnakes Hello en kies <b>Werkt het op deze pc?</b> Dat kijkt naar wifi, geluid, beeld en de schijf, en waarschuwt je voor een Windows-schijf.</li>
+<li>Open <b>Install DsnakesOS</b> op het bureaublad.</li>
+<li>Kies je taal, tijdzone en toetsenbord.</li>
+<li>Kies waar je installeert. <b>Wis schijf</b> verwijdert alles op die schijf, ook Windows en je bestanden. <b>Installeer ernaast</b> houdt Windows en verdeelt de schijf.</li>
+<li>Laat <b>btrfs</b> staan als bestandssysteem als je momentopnamen wilt.</li>
+<li>Zet versleuteling aan op een laptop.</li>
+<li>Op de pagina met pakketten kun je <b>Office</b> aanvinken, of een pakket onder <b>Apps for what you do</b>. Je kunt ze ook later toevoegen in DSnakes Hello, waar nog meer apps staan.</li>
+<li>Lees de samenvatting. Nadat je Installeren hebt gekozen, is er geen weg terug.</li>
+</ul>
+<p>Het duurt 10 tot 30 minuten, afhankelijk van je internet. Start opnieuw op en haal de stick eruit.</p>
+<h2 id="naast-windows">Naast Windows</h2>
+<ul>
+<li>Eerst in Windows: maak een back-up, zet Snel opstarten uit en bewaar je BitLocker-herstelsleutel als je BitLocker gebruikt.</li>
+<li>Na het installeren kies je bij elke start tussen Windows en DsnakesOS.</li>
+</ul></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Apps installeren - DsnakesOS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#141a17;color:#ecefed;font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,860px);gap:48px;padding:40px}
+nav{position:sticky;top:40px;align-self:start;display:grid;gap:4px}nav a{color:#a0a8a3;text-decoration:none;padding:7px 14px;border-radius:12px}nav a:hover{background:#232a26;color:#ecefed}nav a.on{background:#263a2b;color:#ecefed}.others{margin-top:16px;font-size:14px}main a{color:#7fd487}li{margin:7px 0;color:#c9d0cb}b{color:#ecefed}
+input{background:#202723;border:1px solid #39413c;color:inherit;font:inherit;border-radius:21px;padding:9px 16px;width:100%;margin-bottom:12px}input:focus{outline:2px solid #4caf50}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:22px;margin:44px 0 12px}p{color:#c9d0cb}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;color:#a0a8a3;font-size:13px;font-weight:500;padding:0 16px}
+td{background:#1d2420;padding:12px 16px;vertical-align:top}td:first-child{border-radius:14px 0 0 14px;width:36%}td:last-child{border-radius:0 14px 14px 0}#found a{display:block;background:#1d2420;border-radius:14px;padding:12px 16px;margin:6px 0;text-decoration:none;color:#c9d0cb}#found a:hover{background:#27302b}#found b{display:block}
+code{font:14px/1.5 "JetBrains Mono","Noto Sans Mono",monospace;color:#8fd694;overflow-wrap:anywhere}
+blockquote{margin:20px 0;padding:14px 18px;border-radius:16px;background:#1f2f22}
+@media(max-width:900px){body{display:block;padding:20px}nav{position:static;margin-bottom:28px}}
+</style></head><body>
+<nav><input type="search" placeholder="Zoek in alle gidsen" aria-label="Zoek in alle gidsen"><a href="index.html">Begin hier</a><a href="windows.html">Je komt van Windows</a><a href="apps.html" class=on>Apps installeren</a><a href="windows-programs.html">Windows-programma's gebruiken</a><a href="gaming.html">Gids voor gamers</a><a href="shortcuts.html">Sneltoetsen</a><a href="dsnakes.html">DSnakes op je pc</a><a href="safety.html">Veiligheid en back-ups</a><a href="fix.html">Een probleem oplossen</a><a href="../commands.html">Command guide</a><a href="install.html">DsnakesOS installeren</a><div class="others"><a href="../apps.html" lang="en">English</a> <a href="../pl/apps.html" lang="pl">Polski</a></div></nav>
+<main><h1>Apps installeren</h1>
+<h2 id="de-makkelijke-manieren">De makkelijke manieren</h2>
+<ul>
+<li><b>DSnakes Hello &gt; App-pakketten</b>: alles voor gamers, streamers, YouTubers, studenten, programmeurs en meer. Neem alles, of alleen wat je leuk vindt.</li>
+<li><b>DSnakes Hello &gt; Apps installeren</b>: vink populaire apps aan en installeer ze in één keer.</li>
+<li><b>Zoek mijn Windows-app</b> (in Start): typ wat je in Windows gebruikte en zie wat je hier gebruikt.</li>
+<li><b>App store</b> (Discover): zoek al het andere, lees beoordelingen en verwijder apps weer.</li>
+</ul>
+<p>Je apps worden samen met het systeem bijgewerkt.</p>
+<h2 id="de-app-staat-er-niet-in">De app staat er niet in</h2>
+<p>Probeer dit op volgorde. Hoger in de lijst is veiliger.</p>
+<ul>
+<li>Zoek in de App store op een andere naam. Sommige apps heten hier net iets anders.</li>
+<li>Gebruik de website. Veel programma's, zoals Microsoft Office en Canva, werken volledig in de browser. <b>Websites als apps</b> in Start geeft een site een eigen pictogram en venster.</li>
+<li>Biedt de maker een <b>AppImage</b> aan? Download die, kies rechtsklik &gt; Eigenschappen &gt; Rechten en sta uitvoeren toe. Dubbelklik er daarna op.</li>
+<li>Is er alleen een Windows-versie? Zie <a href="windows-programs.html">Windows-programma's gebruiken</a>.</li>
+<li>Kijk in de <b>AUR</b>, een grote verzameling van gebruikers. Typ <code>paru NAAM</code> in Konsole. Niemand controleert die voor je, dus installeer alleen wat duidelijk door veel mensen wordt gebruikt.</li>
+</ul>
+<h2 id="welk-bestand-download-je">Welk bestand download je?</h2>
+<table><thead><tr><th>De website biedt</th><th>Kan ik dat gebruiken?</th></tr></thead><tbody>
+<tr><td>Flatpak of Flathub</td><td>Ja, het opent in de App store</td></tr>
+<tr><td>AppImage</td><td>Ja, sta eerst uitvoeren toe</td></tr>
+<tr><td><code>.exe</code> of <code>.msi</code></td><td>Vaak, via de Windows-ondersteuning</td></tr>
+<tr><td><code>.deb</code> of <code>.rpm</code></td><td>Nee, die zijn voor Ubuntu en Fedora. Kijk in de App store of de AUR</td></tr>
+<tr><td><code>.tar.gz</code></td><td>Soms. Pak het uit en lees het bestand README</td></tr>
+</tbody></table>
+<h2 id="onedrive-en-google-drive">OneDrive en Google Drive</h2>
+<p>Open Instellingen &gt; Apps en kies <b>Verbind</b> bij OneDrive of Google Drive. Je logt in op de pagina van Microsoft of Google zelf. Daarna staan je bestanden in een map in het bestandsbeheer.</p>
+<ul>
+<li>Een bestand wordt gedownload als je het opent, dus je hebt internet nodig.</li>
+<li>De sleutel van je schijf staat in je eigen map op deze pc. Kies <b>Een cloudschijf loskoppelen</b> voordat je de pc weggeeft.</li>
+</ul>
+<h2 id="een-app-verwijderen">Een app verwijderen</h2>
+<p>Open de App store &gt; Geïnstalleerd en kies Verwijderen. Windows-programma's verwijder je in Instellingen &gt; Windows-apps.</p></main><main id="found" hidden></main>
+<script src="search.js"></script></body></html>

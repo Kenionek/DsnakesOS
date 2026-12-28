@@ -177,7 +177,7 @@ try:
     shot("13c-move-in")
     keys("esc")
     time.sleep(1)
-    command("xdg-open /usr/share/dsnakesos/help/index.html")
+    command("dsnakesos-help")
     time.sleep(20)
     shot("14-help")
     keys("alt", "f4")

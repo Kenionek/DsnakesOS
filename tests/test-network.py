@@ -38,7 +38,10 @@ FACE = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010802000000
 class S:
     said = [{"id": 1, "sender_uuid": "u-friend", "sender_name": "Robin", "body": "Game tonight?", "media_url": None, "deleted": False, "type": "text"},
             {"id": 2, "sender_uuid": "u-me", "sender_name": "Me", "body": "Yes! Eight o'clock, I'll be on TeamSpeak a bit earlier", "deleted": False, "type": "text"},
-            {"id": 3, "sender_uuid": "u-friend", "sender_name": "Robin", "body": None, "media_url": "/uploads/chat/x.png", "deleted": False, "type": "text"}]
+            {"id": 3, "sender_uuid": "u-friend", "sender_name": "Robin", "body": None, "media_url": "/uploads/chat/x.png", "deleted": False, "type": "text",
+             "reactions": [{"reaction": "love", "uuids": ["u-friend", "u-me"], "names": ["Robin", "Me"]}, {"reaction": "../evil", "uuids": ["u-friend"], "names": ["Robin"]}]},
+            {"id": 4, "sender_uuid": "u-friend", "sender_name": "Robin", "body": None, "media_url": "/uploads/voice/ab-1.m4a", "media_seconds": 7, "deleted": False, "type": "text"},
+            {"id": 5, "sender_uuid": "u-friend", "sender_name": "Robin", "body": None, "media_url": "https://evil.example/uploads/chat/x.png", "deleted": False, "type": "text"}]
     face, agents = "https://evil.example/a.png", []
     read, posts, uploads, asks, look, version, has_sync, wall, first_day = 0, [], [], [{"id": 5, "uuid": "u5", "username": "sam", "display_name": "Sam", "avatar_url": None}], None, 0, True, False, False
 
@@ -62,6 +65,10 @@ class Server(http.server.BaseHTTPRequestHandler):
             self.send_response(302)
             self.send_header("Location", "/face.png")
             return self.end_headers()
+        if self.path == "/uploads/chat/x.png":
+            return self.reply(FACE)
+        if self.path == "/uploads/voice/ab-1.m4a" and "VOICE" in os.environ:
+            return self.reply(Path(os.environ["VOICE"]).read_bytes())
         if self.path in ("/face.png", "/page.png"):
             return self.reply(FACE if "face" in self.path else b"<html>")
         if S.wall:
@@ -76,13 +83,16 @@ class Server(http.server.BaseHTTPRequestHandler):
             return self.reply({"id": "u-me", "username": "kenionek", "displayName": "Kenionek", "avatarUrl": S.face, "totalXp": 12840, "level": 9})
         if route == ("GET", "social", "/chats"):
             return self.reply({"chats": [{"id": 8, "is_group": 0, "name": None, "last_message": "Game tonight?", "unread_count": 2, "is_request": False, "other": {"uuid": "u-friend", "username": "robin", "display_name": "Robin", "avatar_url": None}},
-                                         {"id": 9, "is_group": 1, "name": "Minecraft evening", "photo_url": None, "last_message": "See you there", "unread_count": 0, "is_request": False},
+                                         {"id": 9, "is_group": 1, "name": "Minecraft evening", "photo_url": None, "last_message": None, "last_media": "voice", "muted": True, "unread_count": 3, "is_request": False},
                                          {"id": 10, "is_group": 0, "name": None, "last_message": "hi", "unread_count": 1, "is_request": True, "other": {"display_name": "A stranger", "username": "x"}}]})
         if route == ("GET", "social", "/chats/8/messages"):
             return self.reply({"messages": S.said, "hasMore": False})
         if route == ("POST", "social", "/chats/8/messages"):
             S.said = [*S.said, {"id": len(S.said) + 1, "sender_uuid": "u-me", "sender_name": "Me", "body": body["body"], "deleted": False, "type": "text"}]
             return self.reply({"id": len(S.said)}, 201)
+        if route == ("PUT", "social", "/chats/8/messages/1/reaction"):
+            S.said[0]["reactions"] = [{"reaction": body["reaction"], "uuids": ["u-me"], "names": ["Me"]}] if body["reaction"] else []
+            return self.reply({"reactions": S.said[0]["reactions"]})
         if route == ("PATCH", "social", "/chats/8/read"):
             S.read += 1
             return self.reply({"ok": True})
@@ -234,16 +244,39 @@ win.go("chats")
 until(lambda: len(people.chats) == 3 and people.signedIn, "no chats")
 shot(win, "friends-chats")
 press(win, "chat")
-until(lambda: len(people.messages) == 3 and S.read > 0, "no conversation")
-assert [m["mine"] for m in people.messages] == [False, True, False]
+until(lambda: len(people.messages) == 5 and S.read > 0, "no conversation")
+assert [m["mine"] for m in people.messages] == [False, True, False, False, False]
+assert [m["kind"] for m in people.messages] == ["", "", "photo", "voice", ""] and people.messages[3]["seconds"] == 7
+assert people.messages[2]["reactions"] == [{"name": "love", "count": 2, "mine": True, "who": "Robin, Me"}] and not people.messages[4]["media"]
+assert win.property("waiting") == 2, "a muted chat doesn't count"
+people.react(1, "snake")
+until(lambda: [r["name"] for r in people.messages[0]["reactions"]] == ["snake"], "no reaction")
+people.react(1, "snake")
+until(lambda: not people.messages[0]["reactions"], "reaction not taken back")
+people.react(1, "../evil")
+people.show("https://evil.example/")
+people.show(people.messages[2]["media"])
+until(lambda: logged("uploads/chat/x.png"), "photo not opened")
+assert not logged("evil.example")
+people.react(1, "fire")
 assert win.property("chat")["name"] == "Robin"
 write = find(win.contentItem(), "write")
 write.setProperty("text", "On my way <b>now</b>")
 write.forceActiveFocus()
 QTest.keyClick(win, Qt.Key.Key_Return)
-until(lambda: len(people.messages) == 4, "message not sent")
-assert people.messages[-1] == {"id": 4, "mine": True, "name": "Me", "text": "On my way <b>now</b>", "plain": True} and write.property("text") == ""
+until(lambda: len(people.messages) == 6, "message not sent")
+assert {k: people.messages[-1][k] for k in ("id", "mine", "text", "plain", "kind")} == {"id": 6, "mine": True, "text": "On my way <b>now</b>", "plain": True, "kind": ""} and write.property("text") == ""
 shot(win, "friends-chat")
+press(win, "react")
+until(lambda: find(win.contentItem(), "feel-snake"), "nothing to choose from")
+shot(win, "friends-react")
+press(win, "feel-snake")
+until(lambda: any(r["name"] == "snake" for r in people.messages[0]["reactions"]), "chosen reaction not sent")
+if "VOICE" in os.environ:  # needs Qt's sound parts
+    press(win, "voice")
+    until(lambda: win.property("speaking") == 4, "voice message doesn't play")
+    wait(1500)
+    shot(win, "friends-voice")
 
 # --- requests
 win.go("friends")
@@ -333,7 +366,8 @@ try:
 except account.ApiError as e:
     assert e.status == 404
 until(lambda: len([a for a in S.agents if "face" in a[0]]) > asked, "the friend's picture was not loaded")
-assert {a for _, a in S.agents} == {account.USER_AGENT} and account.USER_AGENT.startswith("DsnakesOS/"), {a for a in S.agents if a[1] != account.USER_AGENT}
+# The sound player can't say our name; /uploads/ is open for everyone
+assert {a for path, a in S.agents if "/voice/" not in path} == {account.USER_AGENT} and account.USER_AGENT.startswith("DsnakesOS/"), {a for a in S.agents if a[1] != account.USER_AGENT}
 network.forget()
 assert not list(Path(network.CACHE).glob("picture-*"))
 assert network.profile() == {} and network.sync() is False

@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).parent.parent / "settings/rootfs/usr/lib/dsnakesos"))
 path = str(Path(__file__).parent.parent / "settings/rootfs/usr/bin/dsnakesos-move-in")
 loader = importlib.machinery.SourceFileLoader("move_in", path)
 move = importlib.util.module_from_spec(importlib.util.spec_from_loader("move_in", loader))

@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""Opens a guide in your language when there is one.   dsnakesos-help [page]"""
+import os
+import re
+import sys
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import languages  # noqa: E402
+
+HELP = os.environ.get("DSNAKESOS_HELP", "/usr/share/dsnakesos/help")
+
+
+def find(page):
+    page = page if re.fullmatch(r"[a-z-]+", page) else "index"
+    for name in languages():
+        code = re.split(r"[-_.@]", name)[0]
+        if code == "en":
+            break
+        if re.fullmatch(r"[a-z]{2,3}", code) and os.path.exists(f"{HELP}/{code}/{page}.html"):
+            return f"{HELP}/{code}/{page}.html"
+    return f"{HELP}/{page}.html"
+
+
+if __name__ == "__main__":
+    os.execvp("xdg-open", ["xdg-open", find(sys.argv[1] if len(sys.argv) > 1 else "index")])
