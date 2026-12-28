@@ -166,7 +166,7 @@ try:
     shot("13-task-manager")
     keys("alt", "f4")
     time.sleep(3)
-    command("dsnakesos-tasks performance > /dev/null 2>&1 &")
+    command("dsnakesos-tasks performance")
     time.sleep(12)
     shot("13c-task-performance")
     keys("alt", "f4")
@@ -321,6 +321,14 @@ try:
         shot(f"18-{name}")
         keys("alt", "f4")
         time.sleep(2)
+    command("dolphin")
+    time.sleep(10)
+    shot("19-files")
+    keys("alt", "f4")
+    time.sleep(2)
+    keys("meta_l", "l")  # last: nothing here has to get past it
+    time.sleep(8)
+    shot("19-lock-screen")
     if vm.poll() is not None:
         sys.exit("the virtual machine stopped by itself")
 finally:

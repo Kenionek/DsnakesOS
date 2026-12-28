@@ -5,7 +5,7 @@ widgetStyle=Breeze
 ColorScheme=DsnakesOSDiamond
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=dsnakes
 
 [plasmarc][Theme]
 name=dsnakes-glass-diamond

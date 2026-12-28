@@ -55,7 +55,7 @@ def signin():
     colours = (ROOT / "color-schemes/DsnakesOSDark.colors").read_text().split("[General]")
     rest = "[" + colours[1].split("[", 1)[1] if "[" in colours[1] else ""
     (ROOT / "dsnakesos/signin/kdeglobals").write_text(colours[0] + "[General]\nColorScheme=DsnakesOSDark\nfont=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n\n"
-                                                     "[Icons]\nTheme=breeze-dark\n\n" + rest)
+                                                     "[Icons]\nTheme=dsnakes\n\n" + rest)
 
 
 def main():
@@ -68,7 +68,7 @@ def main():
         (out / "contents").mkdir(parents=True, exist_ok=True)
         text = defaults.replace("ColorScheme=DsnakesOSDark", f"ColorScheme={ident}").replace("__svg__DsnakesOSDark", f"__svg__{ident}").replace("name=dsnakes-glass\n", f"name={glass}\n").replace("Image=DsnakesOS\n", f"Image={wall}\n")
         if key == "light":
-            text = text.replace("Theme=breeze-dark", "Theme=breeze")
+            text = text.replace("Theme=dsnakes\n", "Theme=dsnakes-light\n")
         text = re.sub(r"\n\[ksplashrc\].*?\n\n", "\n", text, flags=re.S)
         (out / "contents/defaults").write_text(text)
         (out / "metadata.json").write_text(json.dumps({"KPlugin": {
