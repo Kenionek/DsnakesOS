@@ -75,7 +75,11 @@ Rectangle {
             width: parent.width; height: 72; radius: 16; color: today.veil(0.07)
             Image {
                 id: gameLogo
-                source: "../images/games.png"; height: 52; width: 52; fillMode: Image.PreserveAspectFit; mipmap: true
+                // A game we don't know yet has no picture of its own
+                readonly property bool known: today.game !== null && today.game.name !== today.game.id
+                source: known ? "../../../../../icons/hicolor/scalable/apps/dsnakes-game-" + today.game.id + ".svg" : "../images/games.png"
+                sourceSize: known ? Qt.size(104, 104) : undefined
+                height: 52; width: 52; fillMode: Image.PreserveAspectFit; mipmap: true
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
             }
             Column {

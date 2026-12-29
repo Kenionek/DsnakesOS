@@ -152,7 +152,7 @@ FocusScope {
                     var out = []
                     if (!start.today) return out
                     var g = start.today.game
-                    if (g) out.push({ icon: "dsnakes-games", title: g.name, sub: start.t.game, url: "https://games.dsnakes.com/" + g.id + ".html" })
+                    if (g) out.push({ icon: "dsnakes-game-" + g.id, title: g.name, sub: start.t.game, url: "https://games.dsnakes.com/" + g.id + ".html" })
                     start.today.stories.slice(0, 3 - out.length).forEach(function (s) {
                         out.push({ icon: "dsnakes-news", title: s.title, sub: "DSnakes News", url: "https://news.dsnakes.com/story.html?id=" + s.id + "&lang=" + start.today.siteLanguage })
                     })

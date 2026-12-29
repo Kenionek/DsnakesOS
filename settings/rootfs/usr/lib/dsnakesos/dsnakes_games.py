@@ -184,7 +184,7 @@ def installed():
 
 
 def ours():
-    return [{"id": "dsnakes:" + page, "name": name, "from": "DSnakes", "picture": "", "icon": "dsnakes-games", "last": 0, "minutes": 0, "run": ["xdg-open", f"https://games.dsnakes.com/{page}.html"]}
+    return [{"id": "dsnakes:" + page, "name": name, "from": "DSnakes", "picture": "", "icon": f"dsnakes-game-{page}", "last": 0, "minutes": 0, "run": ["xdg-open", f"https://games.dsnakes.com/{page}.html"]}
             for page, name in data(os.path.join(CONTROL, "games.json"), {}).items()]
 
 

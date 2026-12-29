@@ -124,6 +124,7 @@ known = {g["id"]: g for g in backend.list}
 mine = {k: v["name"] for k, v in known.items() if not k.startswith("dsnakes:")}
 assert mine == {"steam:400": 'Hidden "Portal"', "steam:620": "Castle Builder", "legendary:Fox": "Fox Racing", "gog:1207": "Old Dungeon", "lutris:5": "Space Trader", "app:org.kde.kpat.desktop": "Patience"}, mine
 assert len(known) - len(mine) == len(json.loads((CONTROL / "games.json").read_text()))
+assert all((ROOTFS / f"usr/share/icons/hicolor/scalable/apps/{g['icon']}.svg").is_file() for k, g in known.items() if k.startswith("dsnakes:")), "every game has its picture"
 castle, fox = known["steam:620"], known["legendary:Fox"]
 assert castle["minutes"] == 754 and castle["days"] == 3 and castle["picture"].endswith("library_600x900.jpg"), castle
 assert fox["minutes"] == 45 and fox["from"] == "Epic" and fox["picture"].startswith("file://") and known["lutris:5"]["minutes"] == 90, fox

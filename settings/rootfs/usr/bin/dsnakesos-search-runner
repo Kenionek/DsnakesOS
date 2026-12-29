@@ -98,7 +98,7 @@ class Runner(dbus.service.Object):
         query = str(query).strip()
         if len(query) < 2:
             return []
-        found = [(PLAY + g, f"Play {name}", "dsnakes-games", MATCH_TYPE, 0.6, {"category": "DSnakes Games", "actions": dbus.Array([], signature="s")})
+        found = [(PLAY + g, f"Play {name}", f"dsnakes-game-{g}", MATCH_TYPE, 0.6, {"category": "DSnakes Games", "actions": dbus.Array([], signature="s")})
                  for g, name in (games(query) if len(query) > 2 else [])]
         if query.lower() == "snake":  # the hidden game
             found.insert(0, (HIDDEN, "Play the hidden Snake", "dsnakes", MATCH_TYPE, 0.9, {"category": "DSnakes Games", "actions": dbus.Array([], signature="s")}))
