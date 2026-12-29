@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """One picture for every DSnakes game: a small scene on its own colour, on a
-grid of 100.   make_games.py"""
+grid of 100. Needs Pillow.   make_games.py"""
+import base64
+import io
 import json
 import re
+from pathlib import Path
 
 from make_themes import ROOT
+from PIL import Image
 
 INK, SNAKE, LIGHT, GEM, GOLD, RED, WHITE = "#10231a", "#2fb457", "#8be8a0", "#bfeaf6", "#ffc83d", "#ff5a5f", "#f5faf7"
 
@@ -42,8 +46,32 @@ def text(x, y, size, words, fill=WHITE):
     return "".join(f'<g transform="translate({x + i * size * .85:g} {y}) scale({s:g})">{path(shapes[w], "none", fill, 1.8)}</g>' for i, w in enumerate(words))
 
 
-def bird():
-    return dot(42, 48, 17, INK) + dot(42, 48, 14.5, SNAKE) + path("M30 50q-10-2-13 5 7 5 15 1z", LIGHT, INK, 2.5) + dot(48, 43, 5, WHITE) + dot(50, 43, 2.3, INK) + path("M55 48l11 3-11 4z", GOLD, INK, 2)
+def logo(name, x, y, width, pixels):
+    """One of our logos as it is, with its middle at x, y."""
+    im = Image.open(Path(__file__).parent / "source" / name).convert("RGBA")
+    im = im.crop(im.getbbox())
+    im = im.resize((pixels, round(im.height * pixels / im.width)), Image.LANCZOS)
+    kept = io.BytesIO()
+    im.save(kept, "PNG", optimize=True)
+    height = width * im.height / im.width
+    return f'<image x="{x - width / 2:g}" y="{y - height / 2:g}" width="{width}" height="{height:.2f}" xlink:href="data:image/png;base64,{base64.b64encode(kept.getvalue()).decode()}"/>'
+
+
+def world():
+    """Diamondback: a diamond built from its own triangular blocks, from grass down to lava."""
+    rows = [(17, (30, 50, 70)), (37, (10, 30, 50, 70, 90)), (55, (23.6, 41, 59, 76.4)), (73, (37.2, 50, 62.8)), (92, (50,))]
+    paint = [("#7ddc6a", "#57c254", "#8fe67b", "#49ad4b", "#6fd163", "#3f9d45"), ("#a9713f", "#8a5930", "#c08850", "#b9c3cb", "#98a4ae", "#7b4d28", "#a9713f"),
+             ("#8d99a4", "#ffb52e", "#ff7a2f", "#58c6ee", "#2f9fd6"), ("#ff5a36", "#ffc83d", "#2f9fd6", "#ff8b2e")]
+    out = path("M30 17h40l20 20L50 92 10 37z", INK, INK, 9)
+    for (y0, up), (y1, down), colours in zip(rows, rows[1:], paint, strict=False):
+        i = j = n = 0
+        while i < len(up) - 1 or j < len(down) - 1:
+            # The next block hangs from above or stands below, whichever keeps the row even
+            stands = i == len(up) - 1 or (j < len(down) - 1 and down[j + 1] + down[j] <= up[i + 1] + up[i])
+            points = f"M{up[i]} {y0}L{down[j]} {y1}L" + (f"{down[j + 1]} {y1}z" if stands else f"{up[i + 1]} {y0}z")
+            out += path(points, colours[n % len(colours)], INK, 1.1)
+            i, j, n = i + (not stands), j + stands, n + 1
+    return out
 
 
 def pipe(x, y, h):
@@ -67,6 +95,7 @@ def ship(x, y, turn, colour):
     return f'<g transform="translate({x} {y}) rotate({turn})">{path("M0-15L11 12 0 6-11 12z", colour, INK, 3)}{gem(0, 1, 4)}</g>'
 
 
+WAITING = ("diamondback",)  # not open to everyone yet: only a picture
 GAMES = {  # two colours of the tile, and the scene
     "snake": (("#1f8a4c", "#0d4a2a"), snake("M20 72h34V48H28V28h38", (72, 28, 1)) + dot(76, 66, 8.5, INK) + dot(76, 66, 6.5, RED) + path("M76 59q1-5 5-6", "none", LIGHT, 3)),
     "tetris": (("#5b3fd6", "#2f1f86"), "".join(block(x, y, c) for x, y, c in ((37, 16, "#c77dff"), (50, 16, "#c77dff"), (63, 16, "#c77dff"), (50, 29, "#c77dff"), (18, 56, GOLD), (31, 56, GOLD), (18, 69, GOLD), (31, 69, GOLD),
@@ -75,7 +104,7 @@ GAMES = {  # two colours of the tile, and the scene
              + text(28.5, 26, 14, "2", INK) + text(62, 26, 14, "0", INK) + text(28, 60, 14, "4") + text(62.5, 60, 14, "8")),
     "pong": (("#2456b8", "#122b66"), path("M50 14v72", "none", "#ffffff55", 3).replace("/>", ' stroke-dasharray="5 8"/>') + box(15, 24, 11, 34, INK, 5) + box(17, 26, 7, 30, SNAKE, 3) + box(74, 44, 11, 34, INK, 5) + box(76, 46, 7, 30, RED, 3) + path("M34 70l14-13", "none", "#ffffff77", 3) + gem(58, 46, 10)),
     "breakout": (("#c23b7e", "#6d1a49"), "".join(box(x + 14, y, 22, 10, INK, 3) + box(x + 15.5, y + 1.5, 19, 7, c, 2) for y, c in ((16, GOLD), (28, "#ff9f45"), (40, "#7fe3ff")) for x in (0, 25, 50) if (x, y) != (25, 40)) + dot(52, 57, 6, INK) + dot(52, 57, 4, WHITE) + snake("M30 80h34", (68, 80, 1), 9)),
-    "flappy": (("#37a8d8", "#1b6a97"), pipe(62, 1, 29) + pipe(62, 66, 33) + dot(22, 22, 6, "#ffffff55") + dot(30, 20, 8, "#ffffff55") + dot(39, 23, 6, "#ffffff55") + bird()),
+    "flappy": (("#37a8d8", "#1b6a97"), pipe(73, 4, 27) + pipe(73, 66, 30) + dot(22, 22, 6, "#ffffff55") + dot(30, 20, 8, "#ffffff55") + dot(39, 23, 6, "#ffffff55") + path("M5 44h7M3 53h8", "none", "#ffffffaa", 3) + logo("kenionek.png", 39, 50, 62, 380)),
     "invaders": (("#26265c", "#0f0f2e"), "".join(dot(x, y, 1.2, "#ffffffaa") for x, y in ((14, 50), (86, 20), (80, 60), (30, 62), (60, 12), (12, 14))) + invader(16, 20, "#8be8a0") + invader(40, 20, "#ff7bd5") + invader(64, 20, GOLD) + path("M50 66v-9M50 50v-3", "none", RED, 3.5) + path("M34 84v-7h10l6-7 6 7h10v7z", SNAKE, INK, 3)),
     "whack": (("#8a5a2b", "#4c2e12"), path("M20 78a30 10 0 0 0 60 0 30 10 0 0 0-60 0z", INK) + snake("M50 80V50", (50, 46, 1), 15) + path("M21 80q29 13 58 0-5 13-29 13t-29-13z", "#6b431d") + f'<g transform="rotate(-32 66 26)">{path("M66 26v30", "none", INK, 9)}{path("M66 26v30", "none", "#e6b877", 5)}{box(50, 12, 32, 18, INK, 5)}{box(52, 14, 28, 14, "#b9c4cc", 3)}</g>'),
     "memory": (("#1d9c93", "#0b524e"), card(18, 22, -9, "#3b5bdb", path("M26 41l6-8 6 8-6 8z", "#ffffff88")) + card(52, 34, 8, WHITE, gem(66, 53, 9))),
@@ -88,6 +117,7 @@ GAMES = {  # two colours of the tile, and the scene
     "polypong": (("#7a3fd0", "#3c1a78"), path("M50 14l31 23-12 37H31L19 37z", "#ffffff18", "#ffffff66", 3) + path("M38 23L50 14l12 9", "none", INK, 9) + path("M38 23L50 14l12 9", "none", SNAKE, 5) + path("M77 49l-6 18", "none", INK, 9) + path("M77 49l-6 18", "none", RED, 5) + path("M23 49l6 18", "none", INK, 9) + path("M23 49l6 18", "none", GOLD, 5) + gem(50, 46, 10)),
     "swarm": (("#146c74", "#07343a"), snake("M14 26q12 12 24 2", (42, 25, 1), 7, "#ff8fab") + snake("M88 80q-12-12-24-2", (60, 81, -1), 7, GOLD) + snake("M20 74q6-26 26-20t26-18", (76, 32, 1), 12) + "".join(dot(x, y, 2.8, c) for x, y, c in ((60, 18, RED), (86, 52, GEM), (16, 48, GOLD), (40, 84, GEM)))),
     "turf": (("#2d8f86", "#124b46"), "".join(box(14 + c * 18, 14 + r * 18, 17, 17, k, 3) for r, row in enumerate(("ggrr", "gggr", "ygbb", "yybb")) for c, i in enumerate(row) for k in ({"g": SNAKE, "r": RED, "y": GOLD, "b": "#5aa9ff"}[i],)) + snake("M22 40h26V58", (48, 62, 1), 8)),
+    "diamondback": (("#3a4a9f", "#141b45"), "".join(dot(x, y, 1.3, "#ffffffaa") for x, y in ((14, 16), (86, 18), (16, 70), (84, 66), (74, 84), (28, 86))) + world() + logo("mascot.png", 50, 45, 30, 260)),
     "arcade": (("#b8358f", "#5c1247"), ship(30, 34, 130, SNAKE) + ship(70, 66, -50, RED) + path("M43 45l5 4M52 53l5 4", "none", GOLD, 4) + dot(74, 24, 4, "#ffffff88") + dot(24, 76, 5, "#ffffff66")),
 }
 
@@ -99,13 +129,13 @@ def soft(svg):
 
 def main():
     known = json.loads((ROOT / "dsnakesos/control/games.json").read_text())
-    if set(known) != set(GAMES):
-        raise SystemExit(f"these differ from games.json: {set(known) ^ set(GAMES)}")
+    if set(known) != set(GAMES) - set(WAITING):
+        raise SystemExit(f"these differ from games.json: {set(known) ^ (set(GAMES) - set(WAITING))}")
     out = ROOT / "icons/hicolor/scalable/apps"
     out.mkdir(parents=True, exist_ok=True)
     for name, ((top, bottom), scene) in GAMES.items():
         (out / f"dsnakes-game-{name}.svg").write_text(
-            '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs>'
+            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100"><defs>'
             f'<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
             f'</defs><rect width="100" height="100" rx="22" fill="url(#a)"/>{soft(scene)}</svg>\n')
 
