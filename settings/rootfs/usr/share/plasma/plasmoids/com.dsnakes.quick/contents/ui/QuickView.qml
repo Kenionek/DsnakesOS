@@ -16,13 +16,13 @@ FocusScope {
     function veil(a) { return dark ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0.08, 0.03, a) }
     readonly property var net: now.network || ({})
     readonly property var tiles: [
-        net.wifi ? { id: "wifi", icon: net.wifi.on ? "network-wireless" : "network-wireless-disconnected", on: net.wifi.on, text: net.wifi.on ? net.wifi.name || words.t.none : words.t.off, more: "systemsettings kcm_networkmanagement" }
-                 : { id: "cable", icon: net.cable ? "network-wired" : "network-disconnect", on: !!net.cable, text: net.cable ? words.t.on : words.t.none, more: "systemsettings kcm_networkmanagement", fixed: true },
-        now.bluetooth ? { id: "bluetooth", icon: "network-bluetooth", on: now.bluetooth.on, text: now.bluetooth.name, more: "systemsettings kcm_bluetooth" } : null,
-        { id: "quiet", icon: "notifications-disabled", on: !!now.quiet }, { id: "game", icon: "dsnakes-gamemode", on: !!now.game },
-        { id: "night", icon: "redshift-status-on", on: !!now.night, more: "systemsettings kcm_nightlight" }, { id: "light", icon: "weather-clear", on: !!now.light },
-        now.saver === null || now.saver === undefined ? null : { id: "saver", icon: "battery-profile-powersave", on: now.saver },
-        now.microphone ? { id: "microphone", icon: now.microphone.muted ? "microphone-sensitivity-muted" : "audio-input-microphone", on: !now.microphone.muted } : null
+        net.wifi ? { id: "wifi", icon: net.wifi.on ? "dsnakes-sym-wifi" : "dsnakes-sym-wifi-off", on: net.wifi.on, text: net.wifi.on ? net.wifi.name || words.t.none : words.t.off, more: "systemsettings kcm_networkmanagement" }
+                 : { id: "cable", icon: net.cable ? "dsnakes-sym-cable" : "dsnakes-sym-cable-off", on: !!net.cable, text: net.cable ? words.t.on : words.t.none, more: "systemsettings kcm_networkmanagement", fixed: true },
+        now.bluetooth ? { id: "bluetooth", icon: "dsnakes-sym-bluetooth", on: now.bluetooth.on, text: now.bluetooth.name, more: "systemsettings kcm_bluetooth" } : null,
+        { id: "quiet", icon: "dsnakes-sym-quiet", on: !!now.quiet }, { id: "game", icon: "dsnakes-sym-game", on: !!now.game },
+        { id: "night", icon: "dsnakes-sym-night", on: !!now.night, more: "systemsettings kcm_nightlight" }, { id: "light", icon: "dsnakes-sym-light", on: !!now.light },
+        now.saver === null || now.saver === undefined ? null : { id: "saver", icon: "dsnakes-sym-saver", on: now.saver },
+        now.microphone ? { id: "microphone", icon: now.microphone.muted ? "dsnakes-sym-microphone-off" : "dsnakes-sym-microphone", on: !now.microphone.muted } : null
     ].filter(t => t)
     implicitWidth: 380
     implicitHeight: all.height + 36
@@ -90,7 +90,7 @@ FocusScope {
             Label { text: words.t.title; font { pixelSize: 17; weight: Font.DemiBold } }
             Row {
                 visible: !!view.now.battery; anchors.right: parent.right; spacing: 6
-                Picture { width: 20; height: 20; name: view.now.battery ? "battery-" + String(Math.round(view.now.battery.value / 10) * 10).padStart(3, "0") + (view.now.battery.charging ? "-charging" : "") : "" }
+                Picture { width: 20; height: 20; name: view.now.battery ? "dsnakes-sym-battery-" + (view.now.battery.charging ? "charging" : Math.round(view.now.battery.value / 25)) : "" }
                 Label { color: view.dim; text: view.now.battery ? view.now.battery.value + "%" + (view.now.battery.charging ? "  " + words.t.charging : "") : "" }
             }
         }
@@ -125,18 +125,50 @@ FocusScope {
         Slide {
             name: "volume"; label: words.t.sound; visible: !!view.now.volume
             value: view.now.volume ? view.now.volume.value : 0; muted: !!view.now.volume && view.now.volume.muted
-            picture: muted || shown === 0 ? "audio-volume-muted" : shown < 34 ? "audio-volume-low" : shown < 67 ? "audio-volume-medium" : "audio-volume-high"
+            picture: muted || shown === 0 ? "dsnakes-sym-volume-off" : shown < 34 ? "dsnakes-sym-volume-low" : shown < 67 ? "dsnakes-sym-volume-medium" : "dsnakes-sym-volume-high"
             onToggled: view.change("sound", muted ? "on" : "off"); onMoved: to => view.change("volume", String(to))
         }
         Slide {
             name: "brightness"; label: words.t.brightness; visible: typeof view.now.brightness === "number"
-            value: visible ? view.now.brightness : 0; picture: "brightness-high"
+            value: visible ? view.now.brightness : 0; picture: "dsnakes-sym-brightness"
             onToggled: view.open("systemsettings kcm_kscreen"); onMoved: to => view.change("brightness", String(to))
+        }
+        Rectangle {
+            readonly property var song: view.now.music || ({ title: "", artist: "", cover: "" })
+            id: player
+            objectName: "music"
+            visible: !!view.now.music
+            width: parent.width; height: 72; radius: 16; color: view.veil(0.075)
+            Rectangle {
+                x: 12; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48; radius: 10; color: Qt.alpha(view.accent, 0.3); clip: true
+                Picture { anchors.centerIn: parent; name: "dsnakes-sym-music"; width: 30; height: 30 }
+                Image { anchors.fill: parent; source: player.song.cover; asynchronous: true; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(96, 96); visible: status === Image.Ready }
+            }
+            Column {
+                anchors { left: parent.left; leftMargin: 72; right: buttons.left; rightMargin: 8; verticalCenter: parent.verticalCenter } spacing: 2
+                Label { width: parent.width; font.weight: Font.Medium; text: player.song.title }
+                Label { width: parent.width; color: view.dim; font.pixelSize: 12; text: player.song.artist; visible: text !== "" }
+            }
+            Row {
+                id: buttons
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } spacing: 4
+                Repeater {
+                    model: [["previous", "dsnakes-sym-previous"], ["play", player.song.playing ? "dsnakes-sym-pause" : "dsnakes-sym-play"], ["next", "dsnakes-sym-next"]]
+                    Press {
+                        required property var modelData
+                        objectName: "music-" + modelData[0]
+                        visible: modelData[0] === "play" || !!player.song[modelData[0]]
+                        label: modelData[0] === "play" && player.song.playing ? words.t.pause : words.t[modelData[0]]; width: 36; height: 36; radius: 18; lit: modelData[0] === "play"
+                        onClicked: view.change("music", modelData[0])
+                        Picture { anchors.centerIn: parent; name: parent.modelData[1]; width: 18; height: 18 }
+                    }
+                }
+            }
         }
         Row {
             spacing: 10
             Repeater {
-                model: [["screenshot", "spectacle", "spectacle -r"], ["text", "edit-select-text", "dsnakesos-text"], ["lock", "system-lock-screen", "loginctl lock-session"], ["settings", "configure", "dsnakesos-control"]]
+                model: [["screenshot", "dsnakes-sym-screenshot", "spectacle -r"], ["text", "dsnakes-sym-text", "dsnakesos-text"], ["lock", "dsnakes-sym-lock", "loginctl lock-session"], ["settings", "dsnakes-sym-settings", "dsnakesos-control"]]
                 Press {
                     required property var modelData
                     objectName: "do-" + modelData[0]

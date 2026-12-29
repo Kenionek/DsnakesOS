@@ -35,7 +35,7 @@ now = json.loads(quick("state").stdout)
 assert now["volume"] == {"value": 45, "muted": True} and now["microphone"] == {"value": 80, "muted": False}, now
 assert now["network"] == {"cable": False, "wifi": {"on": True, "name": "Home: 5G"}}, now["network"]
 assert now["battery"] == {"value": 83, "charging": False} and now["quiet"] and not now["game"] and not now["light"] and now["saver"] is False and now["night"] is False
-assert now["bluetooth"] is None and now["brightness"] is None, "what this PC doesn't have stays away"
+assert now["music"] is None and now["bluetooth"] is None and now["brightness"] is None, "what this PC doesn't have stays away"
 (tmp / "log").write_text("")
 for args, expected in ((("volume", "150"), "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1.00"), (("sound", "on"), "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0"),
                        (("wifi", "off"), "nmcli radio wifi off"), (("quiet", "off"), "kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until --delete "),
@@ -56,9 +56,10 @@ view = QQuickView()
 errors, changes, opened = [], [], []
 view.engine().warnings.connect(lambda w: errors.extend(x.toString() for x in w))
 icon = QQmlComponent(view.engine())
-icon.setData(b'import QtQuick\nRectangle { property var name: ""; radius: width / 3; color: "#9ab"; scale: 0.8 }', QUrl())
+icon.setData(f'import QtQuick\nImage {{ property var name: ""; source: name ? "{(ROOTFS / "usr/share/icons/hicolor/scalable/actions").as_uri()}/" + name + ".svg" : ""; sourceSize: Qt.size(44, 44) }}'.encode(), QUrl())  # a missing one is an error
 now["bluetooth"], now["brightness"] = {"on": False, "name": ""}, 60
 now["volume"]["muted"] = False
+now["music"] = {"title": "Diamond in the dark, the long version of the song", "artist": "Kenionek", "playing": True, "next": True, "previous": False, "cover": ""}
 view.setColor("#1a211d")
 view.setInitialProperties({"now": now, "icon": icon, "language": "en"})
 view.setSource(QUrl.fromLocalFile(str(ROOTFS / "usr/share/plasma/plasmoids/com.dsnakes.quick/contents/ui/QuickView.qml")))
@@ -97,15 +98,28 @@ click("tile-game", 0.3)
 click("slide-volume", 0.5)
 click("mute-volume")
 assert changes == [("wifi", "off"), ("game", "on"), ("volume", "50"), ("sound", "off")], changes
+click("music-play")
+click("music-next")
+assert changes[4:] == [("music", "play"), ("music", "next")], changes
+assert not next(find(root, "music-previous")).isVisible()
+del changes[4:]
 click("more-wifi")
 click("do-text")
 assert opened == ["systemsettings kcm_networkmanagement", "dsnakesos-text"] and len(changes) == 4, (opened, changes)
 if len(sys.argv) > 1:
     view.grabWindow().save(f"{sys.argv[1]}/quick.png")
 # A desktop PC: cable, no battery, no brightness
-root.setProperty("now", {**now, "network": {"cable": True, "wifi": None}, "battery": None, "brightness": None, "bluetooth": None, "microphone": None, "volume": None, "saver": None})
+root.setProperty("now", {**now, "network": {"cable": True, "wifi": None}, "battery": None, "brightness": None, "bluetooth": None, "microphone": None, "volume": None, "saver": None, "music": None})
 wait()
+assert not next(find(root, "music")).isVisible()
 assert next(find(root, "tile-cable"), None) and not next(find(root, "tile-wifi"), None)
+for part in ({"volume": {"value": v, "muted": False}} for v in (0, 20, 50, 90)):
+    root.setProperty("now", {**now, **part})
+    wait(30)
+for part in ({"battery": {"value": 5, "charging": False}}, {"battery": {"value": 50, "charging": True}}, {"microphone": {"value": 1, "muted": True}}, {"network": {"cable": False, "wifi": None}},
+             {"network": {"cable": False, "wifi": {"on": False, "name": ""}}}, {"music": {**now["music"], "playing": False, "previous": True}}):
+    root.setProperty("now", {**now, **part})
+    wait(30)
 root.setProperty("now", {})  # nothing known yet
 wait()
 for language in ("nl", "de", "fr", "es", "pl"):

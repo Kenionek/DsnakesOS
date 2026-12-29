@@ -172,12 +172,15 @@ def symbol(kind, top, bottom, size=1024):
 
 
 def wallpaper(folder, title, art, *look):
-    out = ROOT / "wallpapers" / folder / "contents/images"
-    out.mkdir(parents=True, exist_ok=True)
     wall = backdrop(3840, 2160, *look)
     if art:
         place(wall, art, 3840 * 0.5, 2160 * 0.44)
-    wall = wall.convert("RGB")
+    save_wall(folder, title, wall.convert("RGB"))
+
+
+def save_wall(folder, title, wall):
+    out = ROOT / "wallpapers" / folder / "contents/images"
+    out.mkdir(parents=True, exist_ok=True)
     wall.save(out / "3840x2160.jpg", quality=86, optimize=True)
     wall.resize((500, 281), Image.LANCZOS).save(out.parent / "screenshot.jpg", quality=88)
     (out.parent.parent / "metadata.json").write_text(json.dumps({"KPlugin": {
@@ -234,18 +237,60 @@ def os_logo():
     boot.save(ROOT / "dsnakesos/boot/start-menu.png", optimize=True)
 
 
+def more_walls():
+    """In the colour of each site. Six more, so the rows in Your look are full."""
+    for name, logo_name, ground, ribbons in (
+            ("News", "news", (17, 7, 8), ((92, 14, 20), (142, 24, 30), (204, 48, 50), (244, 116, 104), (255, 216, 206))),
+            ("Browse", "browse", (5, 12, 17), ((6, 58, 82), (8, 98, 128), (16, 158, 188), (92, 220, 238), (208, 250, 255))),
+            ("Search", "search", (11, 8, 22), ((46, 22, 112), (78, 42, 168), (128, 78, 232), (180, 146, 255), (232, 220, 255))),
+            ("Tools", "tools", (17, 11, 6), ((98, 44, 8), (150, 72, 14), (226, 118, 30), (255, 178, 92), (255, 232, 200))),
+            ("Music", "music", (18, 7, 15), ((98, 16, 66), (148, 28, 98), (216, 56, 146), (250, 130, 194), (255, 220, 240)))):
+        wallpaper(f"DsnakesOS-{name}", f"DSnakes {name}", network_logo(logo_name, 760), ground, ribbons)
+    scales()
+
+
+def network_logo(name, height):
+    im = Image.open(HERE / f"network-logos/logo-{name}.png").convert("RGBA")
+    return im.resize((round(im.width * height / im.height), height), Image.LANCZOS)
+
+
+def network_icon(name):
+    return Image.open(HERE / f"network-logos/icon-{name}.png").convert("RGBA")
+
+
+def scales():
+    """The skin of the snake, close by, with light falling across it."""
+    w, h, row, wide = 1920, 1080, 62, 104
+    y, x = np.mgrid[0:h, 0:w].astype("float32")
+    glow = np.exp(-(((x - w * .3) * .8 + (y - h * .25) * 1.3) / 620) ** 2) + .55 * np.exp(-(((x - w * .85) * .9 + (y - h * .8)) / 380) ** 2)
+    out = np.zeros((h, w, 3), "float32")
+    for n in range(h // row + 3, -3, -1):  # from below, so every row lies on the one under it
+        shift = wide / 2 if n % 2 else 0
+        cx = np.round((x - shift) / wide) * wide + shift
+        u, v = (x - cx) / (wide / 2), (y - n * row) / (row * 1.55)
+        inside = np.clip((1 - np.abs(u) ** 1.9 - np.clip(v, 0, None) ** 2.1) * 26, 0, 1) * (v > -.35)
+        light = (.30 + .70 * np.clip(v, 0, 1)) * (1 - .45 * np.abs(u))
+        rim = np.exp(-((1 - np.abs(u) ** 1.9 - np.clip(v, 0, None) ** 2.1) / .085) ** 2)
+        colour = np.array((8, 40, 22)) + light[..., None] * np.array((14, 92, 44)) * (.35 + glow[..., None]) + (rim * (.10 + .6 * glow))[..., None] * np.array((96, 214, 124))
+        out = out * (1 - inside[..., None]) + colour * inside[..., None]
+    shade = 1 - .5 * np.hypot((x - w / 2) / w, (y - h / 2) / h)[..., None] * 1.3
+    save_wall("DsnakesOS-Scales", "DSnakes Scales", Image.fromarray(np.clip(out * shade, 0, 255).astype("uint8")).resize((3840, 2160), Image.LANCZOS))
+
+
 def main():
+    if "--walls" in sys.argv:
+        return more_walls()
     if "--logo" in sys.argv:
         return os_logo()
     snake = tile("mascot.png", (0.24, 0.0, 0.81, 0.565))
     # Social and Games have their own logos; the other apps one clean symbol.
     icons = {"dsnakes": snake,
-             "dsnakes-social": logo("logo-social.png", 512),
-             "dsnakes-games": logo("mascot.png", 900),
-             "dsnakes-news": symbol("news", (64, 156, 255), (38, 116, 224)),
-             "dsnakes-search": symbol("search", (52, 199, 123), (24, 158, 92)),
-             "dsnakes-tools": symbol("tools", (142, 150, 160), (100, 108, 120)),
-             "dsnakes-music": symbol("music", (255, 107, 129), (232, 66, 98)),
+             "dsnakes-social": network_icon("social"),
+             "dsnakes-games": network_icon("games"),
+             "dsnakes-news": symbol("news", (240, 74, 72), (196, 38, 42)),
+             "dsnakes-search": symbol("search", (156, 98, 250), (112, 56, 214)),
+             "dsnakes-tools": symbol("tools", (250, 146, 48), (218, 100, 16)),
+             "dsnakes-music": symbol("music", (242, 84, 168), (200, 38, 126)),
              "dsnakes-windows": symbol("window", (45, 191, 214), (20, 140, 186)),
              "dsnakes-settings": symbol("settings", (110, 122, 138), (70, 80, 95)),
              "dsnakes-help": symbol("help", (255, 179, 64), (240, 138, 36)),
@@ -279,11 +324,12 @@ def main():
     for name, folder, title in (("neon", "DsnakesOS-Neon", "DSnakes Neon"), ("ocean", "DsnakesOS-Ocean", "DSnakes Ocean"),
                                 ("ice", "DsnakesOS-Diamond", "DSnakes Diamond"), ("light", "DsnakesOS-Light", "DSnakes Light")):
         wallpaper(folder, title, None, *RIBBONS[name])
+    more_walls()
 
     # Account pictures: the default one, and a few to pick in System Settings
     avatars = ROOT / "plasma/avatars"
     avatars.mkdir(parents=True, exist_ok=True)
-    for name, art in {"DSnakes": snake, "DSnakes Social": icons["dsnakes-social"], "DSnakes Gamer": icons["dsnakes-games"]}.items():
+    for name, art in {"DSnakes": snake, "DSnakes Social": logo("logo-social.png", 512), "DSnakes Gamer": logo("mascot.png", 900)}.items():
         if art is snake:
             pic = Image.new("RGBA", snake.size, DARK + (255,))
             pic.alpha_composite(snake)

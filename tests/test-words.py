@@ -70,11 +70,13 @@ def same():
 
 # The real Settings window, with the translator that ui.show() installs
 found = []
+expected = ["Systeem", "Beeldscherm", "Nachtlicht"] if "SHOW" not in os.environ else []
 
 
 class Engine(ui.QQmlApplicationEngine):
     def __init__(self):
         super().__init__()
+        self.tries = 0
         ui.QTimer.singleShot(500, self.read)
 
     def read(self):
@@ -89,17 +91,23 @@ class Engine(ui.QQmlApplicationEngine):
             self.window = self.rootObjects()[0]
             self.top = self.window.contentItem()
             texts(self.top)
+            self.tries += 1
+            if "SHOW" not in os.environ and set(expected) - set(found) and self.tries < 20:  # a busy computer needs longer
+                found.clear()
+                ui.QTimer.singleShot(400, self.read)
+                return
             if len(sys.argv) > 1:
                 self.window.grabWindow().save(sys.argv[1])
-        finally:
+        except BaseException:
             ui.QGuiApplication.instance().quit()
+            raise
+        ui.QGuiApplication.instance().quit()
 
 
 os.environ["LANGUAGE"] = os.environ["LC_ALL"] = os.environ["LANG"] = os.environ.get("SHOW", "nl_NL.UTF-8")
 from PySide6.QtCore import QTimer  # noqa: E402
 ui.QTimer, ui.QQmlApplicationEngine = QTimer, Engine
 ui.show("test", "Control.qml", "dsnakes", lambda: ui.Backend(ui.load("pages.json")), page="system", find="")
-expected = ["Systeem", "Beeldscherm", "Nachtlicht"] if "SHOW" not in os.environ else []
 assert "same" in found, "the windows and Python translate differently"
 assert not set(expected) - set(found), found[:40]
 print("translations OK:", ", ".join(f"{n} {len(w)}" for n, w in languages.items()))

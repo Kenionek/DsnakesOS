@@ -4,7 +4,7 @@ Comment=Folders and apps of DsnakesOS
 Inherits=breeze-dark,hicolor
 FollowsColorScheme=true
 Example=folder
-Directories=places/scalable,apps/scalable
+Directories=places/scalable,apps/scalable,status/scalable
 
 [places/scalable]
 Size=64
@@ -19,3 +19,10 @@ MinSize=16
 MaxSize=512
 Type=Scalable
 Context=Applications
+
+[status/scalable]
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Status

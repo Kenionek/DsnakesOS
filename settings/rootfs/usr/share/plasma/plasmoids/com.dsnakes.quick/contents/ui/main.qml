@@ -8,7 +8,7 @@ import org.kde.plasma.workspace.dbus as DBus
 // Connects QuickView to this PC, through the small helper dsnakesos-quick.
 PlasmoidItem {
     id: root
-    Plasmoid.icon: "configure"
+    Plasmoid.icon: "dsnakes-sym-settings"
     toolTipMainText: texts.t.title
     toolTipSubText: "Win+A"
     hideOnWindowDeactivate: true
@@ -41,7 +41,9 @@ PlasmoidItem {
         Kirigami.Icon {
             anchors.centerIn: parent
             width: Kirigami.Units.iconSizes.smallMedium; height: width
-            source: "configure"
+            source: "dsnakes-sym-settings"
+            isMask: true
+            color: Kirigami.Theme.textColor
             active: parent.containsMouse
         }
     }
@@ -50,7 +52,7 @@ PlasmoidItem {
         dark: Kirigami.Theme.backgroundColor.hslLightness < 0.5
         accent: Kirigami.Theme.highlightColor
         now: root.now
-        icon: Component { Kirigami.Icon { property var name; source: name } }
+        icon: Component { Kirigami.Icon { property var name; source: name; isMask: true; color: Kirigami.Theme.textColor } }
         Layout.minimumWidth: 380
         Layout.maximumWidth: 380
         Layout.preferredWidth: 380

@@ -56,11 +56,11 @@ def main():
     for theme, parent, title in ((main_theme, "breeze-dark", "DSnakes"), (ROOT / "icons/dsnakes-light", "breeze", "DSnakes Light")):
         theme.mkdir(parents=True, exist_ok=True)
         head = f"[Icon Theme]\nName={title}\nComment=Folders and apps of DsnakesOS\nInherits={parent},hicolor\nFollowsColorScheme=true\nExample=folder\n"
-        folders = "Directories=places/scalable,apps/scalable\n" + "".join(
-            f"\n[{part}/scalable]\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable\nContext={context}\n" for part, context in (("places", "Places"), ("apps", "Applications")))
+        folders = "Directories=places/scalable,apps/scalable,status/scalable\n" + "".join(
+            f"\n[{part}/scalable]\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable\nContext={context}\n" for part, context in (("places", "Places"), ("apps", "Applications"), ("status", "Status")))
         (theme / "index.theme").write_text(head + folders)
         if theme != main_theme:  # the same drawings
-            for part in ("places", "apps"):
+            for part in ("places", "apps", "status"):
                 (theme / part).unlink(missing_ok=True)
                 (theme / part).symlink_to(f"../dsnakes/{part}")
     drawn = {}

@@ -72,6 +72,30 @@
   {
    "value": "DsnakesOS-Light",
    "name": "Light"
+  },
+  {
+   "value": "DsnakesOS-News",
+   "name": "News"
+  },
+  {
+   "value": "DsnakesOS-Browse",
+   "name": "Browse"
+  },
+  {
+   "value": "DsnakesOS-Search",
+   "name": "Search"
+  },
+  {
+   "value": "DsnakesOS-Tools",
+   "name": "Tools"
+  },
+  {
+   "value": "DsnakesOS-Music",
+   "name": "Music"
+  },
+  {
+   "value": "DsnakesOS-Scales",
+   "name": "Scales"
   }
  ],
  "accent": [
@@ -146,6 +170,16 @@
   {
    "value": "off",
    "name": "Hide"
+  }
+ ],
+ "lock": [
+  {
+   "value": "moving",
+   "name": "Moving"
+  },
+  {
+   "value": "still",
+   "name": "Still"
   }
  ]
 }

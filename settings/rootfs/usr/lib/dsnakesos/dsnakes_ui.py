@@ -238,7 +238,7 @@ class Backend(QObject):
     greets = Property(bool, _greets, _set_greets, notify=greetChanged)
 
     # What you look at now, as dsnakesos-look remembers it. Fresh PCs have no file yet
-    WORN = {"theme": "dsnakes", "live": "off", "taskbar": "center", "size": "normal", "today": "on", "quick": "on"}
+    WORN = {"theme": "dsnakes", "live": "off", "lock": "still", "taskbar": "center", "size": "normal", "today": "on", "quick": "on"}
     PICTURE = {"dsnakes": "DsnakesOS", "gaming": "DsnakesOS-Neon", "social": "DsnakesOS-Ocean", "network": "DsnakesOS-Diamond", "light": "DsnakesOS-Light"}
 
     def _read_worn(self):

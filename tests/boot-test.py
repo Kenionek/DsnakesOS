@@ -330,9 +330,20 @@ try:
     shot("19-files")
     keys("alt", "f4")
     time.sleep(2)
+    command("dsnakesos-look wallpaper DsnakesOS-Scales")
+    time.sleep(5)
+    keys("meta_l", "d")
+    time.sleep(3)
+    shot("19-scales")
+    keys("meta_l", "d")
+    time.sleep(2)
+    command("dsnakesos-look lock moving")
+    time.sleep(3)
     keys("meta_l", "l")  # last: nothing here has to get past it
     time.sleep(8)
     shot("19-lock-screen")
+    time.sleep(4)
+    shot("19-lock-screen-later")
     if vm.poll() is not None:
         sys.exit("the virtual machine stopped by itself")
 finally:

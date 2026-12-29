@@ -83,6 +83,41 @@ def battery():
     return None
 
 
+def players(bus):
+    """Every app that plays something, the one you hear first."""
+    import dbus
+    found = []
+    for name in sorted(str(n) for n in bus.list_names() if str(n).startswith("org.mpris.MediaPlayer2.")):
+        try:
+            face = dbus.Interface(bus.get_object(name, "/org/mpris/MediaPlayer2", introspect=False), "org.freedesktop.DBus.Properties")
+            now = face.GetAll("org.mpris.MediaPlayer2.Player", timeout=1)
+        except dbus.DBusException:  # an app that hangs must not keep the panel waiting
+            continue
+        meta = now.get("Metadata", {})
+        title = str(meta.get("xesam:title", "")).strip()
+        if title and now.get("PlaybackStatus") in ("Playing", "Paused"):
+            cover = str(meta.get("mpris:artUrl", ""))
+            found.append({"name": name, "title": title[:200], "artist": ", ".join(str(a) for a in meta.get("xesam:artist", []))[:200],
+                          "playing": now["PlaybackStatus"] == "Playing", "next": bool(now.get("CanGoNext")), "previous": bool(now.get("CanGoPrevious")),
+                          "cover": cover if cover.startswith("file:///") else ""})  # nothing is loaded from the internet here
+    return sorted(found, key=lambda p: not p["playing"])
+
+
+def music():
+    import dbus
+    return next(iter(players(dbus.SessionBus())), None)
+
+
+def play(what):
+    import dbus
+    bus = dbus.SessionBus()
+    first = next(iter(players(bus)), None)
+    if first:
+        dbus.Interface(bus.get_object(first["name"], "/org/mpris/MediaPlayer2", introspect=False), "org.mpris.MediaPlayer2.Player").get_dbus_method(
+            {"play": "PlayPause", "next": "Next", "previous": "Previous"}[what])(timeout=2)
+    return bool(first)
+
+
 def setting(file, group, key):
     return (run("kreadconfig6", "--file", file, "--group", group, "--key", key) or "").strip()
 
@@ -94,7 +129,7 @@ def saver():
 
 def state():
     parts = {"volume": lambda: loudness("@DEFAULT_AUDIO_SINK@"), "microphone": lambda: loudness("@DEFAULT_AUDIO_SOURCE@"), "network": network, "bluetooth": bluetooth,
-             "brightness": brightness, "battery": battery, "night": lambda: setting("kwinrc", "NightColor", "Active") == "true",
+             "brightness": brightness, "battery": battery, "music": music, "night": lambda: setting("kwinrc", "NightColor", "Active") == "true",
              "quiet": lambda: setting("plasmanotifyrc", "DoNotDisturb", "Until") == NEVER,
              "game": lambda: subprocess.run(["systemctl", "--user", "--quiet", "is-active", "dsnakesos-gamemode.service"], check=False, timeout=3).returncode == 0,
              "light": lambda: setting("kdeglobals", "General", "ColorScheme") == "DsnakesOSLight", "saver": saver}
@@ -140,6 +175,8 @@ def change(name, value):
             return True
         where = "@DEFAULT_AUDIO_SINK@" if name == "volume" else "@DEFAULT_AUDIO_SOURCE@"
         return run("wpctl", "set-volume", where, f"{part / 100:.2f}") is not None
+    if name == "music":
+        return play(value)
     if value not in ("on", "off"):
         raise ValueError(value)
     on = value == "on"

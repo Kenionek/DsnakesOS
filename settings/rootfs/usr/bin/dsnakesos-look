@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Changes the look of the running desktop.
-#   dsnakesos-look theme dsnakes|gaming|social|network|light | live on|off
+#   dsnakesos-look theme dsnakes|gaming|social|network|light | live on|off | lock moving|still
 #   dsnakesos-look accent '#4caf50' | wallpaper DsnakesOS-Gaming
 #   dsnakesos-look taskbar left|center | size small|normal|large | today on|off | quick on|off
 set -euo pipefail
@@ -10,12 +10,20 @@ moving="${XDG_CONFIG_HOME:-$HOME/.config}/dsnakesos/moving-wallpaper"
 move() { # green|neon|ocean|ice|light
     plasma "desktops().forEach(d => { d.wallpaperPlugin = 'com.dsnakes.live'; d.currentConfigGroup = ['Wallpaper', 'com.dsnakes.live', 'General']; d.writeConfig('Colours', '$1'); d.reloadConfig(); })"
 }
+locker="${XDG_CONFIG_HOME:-$HOME/.config}/dsnakesos/moving-lock"
+lock() { # ribbons picture: the lock screen wears the same
+    greeter() { kwriteconfig6 --file kscreenlockerrc --group Greeter "$@"; }
+    greeter --group Wallpaper --group com.dsnakes.live --group General --key Colours "$1"
+    greeter --group Wallpaper --group org.kde.image --group General --key Image "file:///usr/share/wallpapers/$2"
+    if [ -e "$locker" ]; then greeter --key WallpaperPlugin com.dsnakes.live; else greeter --key WallpaperPlugin org.kde.image; fi
+}
 still() { plasma-apply-wallpaperimage "/usr/share/wallpapers/$1"; }
 theme() { # global theme, ribbons, wallpaper
     # An accent colour picked earlier would tint the new theme
     kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete ''
     plasma-apply-lookandfeel --apply "$1"
     if [ -e "$moving" ]; then move "$2"; else still "$3"; fi
+    lock "$2" "$3"
 }
 now() { # what belongs to the colours in use: ribbons wallpaper
     case "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" in
@@ -38,13 +46,18 @@ case "${1:-} ${2:-}" in
     "live off")
         rm -f "$moving"
         read -r _ picture < <(now); still "$picture" ;;
+    "lock moving"|"lock still")
+        mkdir -p "$(dirname "$locker")"
+        if [ "$2" = moving ]; then : > "$locker"; else rm -f "$locker"; fi
+        read -r ribbons picture < <(now); lock "$ribbons" "$picture" ;;
     accent\ \#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F])
         plasma-apply-colorscheme --accent-color "$2" ;;
     wallpaper\ *)
         [[ "$2" =~ ^[A-Za-z0-9-]+$ ]] || usage
         [ -d "/usr/share/wallpapers/$2" ] || usage
         rm -f "$moving"
-        still "$2" ;;
+        still "$2"
+        read -r ribbons _ < <(now); lock "$ribbons" "$2" ;;
     "taskbar left"|"taskbar center")
         # The spacer before Start pushes it to the middle. Give it no width to go left.
         grow=true; [ "$2" = left ] && grow=false

@@ -14,4 +14,8 @@ look accent '#ec4899'; look live on;      is '{"theme":"gaming","accent":"#ec489
 look live off; look taskbar left;         is '{"theme":"gaming","accent":"#ec4899","live":"off","taskbar":"left"}'
 if look theme nonsense 2>/dev/null; then echo "took a theme that does not exist"; exit 1; fi
 is '{"theme":"gaming","accent":"#ec4899","live":"off","taskbar":"left"}'
+printf '#!/bin/sh\necho "$*" >> %s/log\n' "$tmp" > "$tmp/kwriteconfig6"
+look lock moving; grep -q -- '--key WallpaperPlugin com.dsnakes.live' "$tmp/log"
+: > "$tmp/log"; look theme gaming; grep -q -- '--key Colours neon' "$tmp/log"; grep -q -- '--key WallpaperPlugin com.dsnakes.live' "$tmp/log"; grep -q 'wallpapers/DsnakesOS-Neon' "$tmp/log"
+: > "$tmp/log"; look lock still; grep -q -- '--key WallpaperPlugin org.kde.image' "$tmp/log"
 echo "look OK"

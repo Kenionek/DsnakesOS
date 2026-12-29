@@ -11,6 +11,10 @@ There is no public release yet.
 
 - Our own window frames and buttons for all five themes, and our own mouse pointers.
 - A DsnakesOS logo: at start-up, in the installer, in About and as a wallpaper.
+- Icons in our own style for the quick settings and the taskbar.
+- What is playing, with pause and next, in the quick settings.
+- The lock screen follows the theme, and can move.
+- Six more wallpapers, and icons in their own colour for Social and Games.
 - Our own folder icons in the colour of the theme, and icons for the terminal, app store, screenshots and calculator.
 - Quick settings by the clock (`Meta+A`): sound, network, Bluetooth, brightness, night light, Do not disturb, Game Mode and more.
 - Our own Task Manager (`Ctrl+Shift+Esc`): apps with all their programs together, graphs, and what starts with the PC.

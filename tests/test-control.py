@@ -93,6 +93,14 @@ def press(name):
     item = visible(win.contentItem(), name)
     assert item, f"no {name} on screen"
     middle = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+    if middle.y() > win.height() - 20:  # further down the page: scroll to it, like people do
+        page = item.parentItem()
+        while page and page.property("contentY") is None:
+            page = page.parentItem()
+        assert page, f"{name} is off the screen and nothing scrolls"
+        page.setProperty("contentY", min(page.property("contentHeight") - page.height(), page.property("contentY") + middle.y() - win.height() / 2))
+        wait()
+        middle = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
     click(round(middle.x()), round(middle.y()))
 
 

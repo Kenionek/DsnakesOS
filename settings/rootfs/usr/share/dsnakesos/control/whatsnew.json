@@ -24,6 +24,21 @@
     "Press Win+A for sound, network, brightness, Do not disturb and more."
    ],
    [
+    "dsnakes-sym-wifi",
+    "Icons in our own style",
+    "For Wi-Fi, sound, battery and more. Each one has the diamond of our logo in it."
+   ],
+   [
+    "dsnakes-music",
+    "Music by the clock",
+    "Press Win+A while something plays: the song, pause and next."
+   ],
+   [
+    "system-lock-screen",
+    "A lock screen that moves",
+    "Turn it on in Your look. It also follows your theme now."
+   ],
+   [
     "dsnakes-tasks",
     "Task Manager",
     "Press Ctrl+Shift+Esc to close an app that hangs, or choose what starts with the PC."
