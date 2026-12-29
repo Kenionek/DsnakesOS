@@ -281,10 +281,10 @@ ApplicationWindow {
                         Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: "#b8c4bd"; text: Look.tr("You get ready-made scenes and can change everything. Nobody sees it until you go live.") }
                         Flow {
                             anchors.horizontalCenter: parent.horizontalCenter; spacing: 10; width: Math.min(parent.width, 4 * 140)
-                            Repeater { model: [["gaming", Look.tr("Gaming"), "🎮"], ["talk", Look.tr("Chatting"), "💬"], ["learn", Look.tr("Explaining"), "🎓"], ["music", Look.tr("Music"), "🎵"]]
+                            Repeater { model: [["gaming", Look.tr("Gaming"), "game"], ["talk", Look.tr("Chatting"), "chat"], ["learn", Look.tr("Explaining"), "learn"], ["music", Look.tr("Music"), "music"]]
                                 delegate: Rectangle { required property var modelData; objectName: "begin-" + modelData[0]; width: 130; height: 92; radius: 18; color: startArea.containsMouse ? "#2c3a33" : "#1d2822"; border { width: activeFocus ? 2 : 1; color: activeFocus ? Look.accent : "#33443b" }
                                     activeFocusOnTab: true; Accessible.name: modelData[1]; Accessible.role: Accessible.Button; Keys.onReturnPressed: win.backend.begin(modelData[0])
-                                    Column { anchors.centerIn: parent; spacing: 6; Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData[2]; font.pixelSize: 30 } Txt { anchors.horizontalCenter: parent.horizontalCenter; color: "white"; text: modelData[1] } }
+                                    Column { anchors.centerIn: parent; spacing: 6; Sym { anchors.horizontalCenter: parent.horizontalCenter; name: modelData[2]; size: 32; ink: "#ffffff" } Txt { anchors.horizontalCenter: parent.horizontalCenter; color: "white"; text: modelData[1] } }
                                     MouseArea { id: startArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.backend.begin(parent.modelData[0]) } } }
                         }
                         Choice { objectName: "begin-screen"; anchors.horizontalCenter: parent.horizontalCenter; text: Look.tr("Only my screen"); color: "#1d2822"; onClicked: win.backend.addScreen() }
@@ -386,7 +386,7 @@ ApplicationWindow {
             Grid {
                 columns: 2; spacing: 8; width: parent.width
                 Repeater {
-                    model: [["screen", "🖥️"], ["camera", "📷"], ["picture", "🖼️"], ["text", "✏️"], ["backdrop", "🌄"], ["countdown", "⏳"], ["clock", "🕒"], ["chat", "💬"], ["poll", "📊"], ["goal", "🎯"]]
+                    model: [["screen", "cable"], ["camera", "camera"], ["picture", "wallpaper"], ["text", "text"], ["backdrop", "effects"], ["countdown", "countdown"], ["clock", "clock"], ["chat", "chat"], ["poll", "poll"], ["goal", "goal"]]
                     delegate: Rectangle {
                         id: addition
                         required property var modelData
@@ -401,7 +401,7 @@ ApplicationWindow {
                         width: (parent.width - 8) / 2; height: 74; radius: 16; color: addArea.containsMouse ? Look.hover : Look.card; border { width: activeFocus ? 2 : 0; color: Look.accent }
                         activeFocusOnTab: true; Accessible.name: win.names[modelData[0]]; Accessible.role: Accessible.Button; Keys.onReturnPressed: add()
                         Column { anchors.centerIn: parent; spacing: 5; width: parent.width - 12
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: addition.modelData[1]; font.pixelSize: 22 }
+                            Sym { anchors.horizontalCenter: parent.horizontalCenter; name: addition.modelData[1]; size: 24 }
                             Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; font.pixelSize: 13; text: win.names[addition.modelData[0]] } }
                         MouseArea { id: addArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: addition.add() }
                     }

@@ -25,8 +25,9 @@ Rectangle {
     Column { anchors.centerIn: parent; visible: media.error !== MediaPlayer.NoError; spacing: 14
         Txt { anchors.horizontalCenter: parent.horizontalCenter; color: "white"; text: Look.tr("This video can't be played here.") }
         Choice { anchors.horizontalCenter: parent.horizontalCenter; strong: true; text: Look.tr("Open in browser"); onClicked: all.win.backend.site("videos", all.item.token) } }
-    component Sign: Text { property string name; signal clicked; color: "white"; font.pixelSize: 24; width: 40; horizontalAlignment: Text.AlignHCenter; textFormat: Text.PlainText
-        Accessible.name: name; Accessible.role: Accessible.Button
+    component Sign: Text { id: sign; property string name; property string picture; signal clicked; color: "white"; font.pixelSize: 24; width: 40; horizontalAlignment: Text.AlignHCenter; textFormat: Text.PlainText
+        height: 32; Accessible.name: name; Accessible.role: Accessible.Button
+        Sym { anchors.centerIn: parent; name: sign.picture; size: 24; ink: "#ffffff" }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() } }
     Rectangle {
         width: parent.width; height: 76; visible: all.awake || media.playbackState !== MediaPlayer.PlayingState
@@ -50,14 +51,14 @@ Rectangle {
             handle: Rectangle { x: seek.visualPosition * (seek.width - 14); y: 2; width: 14; height: 14; radius: 7; color: "white" }
         }
         Row { x: 14; y: 46; spacing: 4
-            Sign { text: "⏮\uFE0E"; name: Look.tr("Previous"); onClicked: all.win.next(-1) }
-            Sign { text: media.playbackState === MediaPlayer.PlayingState ? "⏸\uFE0E" : "▶\uFE0E"; name: Look.tr("Play"); onClicked: all.toggle() }
-            Sign { text: "⏭\uFE0E"; name: Look.tr("Next"); onClicked: all.win.next(1) }
+            Sign { picture: "previous"; name: Look.tr("Previous"); onClicked: all.win.next(-1) }
+            Sign { picture: media.playbackState === MediaPlayer.PlayingState ? "pause" : "play"; name: Look.tr("Play"); onClicked: all.toggle() }
+            Sign { picture: "next"; name: Look.tr("Next"); onClicked: all.win.next(1) }
             Txt { height: 30; verticalAlignment: Text.AlignVCenter; color: "white"; font.pixelSize: 13; text: all.win ? all.win.clock(media.position / 1000) + " / " + all.win.clock(media.duration / 1000) : "" } }
         Row { anchors { right: parent.right; rightMargin: 20 } y: 46; spacing: 10
             Slider { id: loud; anchors.verticalCenter: parent.verticalCenter; width: 100; height: 18; from: 0; to: 1; value: 1; onMoved: sound.volume = value; Accessible.name: Look.tr("Volume")
                 background: Rectangle { y: 7; width: loud.width; height: 4; radius: 2; color: "#50ffffff"; Rectangle { width: loud.visualPosition * parent.width; height: 4; radius: 2; color: "white" } }
                 handle: Rectangle { x: loud.visualPosition * (loud.width - 12); y: 3; width: 12; height: 12; radius: 6; color: "white" } }
-            Sign { text: "⛶"; name: Look.tr("Whole screen"); onClicked: all.win.full = !all.win.full } }
+            Sign { picture: "screenshot"; name: Look.tr("Whole screen"); onClicked: all.win.full = !all.win.full } }
     }
 }

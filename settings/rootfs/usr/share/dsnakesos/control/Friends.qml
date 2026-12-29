@@ -154,7 +154,7 @@ ApplicationWindow {
                                 Accessible.name: Look.tr("Voice message"); Accessible.role: Accessible.Button
                                 Keys.onReturnPressed: clicked()
                                 Keys.onSpacePressed: clicked()
-                                Text { anchors.centerIn: parent; textFormat: Text.PlainText; color: bubble.ink; font.pixelSize: 15; text: said.speaking && voice.item.playing ? "⏸\uFE0E" : "▶\uFE0E" }
+                                Sym { anchors.centerIn: parent; ink: bubble.ink; size: 18; name: said.speaking && voice.item.playing ? "pause" : "play" }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: play.clicked() }
                             }
                             Slider {

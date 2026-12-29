@@ -25,7 +25,7 @@ ApplicationWindow {
     }
     component Round: Rectangle {
         id: round
-        property alias symbol: sign.text
+        property alias symbol: sign.name
         property string name
         property bool strong: false
         signal clicked
@@ -35,7 +35,7 @@ ApplicationWindow {
         border { width: activeFocus ? 2 : 0; color: Look.text }
         Accessible.name: name; Accessible.role: Accessible.Button
         Keys.onReturnPressed: clicked()
-        Text { id: sign; anchors.centerIn: parent; color: round.strong ? Look.onAccent : Look.text; font.pixelSize: round.strong ? 20 : 17; textFormat: Text.PlainText }
+        Sym { id: sign; anchors.centerIn: parent; ink: round.strong ? Look.onAccent : Look.text; size: round.strong ? 24 : 18 }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: round.clicked() }
     }
 
@@ -103,9 +103,9 @@ ApplicationWindow {
         Row {
             id: buttons
             anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: art.verticalCenter } spacing: 10
-            Round { symbol: "⏮\uFE0E"; name: Look.tr("Previous"); anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(-1) }
-            Round { objectName: "playpause"; strong: true; symbol: win.backend.playing ? "⏸\uFE0E" : "▶\uFE0E"; name: win.backend.playing ? Look.tr("Pause") : Look.tr("Play"); onClicked: win.backend.toggle() }
-            Round { symbol: "⏭\uFE0E"; name: Look.tr("Next"); anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(1) }
+            Round { symbol: "previous"; name: Look.tr("Previous"); anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(-1) }
+            Round { objectName: "playpause"; strong: true; symbol: win.backend.playing ? "pause" : "play"; name: win.backend.playing ? Look.tr("Pause") : Look.tr("Play"); onClicked: win.backend.toggle() }
+            Round { symbol: "next"; name: Look.tr("Next"); anchors.verticalCenter: parent.verticalCenter; onClicked: win.backend.step(1) }
         }
         Row {
             anchors { right: parent.right; rightMargin: 24; verticalCenter: art.verticalCenter } spacing: 12

@@ -16,7 +16,7 @@ import time
 
 import dsnakes_words
 from PySide6.QtCore import QObject, QSize, QUrl, Property, Signal, Slot
-from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtQml import QQmlApplicationEngine, QQmlNetworkAccessManagerFactory
 from PySide6.QtQuick import QQuickImageProvider
@@ -45,6 +45,15 @@ class Icons(QQuickImageProvider):
 
     def requestPixmap(self, name, size, requested):
         want = requested if requested.width() > 0 else QSize(48, 48)
+        if name.startswith("line/"):  # line/NAME/COLOUR
+            _, name, colour = name.split("/")
+            picture = QIcon.fromTheme(f"dsnakes-sym-{name}").pixmap(want)
+            if not picture.isNull():
+                painter = QPainter(picture)
+                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+                painter.fillRect(picture.rect(), QColor(f"#{colour}"))
+                painter.end()
+            return picture
         if name in SYMBOLS:
             name = f"dsnakes-sym-{SYMBOLS[name]}"
         return QIcon.fromTheme(name, QIcon.fromTheme("application-x-executable")).pixmap(want)
