@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from make_themes import ROOT
-from PIL import Image
+from PIL import Image, ImageDraw
 
 INK, SNAKE, LIGHT, GEM, GOLD, RED, WHITE = "#10231a", "#2fb457", "#8be8a0", "#bfeaf6", "#ffc83d", "#ff5a5f", "#f5faf7"
 
@@ -51,27 +51,47 @@ def logo(name, x, y, width, pixels):
     im = Image.open(Path(__file__).parent / "source" / name).convert("RGBA")
     im = im.crop(im.getbbox())
     im = im.resize((pixels, round(im.height * pixels / im.width)), Image.LANCZOS)
+    height = width * im.height / im.width
+    return embed(im, x - width / 2, y - height / 2, width, height)
+
+
+def embed(im, x, y, width, height):
     kept = io.BytesIO()
     im.save(kept, "PNG", optimize=True)
-    height = width * im.height / im.width
-    return f'<image x="{x - width / 2:g}" y="{y - height / 2:g}" width="{width}" height="{height:.2f}" xlink:href="data:image/png;base64,{base64.b64encode(kept.getvalue()).decode()}"/>'
+    return f'<image x="{x:g}" y="{y:g}" width="{width:g}" height="{height:.2f}" xlink:href="data:image/png;base64,{base64.b64encode(kept.getvalue()).decode()}"/>'
+
+
+# The game's own 16x16 blocks (js/diamondback/atlas.js), next to each other in this order
+BLOCKS = ("turf", "grass", "dirt", "stone", "copper", "iron", "gold", "diamond", "water", "lava", "obsidian", "crystal")
 
 
 def world():
-    """Diamondback: a diamond built from its own triangular blocks, from grass down to lava."""
+    """Diamondback: a diamond built from triangular pieces of the game's real blocks, from grass down to lava."""
     rows = [(17, (30, 50, 70)), (37, (10, 30, 50, 70, 90)), (55, (23.6, 41, 59, 76.4)), (73, (37.2, 50, 62.8)), (92, (50,))]
-    paint = [("#7ddc6a", "#57c254", "#8fe67b", "#49ad4b", "#6fd163", "#3f9d45"), ("#a9713f", "#8a5930", "#c08850", "#b9c3cb", "#98a4ae", "#7b4d28", "#a9713f"),
-             ("#8d99a4", "#ffb52e", "#ff7a2f", "#58c6ee", "#2f9fd6"), ("#ff5a36", "#ffc83d", "#2f9fd6", "#ff8b2e")]
-    out = path("M30 17h40l20 20L50 92 10 37z", INK, INK, 9)
-    for (y0, up), (y1, down), colours in zip(rows, rows[1:], paint, strict=False):
+    made = [("turf", "grass", "turf", "turf", "grass", "turf"), ("dirt", "stone", "dirt", "stone", "dirt", "copper", "dirt"),
+            ("water", "gold", "iron", "diamond", "water"), ("lava", "obsidian")]
+    scale, sheet = 8, Image.open(Path(__file__).parent / "source/diamondback-blocks.png").convert("RGB")
+    picture, lines = Image.new("RGBA", (80 * scale, 75 * scale)), ""
+    for (y0, up), (y1, down), names in zip(rows, rows[1:], made, strict=False):
+        # Each piece is cut out of a row of whole blocks
+        high = round((y1 - y0) * scale)
         i = j = n = 0
         while i < len(up) - 1 or j < len(down) - 1:
-            # The next block hangs from above or stands below, whichever keeps the row even
+            # The next piece hangs from above or stands below, whichever keeps the row even
             stands = i == len(up) - 1 or (j < len(down) - 1 and down[j + 1] + down[j] <= up[i + 1] + up[i])
-            points = f"M{up[i]} {y0}L{down[j]} {y1}L" + (f"{down[j + 1]} {y1}z" if stands else f"{up[i + 1]} {y0}z")
-            out += path(points, colours[n % len(colours)], INK, 1.1)
+            corners = [(up[i], y0), (down[j], y1), (down[j + 1], y1) if stands else (up[i + 1], y0)]
+            at = BLOCKS.index(names[n]) * 16
+            block = sheet.crop((at, 0, at + 16, 16)).resize((20 * scale, high), Image.NEAREST)
+            row = Image.new("RGBA", picture.size)
+            middle = round((sum(x for x, _ in corners) / 3 - 10) * scale)  # the middle of the block in the middle of the piece
+            for x in (-30, -10, 10):
+                row.paste(block, (middle + x * scale, round((y0 - 17) * scale)))
+            shape = Image.new("L", picture.size)
+            ImageDraw.Draw(shape).polygon([((x - 10) * scale, (y - 17) * scale) for x, y in corners], fill=255)
+            picture.paste(row, (0, 0), shape)
+            lines += path("M" + "L".join(f"{x} {y}" for x, y in corners) + "z", "none", INK, 1.1)
             i, j, n = i + (not stands), j + stands, n + 1
-    return out
+    return path("M30 17h40l20 20L50 92 10 37z", INK, INK, 9) + embed(picture.quantize(128), 10, 17, 80, 75) + lines
 
 
 def pipe(x, y, h):
