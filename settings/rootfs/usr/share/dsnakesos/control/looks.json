@@ -181,5 +181,15 @@
    "value": "still",
    "name": "Still"
   }
+ ],
+ "saver": [
+  {
+   "value": "on",
+   "name": "After 3 minutes"
+  },
+  {
+   "value": "off",
+   "name": "Never"
+  }
  ]
 }

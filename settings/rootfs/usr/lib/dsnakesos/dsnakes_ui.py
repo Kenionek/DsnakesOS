@@ -2,6 +2,7 @@
 and can only start what is written in those files."""
 import glob
 import getpass
+import contextlib
 import faulthandler
 import json
 import os
@@ -25,9 +26,17 @@ GREETED = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("
 LIVE = os.path.exists("/run/archiso") and "DSNAKESOS_SHOW_ALL" not in os.environ
 
 
+SYMBOLS = {}
+
+
 def speak(engine, language=None):
     """Gives a window its translations; Look.tr() in Look.qml uses them."""
     engine.rootContext().setContextProperty("translations", json.dumps(dsnakes_words.Dictionary([language] if language else None).words))
+
+
+# Our own drawings for the usual names. Apps, and our own programs, keep their icon in colour
+with contextlib.suppress(OSError, ValueError), open(os.path.join(HOME, "symbols.json"), encoding="utf-8") as _file:
+    SYMBOLS.update(json.load(_file))
 
 
 class Icons(QQuickImageProvider):
@@ -36,6 +45,8 @@ class Icons(QQuickImageProvider):
 
     def requestPixmap(self, name, size, requested):
         want = requested if requested.width() > 0 else QSize(48, 48)
+        if name in SYMBOLS:
+            name = f"dsnakes-sym-{SYMBOLS[name]}"
         return QIcon.fromTheme(name, QIcon.fromTheme("application-x-executable")).pixmap(want)
 
 
@@ -238,7 +249,7 @@ class Backend(QObject):
     greets = Property(bool, _greets, _set_greets, notify=greetChanged)
 
     # What you look at now, as dsnakesos-look remembers it. Fresh PCs have no file yet
-    WORN = {"theme": "dsnakes", "live": "off", "lock": "still", "taskbar": "center", "size": "normal", "today": "on", "quick": "on"}
+    WORN = {"theme": "dsnakes", "live": "off", "lock": "still", "saver": "off", "taskbar": "center", "size": "normal", "today": "on", "quick": "on"}
     PICTURE = {"dsnakes": "DsnakesOS", "gaming": "DsnakesOS-Neon", "social": "DsnakesOS-Ocean", "network": "DsnakesOS-Diamond", "light": "DsnakesOS-Light"}
 
     def _read_worn(self):

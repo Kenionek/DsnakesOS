@@ -1,0 +1,76 @@
+#!/usr/bin/python3
+"""The DSnakes screensaver: the ribbons of your theme, the clock and the snake.
+KDE starts it when nobody touches the PC, and not during a video or in Game
+Mode. Nothing runs in between.
+   dsnakesos-saver            show it now; a key or the mouse closes it
+   dsnakesos-saver on|off     by itself after 3 minutes, or never"""
+import json
+import os
+import subprocess
+import sys
+
+DATA = os.environ.get("DSNAKESOS_CONTROL", "/usr/share/dsnakesos/control")
+RIBBONS = os.environ.get("DSNAKESOS_RIBBONS", "/usr/share/plasma/wallpapers/com.dsnakes.live/contents/ui")
+CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "dsnakesos")
+COLOURS = {"dsnakes": "green", "gaming": "neon", "social": "ocean", "network": "ice", "light": "green"}  # never a bright screen at night
+AFTER = 180  # the screen locks after 5 minutes
+
+
+def switch(on):
+    for profile in ("AC", "Battery"):  # not when the battery is low
+        for key, value in (("IdleTimeoutCommand", "dsnakesos-saver"), ("RunScriptIdleTimeoutSec", str(AFTER))):
+            subprocess.run(["kwriteconfig6", "--file", "powerdevilrc", "--group", profile, "--group", "RunScript", "--key", key,
+                            *([value] if on else ["--delete", ""])], check=True)
+    for call in ("reparseConfiguration", "refreshStatus"):
+        subprocess.run(["busctl", "--user", "--quiet", "call", "org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement", "org.kde.Solid.PowerManagement", call], check=False)
+
+
+def colours():
+    try:
+        with open(os.path.join(CONFIG, "look.json"), encoding="utf-8") as f:
+            return COLOURS.get(json.load(f).get("theme"), "green")
+    except (OSError, ValueError, AttributeError):
+        return "green"
+
+
+def show():
+    import fcntl
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "dsnakesos-saver.lock"), "w", encoding="utf-8")  # noqa: SIM115
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return 0  # it is on the screen already
+    from PySide6.QtCore import QObject, QUrl, Slot
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlApplicationEngine
+
+    class Backend(QObject):
+        @Slot(bool)
+        def locked(self, on):  # the lock screen is in front now
+            if on:
+                app.quit()
+    app = QGuiApplication(sys.argv[:1])
+    app.setDesktopFileName("com.dsnakes.os.saver")
+    backend = Backend()
+    try:
+        from PySide6.QtCore import SLOT
+        from PySide6.QtDBus import QDBusConnection
+        QDBusConnection.sessionBus().connect("org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver", "ActiveChanged", backend, SLOT("locked(bool)"))
+    except ImportError:
+        pass
+    engine = QQmlApplicationEngine()
+    engine.addImportPath(DATA)
+    engine.rootContext().setContextProperty("colours", colours())
+    engine.rootContext().setContextProperty("ribbons", QUrl.fromLocalFile(os.path.join(RIBBONS, "Ribbons.qml")))
+    engine.load(QUrl.fromLocalFile(os.path.join(DATA, "Saver.qml")))
+    return app.exec() if engine.rootObjects() else 1
+
+
+if __name__ == "__main__":
+    want = sys.argv[1:]
+    if want in (["on"], ["off"]):
+        switch(want == ["on"])
+    elif want:
+        sys.exit(__doc__)
+    else:
+        sys.exit(show())

@@ -337,6 +337,11 @@ try:
     shot("19-scales")
     keys("meta_l", "d")
     time.sleep(2)
+    command("dsnakesos-saver")
+    time.sleep(8)
+    shot("19-screensaver")
+    keys("esc")
+    time.sleep(2)
     command("dsnakesos-look lock moving")
     time.sleep(3)
     keys("meta_l", "l")  # last: nothing here has to get past it

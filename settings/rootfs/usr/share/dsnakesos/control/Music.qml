@@ -19,7 +19,7 @@ ApplicationWindow {
     component Cover: Rectangle {
         property string address
         radius: 10; clip: true
-        gradient: Gradient { GradientStop { position: 0; color: "#ff6b81" } GradientStop { position: 1; color: "#e84262" } }
+        gradient: Gradient { GradientStop { position: 0; color: "#f254a8" } GradientStop { position: 1; color: "#c8267e" } }
         Image { anchors.centerIn: parent; width: parent.width * 0.62; height: width; mipmap: true; source: "image://icon/dsnakes-music"; sourceSize: Qt.size(128, 128) }
         Image { anchors.fill: parent; source: parent.address; asynchronous: true; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(160, 160) }
     }

@@ -358,6 +358,14 @@
     "words": "password"
    },
    {
+    "title": "Screensaver",
+    "icon": "dsnakes-sym-effects",
+    "text": "Have a look at it. Turn it on in Quick look switcher",
+    "run": [
+     "dsnakesos-saver"
+    ]
+   },
+   {
     "title": "Back to the DSnakes look",
     "text": "Restores the DSnakes taskbar, colours and Start menu. Your files stay; widgets you added are removed",
     "icon": "edit-undo",

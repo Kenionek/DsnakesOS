@@ -18,4 +18,7 @@ printf '#!/bin/sh\necho "$*" >> %s/log\n' "$tmp" > "$tmp/kwriteconfig6"
 look lock moving; grep -q -- '--key WallpaperPlugin com.dsnakes.live' "$tmp/log"
 : > "$tmp/log"; look theme gaming; grep -q -- '--key Colours neon' "$tmp/log"; grep -q -- '--key WallpaperPlugin com.dsnakes.live' "$tmp/log"; grep -q 'wallpapers/DsnakesOS-Neon' "$tmp/log"
 : > "$tmp/log"; look lock still; grep -q -- '--key WallpaperPlugin org.kde.image' "$tmp/log"
+cp settings/rootfs/usr/bin/dsnakesos-saver "$tmp/"; sed -i '1s|.*|#!/usr/bin/env python3|' "$tmp/dsnakesos-saver"
+: > "$tmp/log"; look saver on; [ "$(grep -c -- 'powerdevilrc .*--key IdleTimeoutCommand dsnakesos-saver' "$tmp/log")" = 2 ]
+: > "$tmp/log"; look saver off; [ "$(grep -c -- '--key IdleTimeoutCommand --delete' "$tmp/log")" = 2 ]
 echo "look OK"

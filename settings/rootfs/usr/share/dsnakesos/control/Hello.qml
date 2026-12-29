@@ -218,6 +218,8 @@ ApplicationWindow {
             Options { kind: "live" }
             Part { text: Look.tr("Lock screen") }
             Options { kind: "lock" }
+            Part { text: Look.tr("Screensaver") }
+            Options { kind: "saver" }
             Part { text: Look.tr("Accent colour") }
             Row {
                 id: accents

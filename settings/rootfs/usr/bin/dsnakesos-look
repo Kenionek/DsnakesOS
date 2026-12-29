@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Changes the look of the running desktop.
-#   dsnakesos-look theme dsnakes|gaming|social|network|light | live on|off | lock moving|still
+#   dsnakesos-look theme dsnakes|gaming|social|network|light | live on|off | lock moving|still | saver on|off
 #   dsnakesos-look accent '#4caf50' | wallpaper DsnakesOS-Gaming
 #   dsnakesos-look taskbar left|center | size small|normal|large | today on|off | quick on|off
 set -euo pipefail
@@ -46,6 +46,7 @@ case "${1:-} ${2:-}" in
     "live off")
         rm -f "$moving"
         read -r _ picture < <(now); still "$picture" ;;
+    "saver on"|"saver off") dsnakesos-saver "$2" ;;
     "lock moving"|"lock still")
         mkdir -p "$(dirname "$locker")"
         if [ "$2" = moving ]; then : > "$locker"; else rm -f "$locker"; fi
