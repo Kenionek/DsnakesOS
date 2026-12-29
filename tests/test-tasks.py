@@ -199,6 +199,17 @@ win.findChild(object, "ask").close()
 wait(200)
 win.setProperty("page", "performance")
 shot(win, "tasks-performance")
+graphs = win.findChild(QQuickItem, "graphs")
+backend.rest(True)
+for gpu in (37, -1):  # without one, the network graph is as wide as the page
+    backend._now = {**backend._now, "gpu": gpu}
+    backend.changed.emit()
+    wait(100)
+    shown = [g for g in graphs.childItems() if g.isVisible() and g.width()]
+    assert len(shown) == (4 if gpu > 0 else 3), len(shown)
+    assert all(g.x() + g.width() <= graphs.width() + 1 for g in shown), "a graph sticks out of the page"
+shot(win, "tasks-performance-2")
+backend.rest(False)
 win.setProperty("page", "startup")
 wait(100)
 backend.setStartup("steam.desktop", True)

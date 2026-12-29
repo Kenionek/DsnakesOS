@@ -10,6 +10,7 @@ There is no public release yet.
 ## Unreleased (0.2.0)
 
 - Our own window frames and buttons for all five themes, and our own mouse pointers.
+- A DsnakesOS logo: at start-up, in the installer, in About and as a wallpaper.
 - Our own folder icons in the colour of the theme, and icons for the terminal, app store, screenshots and calculator.
 - Quick settings by the clock (`Meta+A`): sound, network, Bluetooth, brightness, night light, Do not disturb, Game Mode and more.
 - Our own Task Manager (`Ctrl+Shift+Esc`): apps with all their programs together, graphs, and what starts with the PC.

@@ -129,8 +129,9 @@ ApplicationWindow {
                 value: Math.round(win.now.cpu || 0) + "%" + (win.now.heat ? "  ·  " + Math.round(win.now.heat) + " °C" : "")
                 details: [win.backend.cpuName, Look.tr(win.backend.cores + " threads"), Look.tr("on for") + " " + (speed.hours >= 24 ? Look.tr(Math.floor(speed.hours / 24) + " days") : speed.hours + ":" + String(Math.floor((win.now.uptime || 0) % 3600 / 60)).padStart(2, "0"))].filter(t => t).join("  ·  ")
             }
-            Grid {
-                y: speed.tall + 14; columns: 2; spacing: 14
+            Flow {  // not a Grid: there the wide one pushes its neighbours away
+                objectName: "graphs"
+                y: speed.tall + 14; width: parent.width; spacing: 14
                 Graph { width: speed.half; height: speed.low; most: 100; title: Look.tr("Memory"); points: win.backend.history.memory; value: win.amount(win.now.memory || 0) + " / " + win.amount(win.now.memoryTotal || 0); details: win.now.swap ? Look.tr("Moved to swap:") + " " + win.amount(win.now.swap) : "" }
                 Graph { width: speed.half; height: speed.low; title: Look.tr("Disk"); points: win.backend.history.disk; value: win.amount((win.now.disk || [0, 0])[0] + (win.now.disk || [0, 0])[1]) + "/s"; details: Look.tr("Reading") + " " + win.amount((win.now.disk || [0])[0]) + "/s  ·  " + Look.tr("Writing") + " " + win.amount((win.now.disk || [0, 0])[1]) + "/s" }
                 Graph { width: speed.gpu ? speed.half : speed.width; height: speed.low; title: Look.tr("Internet and network"); points: win.backend.history.net; value: win.amount((win.now.net || [0, 0])[0] + (win.now.net || [0, 0])[1]) + "/s"; details: "↓ " + win.amount((win.now.net || [0])[0]) + "/s  ·  ↑ " + win.amount((win.now.net || [0, 0])[1]) + "/s" }

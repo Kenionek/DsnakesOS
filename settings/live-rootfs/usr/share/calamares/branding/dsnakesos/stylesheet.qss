@@ -15,8 +15,8 @@ QRadioButton { spacing: 10px; }
 QRadioButton::indicator { width: 14px; height: 14px; border: 2px solid #8b988d; border-radius: 9px; background-color: #1e2621; }
 QRadioButton::indicator:hover { border-color: #81c784; }
 QRadioButton::indicator:checked { border: 5px solid #4caf50; width: 8px; height: 8px; background-color: #ffffff; }
-/* Its text is always black */
-PartitionLabelsView { background-color: #a9b8ac; }
+/* Its text is always black and grey */
+PartitionLabelsView { background-color: #f4f8f4; }
 QComboBox QAbstractItemView { background-color: #1e2621; color: #e7ece6; selection-background-color: #4caf50; selection-color: #08140a; }
 QListView, QTreeView, QTableView { background-color: #1a211d; color: #e7ece6; border: 1px solid #28322c; border-radius: 12px; padding: 4px; }
 QListView::item:selected, QTreeView::item:selected { background-color: #2c5a35; color: #ffffff; }

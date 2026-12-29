@@ -4,6 +4,11 @@
   "title": "A look of its own",
   "items": [
    [
+    "dsnakes",
+    "Our own logo",
+    "The DSnakes snake in front of a window. You see it when the PC starts, in About, and as a wallpaper."
+   ],
+   [
     "preferences-desktop-theme",
     "Our own windows and pointer",
     "New frames, buttons and mouse pointer in the colour of your theme. From an older version? Choose your theme once more in Your look."

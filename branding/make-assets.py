@@ -221,7 +221,22 @@ def place(bg, art, cx, cy):
     return bg
 
 
+def os_logo():
+    """Where the system shows its own logo. The first pictures are in branding/og."""
+    wallpaper("DsnakesOS-Logo", "DsnakesOS with logo", logo("logo-os.png", 760))
+    logo("logo-os.png", 440).save(ROOT / "dsnakesos/control/logo-os.png", optimize=True)
+    logo("logo-os.png", 400).save(LIVE / "logo.png", optimize=True)
+    place(backdrop(900, 300), logo("logo-os.png", 250), 450, 148).convert("RGB").save(LIVE / "welcome.png", optimize=True)
+    BOOT.mkdir(exist_ok=True)
+    # The menu text is drawn on top, starting at the left
+    boot = place(backdrop(1920, 1080), logo("logo-os.png", 440), 1920 * 0.74, 1080 * 0.6).convert("RGB")
+    boot.save(BOOT / "splash.png", optimize=True)
+    boot.save(ROOT / "dsnakesos/boot/start-menu.png", optimize=True)
+
+
 def main():
+    if "--logo" in sys.argv:
+        return os_logo()
     snake = tile("mascot.png", (0.24, 0.0, 0.81, 0.565))
     # Social and Games have their own logos; the other apps one clean symbol.
     icons = {"dsnakes": snake,
@@ -281,13 +296,8 @@ def main():
     widget.mkdir(parents=True, exist_ok=True)
     logo("mascot.png", 160).save(widget / "games.png", optimize=True)
 
-    logo("logo-network.png", 400).save(LIVE / "logo.png", optimize=True)
     icons["dsnakes"].resize((128, 128), Image.LANCZOS).save(LIVE / "icon.png", optimize=True)
-    place(backdrop(900, 300), logo("logo-network.png", 250), 450, 148).convert("RGB").save(LIVE / "welcome.png", optimize=True)
-
-    BOOT.mkdir(exist_ok=True)
-    # The menu text is drawn on top, starting at the left
-    place(backdrop(1920, 1080), logo("logo-network.png", 420), 1920 * 0.74, 1080 * 0.6).convert("RGB").save(BOOT / "splash.png", optimize=True)
+    os_logo()
 
 
 if __name__ == "__main__":

@@ -44,6 +44,13 @@ def folder(sign):
                f'<path d="M11.5 23.700h41" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>{sign}')
 
 
+# Small signs in one colour. Without these, "NAME-symbolic" would become our folder.
+PLAIN = {"user-desktop-symbolic": '<path d="M2.500 3.500h11v7.500h-11zM5.500 13.500h5M8 11v2.500" fill="none" stroke="currentColor" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round"/>',
+         "user-home-symbolic": '<path d="M2 8l6-5l6 5M3.500 7v6.500h9V7" fill="none" stroke="currentColor" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round"/>',
+         "folder-symbolic": '<path d="M2 12.500v-9h4l1.500 1.500H14v7.500z" fill="none" stroke="currentColor" stroke-width="1.100" stroke-linejoin="round"/>'}
+TEXT = '<style id="current-color-scheme" type="text/css">.ColorScheme-Text { color:#eceeed; }</style>'
+
+
 def main():
     main_theme = ROOT / "icons/dsnakes"
     for theme, parent, title in ((main_theme, "breeze-dark", "DSnakes"), (ROOT / "icons/dsnakes-light", "breeze", "DSnakes Light")):
@@ -69,6 +76,9 @@ def main():
                 link = out / f"{other}.svg"
                 link.unlink(missing_ok=True)
                 link.symlink_to(f"{name}.svg")
+    for name, body in PLAIN.items():
+        (main_theme / "places/scalable" / f"{name}.svg").write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">{TEXT}<g class="ColorScheme-Text">{body}</g></svg>\n')
     if len(sys.argv) > 1:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtCore import QByteArray, QRectF

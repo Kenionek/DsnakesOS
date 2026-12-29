@@ -55,7 +55,7 @@ ApplicationWindow {
         id: papers
         required property string kind
         readonly property string last: win.backend.worn[kind] || ""
-        width: parent.width; columns: papers.kind === "theme" ? 5 : 4; spacing: 12
+        width: parent.width; columns: 5; spacing: 12
         Repeater {
             model: win.backend.looks[papers.kind]
             Item {
@@ -283,7 +283,7 @@ ApplicationWindow {
             spacing: 10
             Row {
                 spacing: 24; bottomPadding: 6
-                Image { width: 110; height: 110; mipmap: true; sourceSize: Qt.size(220, 220); source: "image://icon/dsnakes" }
+                Image { width: 200; height: 176; fillMode: Image.PreserveAspectFit; mipmap: true; source: "logo-os.png" }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter; spacing: 6
                     Txt { text: Look.tr("DsnakesOS"); font { pixelSize: 30; weight: Font.Bold } }
