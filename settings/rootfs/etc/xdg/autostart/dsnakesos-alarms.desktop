@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Alarms of DSnakes Timer
+Exec=dsnakesos-timer arm
+Icon=dsnakes-timer
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

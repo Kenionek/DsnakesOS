@@ -489,13 +489,13 @@
    },
    {
     "title": "DSnakes Timer",
-    "text": "Focus time, a timer, and turn off the PC later",
+    "text": "Alarms, a timer, a stopwatch, focus time, and turn off the PC later",
     "icon": "dsnakes-timer",
     "run": [
      "dsnakesos-timer"
     ],
     "button": "Open",
-    "words": "alarm clock focus shutdown pomodoro"
+    "words": "alarm clock focus shutdown pomodoro stopwatch wake countdown"
    },
    {
     "title": "DSnakes Notes",

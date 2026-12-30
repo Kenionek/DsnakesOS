@@ -32,9 +32,17 @@ if (imeLanguages.indexOf(languageId) !== -1) {
     panel.addWidget("org.kde.plasma.kimpanel");
 }
 
-panel.addWidget("org.kde.plasma.systemtray");
+var tray = panel.addWidget("org.kde.plasma.systemtray");
+// Our own bell shows what you missed. KDE's goes behind the arrow, and still makes the pop-ups
+var inner = desktopById(tray.readConfig("SystrayContainmentId"));
+if (inner) {
+    inner.currentConfigGroup = ["General"];
+    inner.writeConfig("hiddenItems", ["org.kde.plasma.notifications"]);
+}
 // Sound, network, brightness and more in one panel, like Windows key + A
 panel.addWidget("com.dsnakes.quick").globalShortcut = "Meta+A";
+// What you missed, like Windows key + N
+panel.addWidget("com.dsnakes.missed").globalShortcut = "Meta+N";
 // 24-hour clock and day before month, in every language
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];

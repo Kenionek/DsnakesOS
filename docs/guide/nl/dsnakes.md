@@ -11,7 +11,7 @@ Alles op deze pc werkt zonder DSnakes-account. Met een account krijg je net wat 
 - **DSnakes Watch** heeft de video's en shorts van DSnakes Social en laat zien wie er live is. Druk op **F** voor het hele scherm.
 - **DSnakes Tutorials** heeft de gidsen die mensen op DSnakes schrijven. Zoek wat je wilt leren.
 - **DSnakes Music** speelt nummers die mensen op DSnakes delen. De mediatoetsen op je toetsenbord werken ook.
-- **DSnakes Timer** geeft je focustijd zonder pop-ups, een timer, en zet de pc later uit.
+- **DSnakes Timer** heeft wekkers, een timer en een stopwatch, geeft je focustijd zonder pop-ups, en zet de pc later uit. Voor een wekker moet de pc aanstaan en wakker zijn.
 - Typ een Windows-naam in Start, zoals "Notepad" of "Control Panel", en je ziet wat dat hier doet.
 - Rechtsklik op een DSnakes-pictogram in de taakbalk voor snelkoppelingen, zoals DSnakes Daily of je berichten.
 

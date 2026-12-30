@@ -19,6 +19,7 @@
 | `Ctrl+Z` | Cofnij |
 | `Ctrl+Shift+Esc` | Otwiera Menedżera zadań |
 | `Meta+A` | Otwiera szybkie ustawienia: dźwięk, sieć, jasność i więcej |
+| `Meta+N` | Pokazuje powiadomienia, które Cię ominęły |
 | `F2` | Zmienia nazwę pliku |
 | `Delete` | Przenosi plik do kosza |
 | `Shift+Delete` | Usuwa plik na zawsze |

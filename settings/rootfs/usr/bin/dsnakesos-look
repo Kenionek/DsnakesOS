@@ -67,9 +67,12 @@ case "${1:-} ${2:-}" in
         declare -A units=([small]=2.3 [normal]=2.9 [large]=3.6)
         plasma "panels().forEach(p => { p.height = 2 * Math.round(gridUnit * ${units[$2]} / 2); })" ;;
     "quick off")
-        plasma "panels().forEach(p => p.widgets('com.dsnakes.quick').forEach(w => w.remove()))" ;;
+        plasma "panels().forEach(p => ['com.dsnakes.quick', 'com.dsnakes.missed'].forEach(n => p.widgets(n).forEach(w => w.remove())))"
+        plasma "panels().forEach(p => p.widgets('org.kde.plasma.systemtray').forEach(t => { t.currentConfigGroup = []; const d = desktopById(t.readConfig('SystrayContainmentId')); if (d) { d.currentConfigGroup = ['General']; const bell = 'org.kde.plasma.notifications'; d.writeConfig('hiddenItems', String(d.readConfig('hiddenItems') || '').split(',').filter(i => i && i !== bell).concat([])); d.reloadConfig(); } }))" ;;
     "quick on")
-        plasma "const p = panels().filter(p => p.widgets('com.dsnakes.start').length)[0]; if (p && !p.widgets('com.dsnakes.quick').length) { const w = p.addWidget('com.dsnakes.quick'); w.globalShortcut = 'Meta+A'; const c = p.widgets('org.kde.plasma.digitalclock')[0]; if (c) w.index = c.index; }" ;;
+        plasma "const p = panels().filter(p => p.widgets('com.dsnakes.start').length)[0]; if (p) [['com.dsnakes.quick', 'Meta+A'], ['com.dsnakes.missed', 'Meta+N']].forEach(n => { if (!p.widgets(n[0]).length) { const w = p.addWidget(n[0]); w.globalShortcut = n[1]; const c = p.widgets('org.kde.plasma.digitalclock')[0]; if (c) w.index = c.index; } })"
+        # One bell is enough: KDE's own goes behind the arrow, and still makes the pop-ups
+        plasma "panels().forEach(p => p.widgets('org.kde.plasma.systemtray').forEach(t => { t.currentConfigGroup = []; const d = desktopById(t.readConfig('SystrayContainmentId')); if (d) { d.currentConfigGroup = ['General']; const bell = 'org.kde.plasma.notifications'; d.writeConfig('hiddenItems', String(d.readConfig('hiddenItems') || '').split(',').filter(i => i && i !== bell).concat([bell])); d.reloadConfig(); } }))" ;;
     "today off")
         plasma "desktops().forEach(d => d.widgets('com.dsnakes.today').forEach(w => w.remove()))" ;;
     "today on")

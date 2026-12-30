@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "DSnakes Network" }],
+        "Category": "System Information",
+        "Description": "Everything that popped up while you were away",
+        "Icon": "preferences-desktop-notification-bell",
+        "Id": "com.dsnakes.missed",
+        "License": "GPL-3.0-or-later",
+        "Name": "DSnakes notifications",
+        "Version": "1.0",
+        "Website": "https://dsnakes.com/"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

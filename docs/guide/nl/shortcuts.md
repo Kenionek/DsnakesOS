@@ -19,6 +19,7 @@
 | `Ctrl+Z` | Ongedaan maken |
 | `Ctrl+Shift+Esc` | Opent Taakbeheer |
 | `Meta+A` | Opent de snelle instellingen: geluid, netwerk, helderheid en meer |
+| `Meta+N` | Laat de meldingen zien die je hebt gemist |
 | `F2` | Geeft een bestand een andere naam |
 | `Delete` | Gooit een bestand in de prullenbak |
 | `Shift+Delete` | Verwijdert een bestand voorgoed |

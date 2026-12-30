@@ -134,14 +134,15 @@ def run(*command, **more):
 
 
 def disarm(name):
-    run("systemctl", "--user", "stop", unit(name) + ".timer")
+    run("systemctl", "--user", "stop", unit(name) + "-*.timer")
 
 
 def arm(name, when):
     disarm(name)
     at = datetime.fromtimestamp(when).strftime("%Y-%m-%d %H:%M:%S")
     clock = [f"--on-calendar={at}"] if when > time.time() + 1 else ["--on-active=1s"]  # the PC was off then
-    return run("systemd-run", "--user", "--quiet", "--collect", f"--unit={unit(name)}", *clock, "--timer-property=AccuracySec=1s",
+    # The time is in the name too: "later" is set while this one still runs
+    return run("systemd-run", "--user", "--quiet", "--collect", f"--unit={unit(name)}-{int(when)}", *clock, "--timer-property=AccuracySec=1s",
                "dsnakesos-notes", "ring", name).returncode == 0
 
 

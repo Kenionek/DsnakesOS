@@ -11,7 +11,7 @@ Everything on this PC works without a DSnakes account. With one you get a bit mo
 - **DSnakes Watch** has the videos and shorts of DSnakes Social, and shows who is live. No account needed. Press **F** for the whole screen.
 - **DSnakes Tutorials** has the guides people write on DSnakes. Search for what you want to learn.
 - **DSnakes Music** plays songs people share on DSnakes. The media keys on your keyboard work too.
-- **DSnakes Timer** gives you focus time without pop-ups, a timer, and turns the PC off later.
+- **DSnakes Timer** has alarms, a timer and a stopwatch, gives you focus time without pop-ups, and turns the PC off later. For an alarm, the PC has to be on and awake.
 - Type a Windows name in Start, such as "Notepad" or "Control Panel", and it shows what does that here.
 - Right-click a DSnakes icon on the taskbar for shortcuts, such as DSnakes Daily or your messages.
 

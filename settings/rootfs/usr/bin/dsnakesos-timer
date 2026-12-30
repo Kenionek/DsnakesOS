@@ -1,14 +1,20 @@
 #!/usr/bin/python3
-"""DSnakes Timer: focus time, a kitchen timer, and turning the PC off later.
-Nothing keeps running in between: systemd waits, and starts us when it's time.
-   dsnakesos-timer                          the window
+"""DSnakes Timer: focus time, a kitchen timer, turning the PC off later, alarms
+and a stopwatch. Nothing keeps running in between: systemd waits, and starts us
+when it's time.
+   dsnakesos-timer [alarms|stopwatch]       the window
    dsnakesos-timer set focus|alarm|off MINUTES
-   dsnakesos-timer stop focus|alarm|off"""
+   dsnakesos-timer stop focus|alarm|off
+   dsnakesos-timer arm                      sets the alarms, when you sign in
+   dsnakesos-timer wake ALARM WHEN          rings one"""
+import fcntl
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timedelta
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
 from dsnakes_words import tr  # noqa: E402
@@ -16,6 +22,13 @@ from dsnakes_words import tr  # noqa: E402
 KINDS = ("focus", "alarm", "off")
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "dsnakesos-timers.json")
 WARNING = 60  # seconds to say no before the PC turns off
+ALARMS = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "dsnakesos/alarms.json")
+WATCH = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "dsnakesos-stopwatch.json")
+SOUND = "/usr/share/sounds/dsnakes/stereo/phone-incoming-call.oga"
+RINGS = 300  # seconds an alarm keeps ringing
+LATE = 600  # an alarm this late is one you missed: the PC was off or asleep
+SNOOZE = 10  # minutes
+MOST = 50  # alarms
 
 
 def run(*command, **more):
@@ -98,7 +111,148 @@ def ring(kind):
         run("systemctl", "poweroff")
 
 
-def window():
+# --- Alarms: [{"id", "at": "07:30", "days": [0 = Monday … 6], "on", "name", "next"}]
+
+def good(alarm):
+    return (isinstance(alarm, dict) and isinstance(alarm.get("id"), int) and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(alarm.get("at")))
+            and isinstance(alarm.get("days"), list) and all(d in range(7) for d in alarm["days"]) and isinstance(alarm.get("next", 0), (int, float)))
+
+
+def alarms(change=None):
+    """Your alarms. With `change`, a function that changes the list: the window
+    and a ringing alarm can write at the same moment."""
+    os.makedirs(os.path.dirname(ALARMS), exist_ok=True)
+    with open(ALARMS + ".lock", "w", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            with open(ALARMS, encoding="utf-8") as f:
+                found = [a for a in json.load(f) if good(a)][:MOST]
+        except (OSError, ValueError, TypeError):
+            found = []
+        if change:
+            found = change(found)
+            with open(ALARMS + ".new", "w", encoding="utf-8") as f:
+                json.dump(found, f)
+            os.replace(ALARMS + ".new", ALARMS)
+        return found
+
+
+def next_time(alarm, now=None):
+    """The next moment this alarm rings, by the clock on the wall."""
+    now = now or datetime.now()
+    hour, minute = map(int, alarm["at"].split(":"))
+    for ahead in range(9):
+        when = (now + timedelta(days=ahead)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if when > now and (not alarm["days"] or when.weekday() in alarm["days"]):
+            return when.timestamp()
+    return 0
+
+
+def wait_for(number, when, kind="alarm"):
+    # The time is in the name: a ringing alarm sets the next one while its own unit still runs
+    unit = f"dsnakesos-{kind}-{number}"
+    run("systemctl", "--user", "stop", unit + "-*.timer")
+    if not when:
+        return True
+    clock = f"--on-calendar={datetime.fromtimestamp(when):%Y-%m-%d %H:%M:%S}" if when > time.time() + 1 else "--on-active=1s"
+    return run("systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}-{int(when)}", clock, "--timer-property=AccuracySec=1s",
+               "dsnakesos-timer", "wake", str(number), str(int(when))).returncode == 0
+
+
+def set_alarm(number, **values):
+    """Changes one alarm, or makes it, and sets it."""
+    def change(found):
+        old = next((a for a in found if a["id"] == number), {"id": number, "at": "07:30", "days": [], "on": True, "name": ""})
+        new = {**old, **values}
+        new["next"] = next_time(new) if new["on"] else 0
+        return sorted([a for a in found if a["id"] != number] + [new], key=lambda a: (a["at"], a["id"]))
+    made = next(a for a in alarms(change) if a["id"] == number)
+    return wait_for(number, made["next"])
+
+
+def forget_alarm(number):
+    alarms(lambda found: [a for a in found if a["id"] != number])
+    wait_for(number, 0)
+    no_again(number)
+
+
+def arm():
+    for alarm in alarms():
+        if alarm.get("on") and alarm.get("next"):
+            wait_for(alarm["id"], alarm["next"])  # one from the past comes at once, as missed
+
+
+def wake(number, when):
+    alarm = next((a for a in alarms() if a["id"] == number), None)
+    if not alarm:
+        return
+    if when == int(alarm.get("next") or 0):  # not one that was put off: the next one, or it's done
+        set_alarm(number, on=bool(alarm["days"]))
+    elif not os.path.exists(again_file(number)):
+        return  # it was changed in the meantime
+    no_again(number)
+    title = alarm.get("name") or tr("Alarm")
+    clock = f"{datetime.fromtimestamp(when):%H:%M}"
+    if time.time() - when > LATE:
+        run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", title, tr(f"This alarm was at {clock}, but the PC was off or asleep."))
+        return
+    popup = subprocess.Popen(["notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", "--urgency=critical", "--hint=boolean:suppress-sound:true",
+                              f"--action=stop={tr('Stop')}", f"--action=again={tr('In 10 minutes')}", title, clock], stdout=subprocess.PIPE, text=True)
+    ends = time.monotonic() + RINGS
+    while popup.poll() is None and time.monotonic() < ends:
+        try:
+            sound = subprocess.Popen(["pw-play", SOUND], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            sound = None
+        for _ in range(30):  # about every three seconds, and quiet at once when you answer
+            if popup.poll() is not None:
+                break
+            time.sleep(0.1)
+        if sound:
+            if popup.poll() is not None:
+                sound.terminate()
+            sound.wait()
+    if popup.poll() is None:
+        popup.terminate()
+        run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", title, tr(f"This alarm rang at {clock}. Nobody stopped it."))
+    elif popup.stdout.read().strip() == "again":
+        with open(again_file(number), "w", encoding="utf-8"):
+            pass
+        wait_for(number, int(time.time()) + SNOOZE * 60, "snooze")
+
+
+def again_file(number):
+    return os.path.join(os.path.dirname(STATE), f"dsnakesos-alarm-{number}-again")
+
+
+def no_again(number):
+    wait_for(number, 0, "snooze")
+    if os.path.exists(again_file(number)):
+        os.remove(again_file(number))
+
+
+# --- Stopwatch: goes on while the window is closed, because only the start is kept
+
+def watch(change=None):
+    try:
+        with open(WATCH, encoding="utf-8") as f:
+            now = json.load(f)
+        now = {"since": float(now["since"]), "before": float(now["before"]), "laps": [float(x) for x in now["laps"]][:200]}
+    except (OSError, ValueError, KeyError, TypeError):
+        now = {"since": 0.0, "before": 0.0, "laps": []}
+    if change:
+        now = change(now)
+        with open(WATCH + ".new", "w", encoding="utf-8") as f:
+            json.dump(now, f)
+        os.replace(WATCH + ".new", WATCH)
+    return now
+
+
+def passed(now):
+    return now["before"] + (max(0, time.time() - now["since"]) if now["since"] else 0)
+
+
+def window(page="timers"):
     import dsnakes_ui as ui
     from PySide6.QtCore import QObject, Property, Signal, Slot
 
@@ -115,12 +269,71 @@ def window():
         def stop(self, kind):
             stop(kind)
             self.changed.emit()
-    return ui.show("dsnakesos-timer", "Timer.qml", "dsnakes-timer", Timers)
+
+        # Alarms
+        message = Signal(str)
+        alarmsChanged = Signal()
+        alarms = Property("QVariant", lambda self: [{**a, "next": a.get("next", 0) * 1000} for a in alarms()], notify=alarmsChanged)
+
+        def _set(self, number, **values):
+            no_again(number)
+            if not set_alarm(number, **values):
+                self.message.emit("The alarm is saved, but it only works after you sign in again.")
+            self.alarmsChanged.emit()
+
+        @Slot(int, str, "QVariant", str, result=bool)
+        def keep(self, number, clock, days, name):
+            """A new alarm when the number is 0."""
+            found = re.fullmatch(r"([01]?\d|2[0-3])[:.]([0-5]\d)", clock.strip())
+            days = days.toVariant() if hasattr(days, "toVariant") else days
+            have = alarms()
+            if not found or (not number and len(have) >= MOST):
+                return False
+            number = number or max([a["id"] for a in have], default=0) + 1
+            self._set(number, at=f"{int(found[1]):02}:{found[2]}", days=sorted({int(d) for d in days if 0 <= int(d) <= 6}), name=" ".join(name.split())[:60], on=True)
+            return True
+
+        @Slot(int, bool)
+        def switch(self, number, on):
+            self._set(number, on=on)
+
+        @Slot(int)
+        def forget(self, number):
+            forget_alarm(number)
+            self.alarmsChanged.emit()
+
+        @Slot()
+        def look(self):  # one may have rung while the window was open
+            self.alarmsChanged.emit()
+
+        # Stopwatch
+        watchChanged = Signal()
+        watch = Property("QVariant", lambda self: {**watch(), "since": watch()["since"] * 1000}, notify=watchChanged)
+
+        @Slot(str)
+        def press(self, what):
+            def change(now):
+                if what == "start" and not now["since"]:
+                    now["since"] = time.time()
+                elif what == "pause" and now["since"]:
+                    now.update(before=passed(now), since=0.0)
+                elif what == "lap" and now["since"] and len(now["laps"]) < 200:
+                    now["laps"].append(passed(now))
+                elif what == "clear":
+                    now = {"since": 0.0, "before": 0.0, "laps": []}
+                return now
+            watch(change)
+            self.watchChanged.emit()
+    return ui.show("dsnakesos-timer", "Timer.qml", "dsnakes-timer", Timers, page=page)
 
 
 def main(args):
-    if not args:
-        return window()
+    if not args or args in (["alarms"], ["stopwatch"]):
+        return window(*args)
+    if args == ["arm"]:
+        return arm()
+    if len(args) == 3 and args[0] == "wake" and args[1].isdigit() and args[2].isdigit():
+        return wake(int(args[1]), int(args[2]))
     if len(args) == 3 and args[0] == "set" and args[2].isdigit():
         return 0 if begin(args[1], int(args[2])) else "couldn't set that timer"
     if len(args) == 2 and args[0] == "stop" and args[1] in KINDS:

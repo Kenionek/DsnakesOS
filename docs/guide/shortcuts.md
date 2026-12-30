@@ -19,6 +19,7 @@
 | `Ctrl+Z` | Undo |
 | `Ctrl+Shift+Esc` | Opens Task Manager |
 | `Meta+A` | Opens the quick settings: sound, network, brightness and more |
+| `Meta+N` | Shows the notifications you missed |
 | `F2` | Renames a file |
 | `Delete` | Puts a file in the bin |
 | `Shift+Delete` | Deletes a file forever |

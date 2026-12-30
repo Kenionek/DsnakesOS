@@ -4,6 +4,16 @@
   "title": "Notes, repairs and more space",
   "items": [
    [
+    "preferences-desktop-notification-bell",
+    "What you missed",
+    "The bell by the clock keeps every notification, sorted by app. Press Win+N."
+   ],
+   [
+    "dsnakes-timer",
+    "Alarms and a stopwatch",
+    "In DSnakes Timer: alarms for one day or every week, a stopwatch with laps, and your own number of minutes."
+   ],
+   [
     "dsnakes-notes",
     "DSnakes Notes",
     "Press Win+Shift+N for a quick note. Make lists to tick off, get reminders, and put one note on the desktop."

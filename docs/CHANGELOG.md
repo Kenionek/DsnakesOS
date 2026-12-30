@@ -10,6 +10,8 @@ There is no public release yet.
 ## Unreleased (0.2.0)
 
 - DSnakes Notes (`Meta+Shift+N`): quick notes, lists to tick off, reminders, and one note in the desktop widget. Plain text files in Documents/Notes.
+- DSnakes Timer: alarms and a stopwatch, and any number of minutes for a timer.
+- Notifications (`Meta+N`): our own bell with everything you missed, sorted by app.
 - DSnakes Fix: finds out why the internet, sound, Bluetooth, the printer or the taskbar doesn't work, and repairs what it can.
 - DSnakes Recorder: your voice or the sound of the PC.
 - DSnakes Storage: what fills the disk, the biggest files, old downloads, and what is safe to clean up.

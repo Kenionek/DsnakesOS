@@ -11,7 +11,7 @@ Wszystko na tym komputerze działa bez konta DSnakes. Z kontem dostajesz trochę
 - **DSnakes Watch** ma filmy i shorty z DSnakes Social i pokazuje, kto jest na żywo. Naciśnij **F**, aby włączyć cały ekran.
 - **DSnakes Tutorials** ma poradniki pisane przez ludzi na DSnakes. Wyszukaj to, czego chcesz się nauczyć.
 - **DSnakes Music** odtwarza utwory udostępnione na DSnakes. Klawisze multimedialne też działają.
-- **DSnakes Timer** daje czas skupienia bez powiadomień, minutnik i późniejsze wyłączenie komputera.
+- **DSnakes Timer** ma alarmy, minutnik i stoper, daje czas skupienia bez powiadomień i później wyłącza komputer. Aby alarm zadzwonił, komputer musi być włączony i nie może być uśpiony.
 - Wpisz w Start nazwę z Windows, na przykład "Notepad" lub "Control Panel", a zobaczysz, co ją tu zastępuje.
 - Kliknij prawym przyciskiem ikonę DSnakes na pasku zadań, aby zobaczyć skróty, na przykład do DSnakes Daily lub wiadomości.
 

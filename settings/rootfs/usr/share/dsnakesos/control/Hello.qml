@@ -244,7 +244,7 @@ ApplicationWindow {
             Options { kind: "size" }
             Part { text: Look.tr("DSnakes Today on the desktop") }
             Options { kind: "today" }
-            Part { text: Look.tr("Quick settings by the clock") }
+            Part { text: Look.tr("Quick settings and notifications by the clock") }
             Options { kind: "quick" }
         }
     }

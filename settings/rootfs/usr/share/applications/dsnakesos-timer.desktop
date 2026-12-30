@@ -1,13 +1,26 @@
 [Desktop Entry]
 Type=Application
 Name=DSnakes Timer
-Comment=Focus time, a timer, and turn off the PC later
+Comment=Alarms, a timer, a stopwatch and focus time
+Comment[nl]=Wekkers, een timer, een stopwatch en focustijd
+Comment[pl]=Alarmy, minutnik, stoper i czas skupienia
 Exec=dsnakesos-timer
 Icon=dsnakes-timer
 Categories=Utility;Clock;
-Keywords=focus;pomodoro;alarm;clock;countdown;shutdown;sleep;
+Keywords=focus;pomodoro;alarm;clock;countdown;shutdown;sleep;stopwatch;wake;wekker;stoper;budzik;
 StartupNotify=true
-Actions=focus;off;stay;
+Actions=alarms;stopwatch;focus;off;stay;
+
+[Desktop Action alarms]
+Name=Alarms
+Name[nl]=Wekkers
+Name[pl]=Alarmy
+Exec=dsnakesos-timer alarms
+
+[Desktop Action stopwatch]
+Name=Stopwatch
+Name[pl]=Stoper
+Exec=dsnakesos-timer stopwatch
 
 [Desktop Action focus]
 Name=Focus for 25 minutes

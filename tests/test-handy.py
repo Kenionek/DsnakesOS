@@ -86,6 +86,9 @@ def program(name):
 
 
 import dsnakes_ui as ui  # noqa: E402
+import PySide6  # noqa: E402
+
+os.environ["PYTHONPATH"] = str(Path(PySide6.__file__).parent.parent)  # for a second start, with another home
 from PySide6.QtCore import QEventLoop, QTimer, QUrl  # noqa: E402
 from PySide6.QtGui import QColor, QGuiApplication, QPalette  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
