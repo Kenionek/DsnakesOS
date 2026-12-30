@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=New note
+Name[nl]=Nieuwe notitie
+Name[pl]=Nowa notatka
+Exec=dsnakesos-notes new
+Icon=dsnakes-notes
+X-KDE-Shortcuts=Meta+Shift+N

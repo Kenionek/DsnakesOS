@@ -24,7 +24,7 @@ engine.chmod(0o755)
 subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:d=2", "-pix_fmt", "yuv420p", str(tmp / "film.mp4")], check=True)
 picture = ROOTFS / "usr/share/dsnakesos/control/diamond.png"
 WINDOWS = {"stream": [""], "watch": ["", "tutorials"], "games": [""], "share": [str(picture), str(tmp / "film.mp4")], "convert": [str(picture)], "friends": [""], "music": [""], "hello": ["", "new"], "control": ["", "gaming"],
-           "family": [""], "backup": [""], "phone": [""], "update": [""], "timer": [""], "report": [""], "instead": [""], "webapps": [""]}
+           "family": [""], "backup": [""], "phone": [""], "update": [""], "timer": [""], "storage": [""], "notes": ["", "new"], "fix": ["", "sound"], "recorder": [""], "tasks": [""], "report": [""], "instead": [""], "webapps": [""]}
 
 if importlib.util.find_spec("PySide6.QtMultimedia") is None:
     print("skipped: DSnakes Music, there is no sound part here (the image test opens it)")

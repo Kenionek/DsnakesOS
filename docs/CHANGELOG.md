@@ -9,6 +9,10 @@ There is no public release yet.
 
 ## Unreleased (0.2.0)
 
+- DSnakes Notes (`Meta+Shift+N`): quick notes, lists to tick off, reminders, and one note in the desktop widget. Plain text files in Documents/Notes.
+- DSnakes Fix: finds out why the internet, sound, Bluetooth, the printer or the taskbar doesn't work, and repairs what it can.
+- DSnakes Recorder: your voice or the sound of the PC.
+- DSnakes Storage: what fills the disk, the biggest files, old downloads, and what is safe to clean up.
 - Our own window frames and buttons for all five themes, and our own mouse pointers.
 - A DsnakesOS logo: at start-up, in the installer, in About and as a wallpaper.
 - Icons in our own style for the quick settings and the taskbar.

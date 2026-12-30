@@ -1,6 +1,8 @@
 # Rozwiąż problem
 
-Zacznij od **DSnakes Hello > Przegląd komputera**. Znajduje najczęstsze przyczyny. Spróbuj też uruchomić komputer ponownie: to naprawdę dużo daje.
+Zacznij od **DSnakes Naprawa**: wpisz `fix` w Start. Sprawdza, dlaczego nie działa internet, dźwięk, Bluetooth, drukarka lub pasek zadań, i ma przycisk do naprawy.
+
+Do reszty służy **DSnakes Hello > Przegląd komputera**. Znajduje najczęstsze przyczyny. Spróbuj też uruchomić komputer ponownie: to naprawdę dużo daje.
 
 ## Brak dźwięku
 

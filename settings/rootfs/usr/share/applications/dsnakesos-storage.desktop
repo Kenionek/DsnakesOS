@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Storage
+Name[nl]=DSnakes Opslag
+Name[pl]=DSnakes Dysk
+Comment=See what fills your disk, and make space
+Comment[nl]=Zie wat je schijf vult en maak ruimte
+Comment[pl]=Zobacz, co zajmuje dysk, i zwolnij miejsce
+Exec=dsnakesos-storage
+Icon=dsnakes-storage
+Categories=System;Utility;
+Keywords=disk;space;full;cleanup;cleanmgr;big files;trash;free;
+StartupNotify=true

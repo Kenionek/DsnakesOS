@@ -89,6 +89,12 @@ sunny = show("nl", town="Utrecht", place="52.09,5.12")
 assert sunny.rootObject().property("weather").toVariant() == {"now": 7, "high": 8, "low": 0, "rain": 70, "kind": 4}
 if len(sys.argv) > 1:
     sunny.grabWindow().save(sys.argv[1].replace(".png", "-weather.png"))
+noted = show("nl", town="Utrecht", place="52.09,5.12", note="Shopping\n- [x] Milk\n- [ ] Eggs <b>", noteColour="yellow")
+clicked = []
+noted.rootObject().noteOpened.connect(lambda: clicked.append(1))
+assert not next(i for i in root.childItems()[-2].childItems() if i.objectName() == "note").isVisible(), "no note, no card"
+if len(sys.argv) > 1:
+    noted.grabWindow().save(sys.argv[1].replace(".png", "-note.png"))
 sent = len(requests)
 assert show("nl", town="x", place="52.09,5.12&evil=1").rootObject().property("weather") is None
 assert not any("evil" in r for r in requests[sent:])

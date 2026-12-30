@@ -1,6 +1,8 @@
 # Fix a problem
 
-Start with **DSnakes Hello > PC check-up**. It finds the most common causes. And try a restart: it really does solve a lot.
+Start with **DSnakes Fix**: type `fix` in Start. It finds out why the internet, sound, Bluetooth, the printer or the taskbar doesn't work, and has a button to repair it.
+
+For everything else there is **DSnakes Hello > PC check-up**. It finds the most common causes. And try a restart: it really does solve a lot.
 
 ## No sound
 

@@ -1,5 +1,31 @@
 [
  {
+  "id": "2026-12-30",
+  "title": "Notes, repairs and more space",
+  "items": [
+   [
+    "dsnakes-notes",
+    "DSnakes Notes",
+    "Press Win+Shift+N for a quick note. Make lists to tick off, get reminders, and put one note on the desktop."
+   ],
+   [
+    "dsnakes-fix",
+    "DSnakes Fix",
+    "No internet, no sound or a printer that does nothing? It finds out why and repairs it with one button."
+   ],
+   [
+    "dsnakes-recorder",
+    "DSnakes Recorder",
+    "Record your voice, or what the PC plays."
+   ],
+   [
+    "dsnakes-storage",
+    "DSnakes Storage",
+    "See what fills your disk: the biggest files, old downloads, and what is safe to clean up."
+   ]
+  ]
+ },
+ {
   "id": "2026-12-29",
   "title": "A look of its own",
   "items": [

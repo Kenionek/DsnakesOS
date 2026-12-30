@@ -468,6 +468,16 @@
     "words": "flatpak privacy camera"
    },
    {
+    "title": "DSnakes Storage",
+    "text": "What fills your disk, the biggest files, and cleaning up",
+    "icon": "dsnakes-storage",
+    "run": [
+     "dsnakesos-storage"
+    ],
+    "button": "Open",
+    "words": "disk space full free cleanup big files trash"
+   },
+   {
     "title": "Task Manager",
     "text": "Close apps that hang, see how busy the PC is, and choose what starts with it",
     "icon": "dsnakes-tasks",
@@ -486,6 +496,26 @@
     ],
     "button": "Open",
     "words": "alarm clock focus shutdown pomodoro"
+   },
+   {
+    "title": "DSnakes Notes",
+    "text": "Quick notes, lists to tick off, and reminders. Also with Meta+Shift+N",
+    "icon": "dsnakes-notes",
+    "run": [
+     "dsnakesos-notes"
+    ],
+    "button": "Open",
+    "words": "sticky memo todo reminder list"
+   },
+   {
+    "title": "DSnakes Recorder",
+    "text": "Record your voice or the sound of the PC",
+    "icon": "dsnakes-recorder",
+    "run": [
+     "dsnakesos-recorder"
+    ],
+    "button": "Open",
+    "words": "voice microphone dictaphone audio"
    }
   ]
  },
@@ -1337,6 +1367,16 @@
     ],
     "button": "Read",
     "words": "social account music theme"
+   },
+   {
+    "title": "DSnakes Fix",
+    "text": "Finds out why the internet, sound, Bluetooth, the printer or the taskbar doesn't work, and repairs it",
+    "icon": "dsnakes-fix",
+    "run": [
+     "dsnakesos-fix"
+    ],
+    "button": "Open",
+    "words": "troubleshoot repair broken wifi audio"
    },
    {
     "title": "Fix a problem",

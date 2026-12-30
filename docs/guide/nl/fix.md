@@ -1,6 +1,8 @@
 # Een probleem oplossen
 
-Begin met **DSnakes Hello > Pc-controle**. Die vindt de meest voorkomende oorzaken. En probeer opnieuw op te starten: dat lost echt veel op.
+Begin met **DSnakes Reparatie**: typ `fix` in Start. Het zoekt uit waarom internet, geluid, Bluetooth, de printer of de taakbalk niet werkt, en heeft een knop om het te repareren.
+
+Voor al het andere is er **DSnakes Hello > Pc-controle**. Die vindt de meest voorkomende oorzaken. En probeer opnieuw op te starten: dat lost echt veel op.
 
 ## Geen geluid
 

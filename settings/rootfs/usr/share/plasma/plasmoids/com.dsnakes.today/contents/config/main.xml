@@ -4,5 +4,8 @@
   <group name="General">
     <entry name="town" type="String"><default></default></entry>
     <entry name="place" type="String"><default></default></entry>
+    <entry name="note" type="String"><default></default></entry>
+    <entry name="noteText" type="String"><default></default></entry>
+    <entry name="noteColour" type="String"><default></default></entry>
   </group>
 </kcfg>

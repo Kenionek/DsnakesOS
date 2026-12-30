@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Notes
+Name[nl]=DSnakes Notities
+Name[pl]=DSnakes Notatki
+Comment=Quick notes, lists to tick off, and reminders
+Comment[nl]=Snelle notities, afvinklijsten en herinneringen
+Comment[pl]=Szybkie notatki, listy zadań i przypomnienia
+Exec=dsnakesos-notes
+Icon=dsnakes-notes
+Categories=Utility;Office;
+Keywords=sticky notes;todo;list;reminder;memo;onenote;keep;notitie;notatka;
+StartupNotify=true
+Actions=new;
+
+[Desktop Action new]
+Name=New note
+Name[nl]=Nieuwe notitie
+Name[pl]=Nowa notatka
+Exec=dsnakesos-notes new
+Icon=dsnakes-notes

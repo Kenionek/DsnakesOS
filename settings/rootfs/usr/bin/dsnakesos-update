@@ -79,7 +79,7 @@ STEPS = {"check": "Checking for updates…", "download": "Downloading", "install
 SAFE = "Nothing on this PC was changed."
 # reason: title, what to do, button, what the button starts
 PROBLEMS = {
-    "full": ("There is not enough space", f"{SAFE} Make room on the disk and try again.", "Clean up", ["dsnakesos-control", "--find", "Clean up"]),
+    "full": ("There is not enough space", f"{SAFE} Make room on the disk and try again.", "Clean up", ["dsnakesos-storage", "clean"]),
     "boot": ("The start-up part of the disk is full", f"{SAFE} Remove a kernel you don't use, then try again.", "Open kernels", ["dsnakesos-control", "--find", "kernel"]),
     "offline": ("No internet", f"{SAFE} Check your connection and try again.", "Wi-Fi and internet", ["dsnakesos-control", "--find", "Wi-Fi and internet"]),
     "servers": ("The download servers didn't answer", f"{SAFE} Try again in an hour.", "", []),

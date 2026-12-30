@@ -1,0 +1,152 @@
+#!/usr/bin/python3
+"""DSnakes Recorder: records your voice or what the PC plays. Recordings are
+ordinary files in Music/Recordings and stay on this PC.
+   dsnakesos-recorder"""
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+from datetime import datetime
+from urllib.parse import quote
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot  # noqa: E402
+
+HOME = os.path.expanduser("~")
+KINDS = (".m4a", ".mp3", ".ogg", ".opus", ".flac", ".wav")
+SOURCES = {"voice": "@DEFAULT_SOURCE@", "pc": "@DEFAULT_MONITOR@"}
+
+
+def folder():
+    music = os.path.join(HOME, "Music")
+    text = ui.read(os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"), "user-dirs.dirs"))
+    found = re.search(r'^XDG_MUSIC_DIR="(.+)"', text, re.M)
+    return os.path.join(os.path.normpath(found[1].replace("$HOME", HOME)) if found else music, "Recordings")
+
+
+def length(path):
+    text = ui.output("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", path, timeout=10)
+    try:
+        return float(json.loads(text or "{}")["format"]["duration"])
+    except (ValueError, KeyError, TypeError):
+        return 0.0
+
+
+class Recorder(QObject):
+    changed = Signal()
+    message = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self._lengths, self._files = {}, []
+        self._ffmpeg = self._path = None
+        self._began = 0.0
+        self._watch = QTimer(self)
+        self._watch.setInterval(500)
+        self._watch.timeout.connect(self._check)
+        self.look()
+
+    @Slot()
+    def look(self):
+        out = []
+        try:
+            entries = [e for e in os.scandir(folder()) if e.is_file() and e.name.lower().endswith(KINDS) and not e.name.startswith(".")]
+        except OSError:
+            entries = []
+        for e in sorted(entries, key=lambda e: -e.stat().st_mtime)[:100]:
+            key = (e.path, e.stat().st_mtime)
+            if key not in self._lengths:
+                self._lengths[key] = length(e.path)
+            out.append({"path": e.path, "name": os.path.splitext(e.name)[0], "seconds": self._lengths[key], "when": e.stat().st_mtime * 1000, "address": "file://" + quote(e.path)})
+        self._files = out
+        self.changed.emit()
+
+    @Slot(str)
+    def begin(self, what):
+        if self._ffmpeg or what not in SOURCES:
+            return
+        os.makedirs(folder(), exist_ok=True)
+        name = datetime.now().strftime("%Y-%m-%d %H.%M.%S") + ".m4a"
+        self._path = os.path.join(folder(), name)
+        quiet = ["-af", "highpass=f=80"] if what == "voice" else []  # the rumble of a desk or a fan
+        try:
+            # Pieces are written as it goes: after a power cut the file still plays
+            self._ffmpeg = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-f", "pulse", "-i", SOURCES[what], *quiet, "-c:a", "aac", "-b:a", "160k",
+                                             "-movflags", "+frag_keyframe+empty_moov", "-frag_duration", "2000000", self._path], stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            self.message.emit("The recording couldn't start.")
+            return
+        self._began = time.time()
+        self._watch.start()
+        self.changed.emit()
+
+    def _check(self):
+        if self._ffmpeg and self._ffmpeg.poll() is not None:
+            self._over("The recording stopped by itself. Is a microphone connected?")
+
+    def _over(self, problem=""):
+        self._watch.stop()
+        self._ffmpeg = None
+        if not length(self._path):  # nothing in it
+            if os.path.exists(self._path):
+                os.unlink(self._path)
+            problem = problem or "Nothing was recorded. Is a microphone connected?"
+        self.look()
+        if problem:
+            self.message.emit(problem)
+
+    @Slot()
+    def stop(self):
+        if not self._ffmpeg:
+            return
+        self._ffmpeg.send_signal(signal.SIGINT)
+        try:
+            self._ffmpeg.wait(8)
+        except subprocess.TimeoutExpired:
+            self._ffmpeg.kill()
+            self._ffmpeg.wait()
+        self._over()
+
+    def _mine(self, path):
+        return any(f["path"] == path for f in self._files)
+
+    @Slot(str, str, result=bool)
+    def rename(self, path, name):
+        name = name.strip()
+        if not self._mine(path) or not name or "/" in name or "\0" in name or name.startswith(".") or len(name.encode()) > 200:
+            return False
+        new = os.path.join(os.path.dirname(path), name + os.path.splitext(path)[1])
+        if new != path:
+            if os.path.lexists(new):
+                return False
+            os.rename(path, new)
+        self.look()
+        return True
+
+    @Slot(str)
+    def trash(self, path):
+        if not self._mine(path):
+            return
+        if ui.output("kioclient", "--noninteractive", "move", "file:" + quote(path), "trash:/") is None and os.path.exists(path):
+            self.message.emit("This recording couldn't be moved to the trash.")
+        self.look()
+
+    @Slot(str)
+    def show(self, path):
+        os.makedirs(folder(), exist_ok=True)
+        subprocess.Popen(["dolphin", "--select", path] if self._mine(path) else ["dolphin", folder()], start_new_session=True)
+
+    files = Property("QVariantList", lambda self: self._files, notify=changed)
+    recording = Property(bool, lambda self: self._ffmpeg is not None, notify=changed)
+    began = Property(float, lambda self: self._began * 1000, notify=changed)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
+    os.umask(0o077)
+    sys.exit(ui.show("dsnakesos-recorder", "Recorder.qml", "dsnakes-recorder", Recorder))

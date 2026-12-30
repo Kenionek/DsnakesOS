@@ -116,6 +116,28 @@ def symbol(kind, top, bottom, size=1024):
         d.line(box(12, 54, 30, 54, 41, 26, 57, 78, 68, 44, 73, 54, 88, 54), fill=255, width=round(9 * k), joint="curve")
         for x in (12, 88):
             d.ellipse(box(x - 4.5, 49.5, x + 4.5, 58.5), fill=255)
+    elif kind == "storage":  # a disk with a piece of pie
+        d.rounded_rectangle(box(17, 12, 83, 88), 11 * k, fill=255)
+        d.ellipse(box(27, 20, 73, 66), fill=0)
+        d.pieslice(box(31, 24, 69, 62), 270, 30, fill=255)
+        d.ellipse(box(27, 74, 34, 81), fill=0)
+        d.rounded_rectangle(box(50, 75, 73, 80), 2 * k, fill=0)
+    elif kind == "notes":  # a page with a folded corner
+        d.polygon(box(18, 14, 82, 14, 82, 60, 58, 84, 18, 84), fill=255)
+        d.line(box(58, 86, 58, 60, 84, 60), fill=0, width=round(4 * k))
+        for y, x in ((29, 70), (43, 70), (57, 48)):
+            d.rounded_rectangle(box(30, y - 3.5, x, y + 3.5), 3 * k, fill=0)
+    elif kind == "fix":  # a plaster
+        d.rounded_rectangle(box(10, 34, 90, 66), 16 * k, fill=255)
+        for x, y in ((43, 43), (57, 43), (50, 50), (43, 57), (57, 57)):
+            d.ellipse(box(x - 3, y - 3, x + 3, y + 3), fill=0)
+        for x in (32, 66):
+            d.rectangle(box(x - 1.5, 34, x + 1.5, 66), fill=0)
+    elif kind == "recorder":  # a microphone
+        d.rounded_rectangle(box(37, 10, 63, 56), 13 * k, fill=255)
+        d.arc(box(25, 28, 75, 72), 0, 180, fill=255, width=round(7 * k))
+        d.rectangle(box(46.5, 70, 53.5, 84), fill=255)
+        d.rounded_rectangle(box(32, 81, 68, 88), 3 * k, fill=255)
     elif kind == "backup":  # an arrow going into a box
         d.rectangle(box(16, 56, 26, 84), fill=255)
         d.rectangle(box(74, 56, 84, 84), fill=255)
@@ -303,6 +325,10 @@ def main():
              "dsnakes-tutorials": symbol("book", (48, 176, 199), (22, 124, 168)),
              "dsnakes-friends": symbol("friends", (72, 190, 92), (34, 140, 62)),
              "dsnakes-mygames": symbol("gamepad", (104, 116, 255), (150, 60, 220)),
+             "dsnakes-storage": symbol("storage", (74, 160, 240), (32, 104, 196)),
+             "dsnakes-notes": symbol("notes", (250, 196, 60), (232, 150, 24)),
+             "dsnakes-fix": symbol("fix", (240, 100, 92), (206, 58, 66)),
+             "dsnakes-recorder": symbol("recorder", (126, 104, 240), (84, 62, 200)),
              "dsnakes-tasks": symbol("tasks", (56, 189, 120), (20, 122, 86)),
              "dsnakes-gamemode": symbol("bolt", (150, 110, 255), (108, 70, 226))}
     for name, art in icons.items():

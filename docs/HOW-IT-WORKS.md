@@ -13,7 +13,7 @@ DSnakes Social, Games, News, Search and Music are on the taskbar and in the Star
 
 - An account is optional. Everything on the PC works without one.
 - What you type in the Start menu is only sent to DSnakes Search when you pick that result.
-- The help page *Safety and privacy* lists everything DsnakesOS sends, and how to switch it off.
+- The help page *Safety and backups* lists everything DsnakesOS sends, and how to switch it off.
 
 ## Your settings
 

@@ -1,0 +1,224 @@
+#!/usr/bin/python3
+"""DSnakes Storage: what fills the disk, the biggest files, and cleaning up.
+It only looks at your own files. Files go to the trash, never straight away.
+   dsnakesos-storage [disk|files|old|clean]"""
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import threading
+import time
+from urllib.parse import quote
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_ui as ui  # noqa: E402
+from PySide6.QtCore import QObject, Property, Signal, Slot  # noqa: E402
+
+HOME = os.path.expanduser("~")
+BIG = 50 * 10**6  # a file worth showing
+OLD = 90 * 86400  # a download nobody touched for three months
+MOST = 60  # files in a list
+FOLDERS = (("DOWNLOAD", "Downloads", "download"), ("VIDEOS", "Videos", "camera"), ("PICTURES", "Pictures", "wallpaper"), ("MUSIC", "Music", "music"),
+           ("DOCUMENTS", "Documents", "file"), ("DESKTOP", "Desktop", "pc"))
+GAMES = (".local/share/Steam", ".steam", ".var/app/com.valvesoftware.Steam", "Games", ".local/share/lutris", ".config/heroic", ".wine", ".local/share/dsnakesos/windows")
+TRASH, THUMBS = ".local/share/Trash", ".cache/thumbnails"
+
+
+def places():
+    """Every folder that gets its own line: path, name, icon."""
+    known = {}
+    try:
+        with open(os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"), "user-dirs.dirs"), encoding="utf-8") as f:
+            for line in f:
+                key, _, value = line.strip().partition("=")
+                if key.startswith("XDG_") and key.endswith("_DIR"):
+                    known[key[4:-4]] = os.path.normpath(value.strip('"').replace("$HOME", HOME))
+    except OSError:
+        pass
+    out = [(known.get(key, os.path.join(HOME, name)), name, icon) for key, name, icon in FOLDERS]
+    out = [p for p in out if p[0] != HOME]  # a folder that was switched off points at home
+    return out + [(os.path.join(HOME, g), "Games", "game") for g in GAMES] + [(os.path.join(HOME, TRASH), "Trash", "trash")]
+
+
+def measure(stop, step):
+    """The size of every place, your biggest files and your old downloads."""
+    where = {path: name for path, name, _icon in places()}
+    downloads = next(path for path, name, _icon in places() if name == "Downloads") if "Downloads" in where.values() else None
+    sizes, big, old, seen, count = {}, [], [], set(), 0
+    device, now = os.lstat(HOME).st_dev, time.time()
+    todo = [(HOME, "Other files", False)]
+    while todo and not stop.is_set():
+        folder, place, hidden = todo.pop()
+        try:
+            entries = list(os.scandir(folder))
+        except OSError:
+            continue
+        for e in entries:
+            try:
+                info = e.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if info.st_dev != device:
+                continue  # another disk
+            secret = hidden or e.name.startswith(".")
+            if stat.S_ISDIR(info.st_mode):
+                todo.append((e.path, where.get(e.path) or ("Apps and settings" if secret and place == "Other files" else place), secret))
+                continue
+            if info.st_nlink > 1:  # the same file under two names takes its space once
+                if info.st_ino in seen:
+                    continue
+                seen.add(info.st_ino)
+            size = info.st_blocks * 512
+            sizes[place] = sizes.get(place, 0) + size
+            count += 1
+            if count % 5000 == 0:
+                step(count)
+            if not secret and place != "Games" and stat.S_ISREG(info.st_mode):
+                row = {"path": e.path, "name": e.name, "folder": os.path.dirname(e.path).replace(HOME, "~", 1), "size": float(size), "days": int(max(0, now - info.st_mtime) // 86400)}
+                if size >= BIG:
+                    big.append(row)
+                last = max(info.st_mtime, info.st_ctime, info.st_atime)
+                if downloads and e.path.startswith(downloads + "/") and now - last > OLD and size >= 10**6:
+                    old.append(row)
+    return sizes, *(sorted(rows, key=lambda r: -r["size"])[:MOST] for rows in (big, old))
+
+
+def weigh(folder):
+    total = 0
+    for root, _dirs, files in os.walk(folder):
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(root, name)).st_blocks * 512
+            except OSError:
+                pass
+    return total
+
+
+class Storage(QObject):
+    changed = Signal()
+    message = Signal(str)
+    _measured = Signal(object)
+    _stepped = Signal(int)
+    _done = Signal(str, bool, object)
+
+    def __init__(self):
+        super().__init__()
+        self._sizes, self._big, self._old, self._thumbs = {}, [], [], 0
+        self._busy, self._count = False, 0
+        self._stop = threading.Event()
+        self._measured.connect(self._take)
+        self._stepped.connect(self._step)
+        self._done.connect(self._after)
+        self.look()
+
+    @Slot()
+    def look(self):
+        if self._busy:
+            return
+        self._busy, self._count = True, 0
+        self.changed.emit()
+        threading.Thread(target=lambda: self._measured.emit((*measure(self._stop, self._stepped.emit), weigh(os.path.join(HOME, THUMBS)))), daemon=True).start()
+
+    def _step(self, count):
+        self._count = count
+        self.changed.emit()
+
+    def _take(self, found):
+        self._sizes, self._big, self._old, self._thumbs = found
+        self._busy = False
+        self.changed.emit()
+
+    @Slot()
+    def close(self):
+        self._stop.set()
+
+    def _run(self, name, commands, paths=()):
+        def go():
+            good = True
+            for command in commands:
+                try:
+                    good = subprocess.run(command, capture_output=True, check=False).returncode == 0 and good
+                except OSError:
+                    good = False
+            self._done.emit(name, good, list(paths))
+        threading.Thread(target=go, daemon=True).start()
+
+    def _after(self, name, good, paths):
+        if name == "trash":
+            gone = {p for p in paths if not os.path.lexists(p)}
+            moved = sum(r["size"] for r in {r["path"]: r for r in self._big + self._old}.values() if r["path"] in gone)
+            self._big = [r for r in self._big if r["path"] not in gone]
+            self._old = [r for r in self._old if r["path"] not in gone]
+            self._sizes["Trash"] = self._sizes.get("Trash", 0) + moved
+            self.changed.emit()
+            if len(gone) < len(paths):
+                self.message.emit("Some files couldn't be moved to the trash.")
+            return
+        if not good:
+            self.message.emit("That didn't work.")
+        self.look()
+
+    @Slot("QVariantList")
+    def trash(self, paths):
+        """Only files that are in one of the two lists."""
+        known = {r["path"] for r in self._big + self._old}
+        paths = [p for p in paths if p in known and os.path.isfile(p) and not os.path.islink(p)]
+        if paths:
+            self._run("trash", [["gio", "trash", "--", p] if not shutil.which("kioclient") else ["kioclient", "--noninteractive", "move", "file:" + quote(p), "trash:/"] for p in paths], paths)
+
+    @Slot()
+    def emptyTrash(self):
+        self._run("empty", [["ktrash6", "--empty"]])
+
+    @Slot()
+    def clearThumbs(self):
+        """Small previews that Files makes again when it needs them."""
+        folder = os.path.join(HOME, THUMBS)
+        if os.path.isdir(folder) and not os.path.islink(folder):
+            shutil.rmtree(folder, ignore_errors=True)
+        self.look()
+
+    @Slot()
+    def packages(self):
+        subprocess.Popen(["dsnakesos-control", "--find", "Clean up"], start_new_session=True)
+
+    @Slot(str)
+    def show(self, path):
+        subprocess.Popen(["dolphin", "--select", path], start_new_session=True)
+
+    @Slot(str)
+    def open(self, name):
+        path = "trash:/" if name == "Trash" else next((p for p, n, _i in places() if n == name and os.path.isdir(p)), HOME)
+        subprocess.Popen(["dolphin", path], start_new_session=True)
+
+    def _parts(self):
+        icons = {name: icon for _p, name, icon in places()}
+        rows = [{"name": n, "size": float(s), "icon": icons.get(n, "settings" if n == "Apps and settings" else "folder"), "opens": True} for n, s in self._sizes.items() if s >= 10**6]
+        disk = shutil.disk_usage(HOME)
+        rest = disk.used - sum(self._sizes.values())
+        if rest > 10**6 and self._sizes:
+            rows.append({"name": "System, apps and other people", "size": float(rest), "icon": "chip", "opens": False})
+        return sorted(rows, key=lambda r: -r["size"])
+
+    parts = Property("QVariantList", _parts, notify=changed)
+    big = Property("QVariantList", lambda s: s._big, notify=changed)
+    old = Property("QVariantList", lambda s: s._old, notify=changed)
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    count = Property(int, lambda s: s._count, notify=changed)
+    thumbs = Property(float, lambda s: float(s._thumbs), notify=changed)
+    inTrash = Property(float, lambda s: float(s._sizes.get("Trash", 0)), notify=changed)
+    total = Property(float, lambda s: float(shutil.disk_usage(HOME).total), notify=changed)
+    free = Property(float, lambda s: float(shutil.disk_usage(HOME).free), notify=changed)
+
+
+def main():
+    page = sys.argv[1] if len(sys.argv) > 1 else "disk"
+    if page not in ("disk", "files", "old", "clean"):
+        sys.exit(__doc__)
+    return ui.show("dsnakesos-storage", "Storage.qml", "dsnakes-storage", Storage, page=page)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    sys.exit(main())

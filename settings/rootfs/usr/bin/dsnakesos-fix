@@ -1,0 +1,303 @@
+#!/usr/bin/python3
+"""DSnakes Fix: finds out why something doesn't work, and repairs what it can.
+It looks first and says what it found. Nothing changes until you press a button.
+   dsnakesos-fix [internet|sound|bluetooth|printer|desktop]"""
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+
+sys.path.insert(0, "/usr/lib/dsnakesos")
+SYS = os.environ.get("DSNAKESOS_SYS", "/sys")
+OWN_DNS = "/etc/systemd/resolved.conf.d/90-dsnakesos-dns.conf"
+SIGN_IN = "http://ping.archlinux.org/"  # the page NetworkManager uses itself: a hotel network shows its own page there
+
+
+def run(*command, timeout=10):
+    """(worked, output). A missing or hanging program counts as not worked."""
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False, env={**os.environ, "LC_ALL": "C"})
+        return done.returncode == 0, (done.stdout or done.stderr).strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return False, ""
+
+
+def row(title, good, text, fix="", button="", name=""):
+    """`name` comes after the text and is never translated."""
+    return {"title": title, "good": good, "text": text, "name": name, "fix": "" if good else fix, "button": "" if good else button}
+
+
+# --- Looking. Each stops at the first thing that explains the rest
+
+def internet():
+    ok, state = run("nmcli", "-t", "-f", "RUNNING", "general")
+    if not ok or state != "running":
+        return [row("Network", False, "The network program isn't running.", "net-service", "Start it")]
+    if run("nmcli", "networking")[1] != "enabled":
+        return [row("Network", False, "All connections are switched off.", "net-on", "Switch on")]
+    devices = [line.split(":", 2) for line in run("nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device")[1].splitlines()]
+    devices = [d for d in devices if len(d) == 3 and d[0] in ("wifi", "ethernet", "gsm", "bt")]
+    if not devices:
+        return [row("Network", False, "This PC has no working Wi-Fi or cable connection. Try a cable, or share your phone's internet by USB, and install updates.")]
+    rows = []
+    if any(d[0] == "wifi" for d in devices):
+        if run("nmcli", "-t", "-f", "WIFI", "radio")[1] != "enabled":
+            hard = "Hard blocked: yes" in run("rfkill", "list", "wifi")[1]
+            if not any(d[1].startswith("connected") for d in devices):
+                return [row("Wi-Fi", False, "Wi-Fi is off with a key or switch on this PC. Look for a key with an antenna or an aeroplane." if hard else "Wi-Fi is off.", *(() if hard else ("wifi-on", "Switch on")))]
+    linked = [d for d in devices if d[1].startswith("connected")]
+    if not linked:
+        return [*rows, row("Connection", False, "This PC isn't connected. Choose your Wi-Fi network, or plug in the cable.", "net-choose", "Choose a network")]
+    rows.append(row("Connection", True, "Connected to" if linked[0][0] == "wifi" else "Connected with a cable" if linked[0][0] == "ethernet" else "Connected",
+                    name=linked[0][2].replace("\\:", ":") if linked[0][0] == "wifi" else ""))
+    reach = run("nmcli", "networking", "connectivity", "check", timeout=25)[1]
+    if reach == "portal":
+        return [*rows, row("Internet", False, "This network wants you to sign in on a web page first.", "portal", "Open the page")]
+    names = named()
+    if reach in ("none", "limited"):
+        if os.path.exists(OWN_DNS) and not names:
+            return [*rows, row("Internet", False, "Websites can't be found. Encrypted DNS is on, and some networks block that.", "dns", "Open that setting")]
+        return [*rows, row("Internet", False, "You are connected, but there is no internet behind it. Connect again. If that doesn't help, turn your router off and on.", "net-again", "Connect again")]
+    if not names:
+        where = "dns" if os.path.exists(OWN_DNS) else "net-again"
+        return [*rows, row("Names of websites", False, "The internet works, but websites can't be found." + (" Encrypted DNS is on, and some networks block that." if where == "dns" else ""), where, "Open that setting" if where == "dns" else "Connect again")]
+    rows.append(row("Internet", True, "Works"))
+    clock = run("timedatectl", "show", "-p", "NTPSynchronized", "--value")[1]
+    if clock == "no":
+        rows.append(row("Clock", False, "The clock isn't checked yet. Websites say they are not safe when it's wrong.", "clock", "Set the clock"))
+    return rows
+
+
+def named(name="archlinux.org"):
+    """Can names of websites be looked up? Never waits longer than 8 seconds."""
+    found = []
+    worker = threading.Thread(target=lambda: found.append(lookup(name)), daemon=True)
+    worker.start()
+    worker.join(8)
+    return bool(found and found[0])
+
+
+def lookup(name):
+    try:
+        return bool(socket.getaddrinfo(name, 443))
+    except OSError:
+        return False
+
+
+def sound():
+    ok, text = run("pactl", "--format=json", "list", "sinks")
+    if not ok:
+        return [row("Sound", False, "The sound program isn't running.", "sound-again", "Start it again")]
+    try:
+        sinks = [s for s in json.loads(text or "[]") if s.get("name") != "auto_null"]
+    except ValueError:
+        sinks = []
+    if not sinks:
+        return [row("Speakers", False, "No speakers or headphones were found. Is the plug in? Starting the sound again often finds them.", "sound-again", "Start it again")]
+    default = run("pactl", "get-default-sink")[1]
+    now = next((s for s in sinks if s["name"] == default), sinks[0])
+    called = now.get("description", now["name"])
+    levels = [int(m) for m in re.findall(r"(\d+)%", json.dumps(now.get("volume", {})))]
+    rows = [row("Speakers", True, "Sound goes to", name=called)]
+    if len(sinks) > 1:
+        rows.append(row("Other speakers", None, f"There are {len(sinks)} places for sound. Is it the wrong one? Choose another.", "sound-choose", "Choose"))
+    if now.get("mute"):
+        rows.append(row("Volume", False, "The sound is off.", "unmute", "Switch on"))
+    elif levels and max(levels) < 10:
+        rows.append(row("Volume", False, f"The volume is only {max(levels)}%.", "louder", "Make it 50%"))
+    else:
+        rows.append(row("Volume", True, f"{max(levels)}%" if levels else "On"))
+    rows.append(row("Test", None, "Do you hear this? If not, start the sound again or choose other speakers.", "test-sound", "Play a sound"))
+    rows.append(row("Still nothing?", None, "Starts only the sound again. Your programs stay open.", "sound-again", "Start the sound again"))
+    return rows
+
+
+def bluetooth():
+    folder = os.path.join(SYS, "class/bluetooth")
+    if not (os.path.isdir(folder) and any(re.fullmatch(r"hci\d+", n) for n in os.listdir(folder))):
+        return [row("Bluetooth", False, "No Bluetooth was found in this PC. Some laptops have a key for it; a small USB stick with Bluetooth works too.")]
+    if run("systemctl", "is-active", "bluetooth")[1] != "active":
+        return [row("Bluetooth", False, "The Bluetooth program isn't running.", "bt-service", "Start it")]
+    blocked = run("rfkill", "list", "bluetooth")[1]
+    if "Hard blocked: yes" in blocked:
+        return [row("Bluetooth", False, "Bluetooth is off with a key or switch on this PC.")]
+    if "Soft blocked: yes" in blocked or "Powered: yes" not in run("bluetoothctl", "show")[1]:
+        return [row("Bluetooth", False, "Bluetooth is off.", "bt-on", "Switch on")]
+    known = [line.split(" ", 2)[2] for line in run("bluetoothctl", "devices", "Paired")[1].splitlines() if line.count(" ") >= 2]
+    rows = [row("Bluetooth", True, "On")]
+    if known:
+        rows.append(row("Known devices", True, "", name=", ".join(known[:6])))
+    rows.append(row("Doesn't connect?", None, "Turn Bluetooth off and on. Then hold the button of the device until its light flashes, and add it again.", "bt-again", "Off and on"))
+    rows.append(row("Add a device", None, "Headphones, a controller or a phone.", "bt-choose", "Open Bluetooth"))
+    return rows
+
+
+def printer():
+    if not shutil.which("lpstat"):
+        return [row("Printer", False, "The parts for printing aren't on this PC yet.", "print-open", "Open Printers")]
+    if not any(run("systemctl", "is-active", unit)[1] == "active" for unit in ("cups.socket", "cups.service")):
+        return [row("Printing", False, "The printing program isn't running.", "print-service", "Start it")]
+    printers = re.findall(r"^printer (\S+) (.*)", run("lpstat", "-p")[1], re.M)
+    if not printers:
+        return [row("Printer", False, "No printer has been added yet. Turn it on, and connect it to the same network or by USB.", "print-open", "Add a printer")]
+    rows = []
+    for name, state in printers:
+        paused = "disabled" in state
+        rows.append(row(name, not paused, "This printer is paused." if paused else "Ready", "print-resume " + name, "Switch on"))
+    waiting = len(run("lpstat", "-o")[1].splitlines())
+    rows.append(row("Waiting", waiting == 0, f"{waiting} jobs are waiting. If one is stuck, remove them and print again." if waiting else "Nothing is waiting", "print-clear", "Remove them"))
+    rows.append(row("Settings", None, "Choose the usual printer, paper and colour.", "print-open", "Open Printers"))
+    return rows
+
+
+def desktop():
+    shell = run("systemctl", "--user", "is-active", "plasma-plasmashell")[1] == "active"
+    return [
+        row("Taskbar and Start", True if shell else False, "Running" if shell else "The taskbar isn't running.", "shell", "Start it"),
+        row("Something looks wrong?", None, "Starts the taskbar, Start and the desktop again. Your programs stay open.", "shell", "Start it again"),
+        row("An app is missing in Start", None, "Makes the list of apps again.", "menu", "Make it again"),
+        row("An app hangs", None, "Close it in Task Manager.", "tasks", "Open Task Manager"),
+        row("The taskbar moved or lost its buttons", None, "Settings > Personalise has the taskbar and its place.", "look", "Open")]
+
+
+LOOKS = {"internet": internet, "sound": sound, "bluetooth": bluetooth, "printer": printer, "desktop": desktop}
+
+
+# --- Repairing
+
+def shut_and_open(off, on, wait=2):
+    run(*off)
+    time.sleep(wait)
+    return run(*on, timeout=30)[0]
+
+
+def begin(*command):
+    try:
+        subprocess.Popen(command, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except OSError:
+        return False
+
+
+def play():
+    tune = next((f for f in ("/usr/share/sounds/dsnakes/stereo/completion-success.oga", "/usr/share/sounds/ocean/stereo/completion-success.oga") if os.path.exists(f)), "")
+    return bool(tune) and run("pw-play", tune, timeout=15)[0]
+
+
+def page(name):
+    return lambda: begin("kcmshell6", name)
+
+
+FIXES = {
+    # systemctl asks for your password by itself where it is needed
+    "net-service": lambda: run("systemctl", "start", "NetworkManager", timeout=120)[0],
+    "net-on": lambda: run("nmcli", "networking", "on")[0],
+    "wifi-on": lambda: run("nmcli", "radio", "wifi", "on")[0],
+    "net-choose": page("kcm_networkmanagement"),
+    "net-again": lambda: shut_and_open(("nmcli", "networking", "off"), ("nmcli", "networking", "on")) and wait_for_network(),
+    "portal": lambda: begin("xdg-open", SIGN_IN),
+    "dns": lambda: begin("dsnakesos-control", "--find", "Encrypted DNS"),
+    "clock": lambda: run("timedatectl", "set-ntp", "true", timeout=120)[0],
+    "sound-again": lambda: run("systemctl", "--user", "restart", "pipewire", "pipewire-pulse", "wireplumber", timeout=30)[0] and settle(),
+    "sound-choose": page("kcm_pulseaudio"),
+    "unmute": lambda: run("pactl", "set-sink-mute", "@DEFAULT_SINK@", "0")[0],
+    "louder": lambda: run("pactl", "set-sink-volume", "@DEFAULT_SINK@", "50%")[0],
+    "test-sound": play,
+    "bt-service": lambda: run("systemctl", "start", "bluetooth", timeout=120)[0] and settle(),
+    "bt-on": lambda: run("rfkill", "unblock", "bluetooth")[0] and settle(1) and run("bluetoothctl", "power", "on")[0],
+    "bt-again": lambda: shut_and_open(("bluetoothctl", "power", "off"), ("bluetoothctl", "power", "on")),
+    "bt-choose": page("kcm_bluetooth"),
+    "print-open": page("kcm_printer_manager"),
+    "print-service": lambda: run("systemctl", "start", "cups.socket", timeout=120)[0],
+    "print-clear": lambda: run("cancel", "-a")[0],
+    "shell": lambda: run("systemctl", "--user", "restart", "plasma-plasmashell", timeout=40)[0],
+    "menu": lambda: run("kbuildsycoca6", "--noincremental", timeout=60)[0],
+    "tasks": lambda: begin("dsnakesos-tasks"),
+    "look": lambda: begin("dsnakesos-hello", "look")}
+
+
+def settle(seconds=2):
+    time.sleep(seconds)
+    return True
+
+
+def wait_for_network():
+    for _ in range(20):
+        if any(re.fullmatch(r"(wifi|ethernet):connected", line) for line in run("nmcli", "-t", "-f", "TYPE,STATE", "device")[1].splitlines()):
+            return True
+        time.sleep(1)
+    return False
+
+
+def repair(what):
+    if what.startswith("print-resume "):
+        name = what.split(" ", 1)[1]
+        return re.fullmatch(r"[\w.+-]+", name) is not None and run("cupsenable", "--", name)[0]
+    return what in FIXES and bool(FIXES[what]())
+
+
+def window(page):
+    import dsnakes_ui as ui
+    from PySide6.QtCore import Property, QObject, Signal, Slot
+
+    class Fix(QObject):
+        changed = Signal()
+        message = Signal(str)
+
+        def __init__(self):
+            super().__init__()
+            self._rows, self._busy, self._turn = {}, "", 0
+
+        def _work(self, job, what):
+            """One thing at a time, outside the window so it never freezes."""
+            if self._busy:
+                return
+            self._busy = what
+            self.changed.emit()
+
+            def go():
+                try:
+                    job()
+                finally:
+                    self._busy = ""
+                    self.changed.emit()
+            threading.Thread(target=go, daemon=True).start()
+
+        @Slot(str)
+        def look(self, problem):
+            if problem in LOOKS:
+                self._work(lambda: self._rows.update({problem: LOOKS[problem]()}), "look")
+
+        @Slot(str, str)
+        def fix(self, problem, what):
+            if problem not in LOOKS or what not in [r["fix"] for r in self._rows.get(problem, []) if r["fix"]]:
+                return  # only what is on the page
+
+            def job():
+                if not repair(what):
+                    self.message.emit("That didn't work. Restart the PC and try once more.")
+                self._rows[problem] = LOOKS[problem]()
+            self._work(job, what)
+
+        @Slot()
+        def guide(self):
+            begin("dsnakesos-help", "fix")
+
+        rows = Property("QVariant", lambda self: self._rows, notify=changed)
+        busy = Property(str, lambda self: self._busy, notify=changed)
+    return ui.show("dsnakesos-fix", "Fix.qml", "dsnakes-fix", Fix, page=page)
+
+
+def main(args):
+    if len(args) > 1 or (args and args[0] not in LOOKS):
+        return __doc__
+    return window(args[0] if args else "internet")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

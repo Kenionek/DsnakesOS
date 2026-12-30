@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Fix
+Name[nl]=DSnakes Reparatie
+Name[pl]=DSnakes Naprawa
+Comment=No internet, sound, Bluetooth or printer? This finds out why
+Comment[nl]=Geen internet, geluid, Bluetooth of printer? Dit zoekt uit waarom
+Comment[pl]=Brak internetu, dźwięku, Bluetooth lub drukarki? Sprawdź dlaczego
+Exec=dsnakesos-fix
+Icon=dsnakes-fix
+Categories=System;Utility;
+Keywords=troubleshoot;repair;wifi;internet;sound;bluetooth;printer;broken;taskbar;
+StartupNotify=true

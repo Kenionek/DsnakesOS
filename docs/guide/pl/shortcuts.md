@@ -29,7 +29,11 @@
 | Klawisze | Co robią |
 |---|---|
 | `Meta+Shift+G` | Włącza lub wyłącza Tryb gry |
+| `Meta+Shift+N` | Tworzy szybką notatkę |
 | `Meta+Shift+K` | Zaznacza moment w nagraniu lub transmisji |
+| `Meta+Shift+M` | Włącza lub wyłącza mikrofon w DSnakes Live |
+| `Meta+Shift+B` | Robi przerwę w transmisji i wraca |
+| `Meta+Shift+C` | Zapisuje klip z transmisji |
 | `Meta+Shift+T` | Kopiuje słowa z części ekranu |
 | `Meta+Alt+S` | Udostępnia część ekranu na DSnakes Social |
 | `Meta+Page Up` | Powiększa okno do maksimum |

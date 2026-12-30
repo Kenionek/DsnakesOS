@@ -29,7 +29,11 @@
 | Keys | What they do |
 |---|---|
 | `Meta+Shift+G` | Turns Game Mode on or off |
+| `Meta+Shift+N` | Makes a quick note |
 | `Meta+Shift+K` | Marks a moment in your recording or stream |
+| `Meta+Shift+M` | Turns your microphone in DSnakes Live on or off |
+| `Meta+Shift+B` | Takes a break in your stream and comes back |
+| `Meta+Shift+C` | Saves a clip of your stream |
 | `Meta+Shift+T` | Copies the words in a part of the screen |
 | `Meta+Alt+S` | Shares a part of the screen on DSnakes Social |
 | `Meta+Page Up` | Makes the window as large as possible |

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=DSnakes Recorder
+Name[nl]=DSnakes Recorder
+Name[pl]=DSnakes Dyktafon
+Comment=Record your voice or the sound of the PC
+Comment[nl]=Neem je stem of het geluid van de pc op
+Comment[pl]=Nagraj głos lub dźwięk komputera
+Exec=dsnakesos-recorder
+Icon=dsnakes-recorder
+Categories=AudioVideo;Audio;Recorder;
+Keywords=voice recorder;sound recorder;dictaphone;microphone;memo;
+StartupNotify=true

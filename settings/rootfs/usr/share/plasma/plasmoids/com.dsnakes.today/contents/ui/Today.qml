@@ -18,6 +18,10 @@ Rectangle {
     readonly property alias weather: sky.now
     Weather { id: sky }
     signal opened(string url)
+    property string note       // the text of the note you put on the desktop
+    property string noteColour
+    signal noteOpened
+    readonly property var paint: ({ green: "#4caf50", yellow: "#e8b93f", red: "#ef5a6f", blue: "#3d9be9", purple: "#b06af0" })
 
     readonly property var texts: ({
         en: { game: "Game of the day", play: "Play", news: "DSnakes News", all: "All news", wait: "Loading…", off: "Can't reach the DSnakes Network. Trying again soon." },
@@ -94,6 +98,22 @@ Rectangle {
                 text: today.t.play
                 onClicked: today.open("https://games.dsnakes.com/" + today.game.id + ".html")
             }
+        }
+
+        Rectangle {
+            objectName: "note"
+            visible: today.note.trim() !== ""
+            width: parent.width; height: Math.min(noteText.implicitHeight, 132) + 24; radius: 16
+            color: noteArea.containsMouse ? today.veil(0.11) : today.veil(0.07)
+            Rectangle { x: 10; y: 12; width: 4; height: parent.height - 24; radius: 2; color: today.paint[today.noteColour] || today.accent }
+            Text {
+                id: noteText
+                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 26; rightMargin: 14; topMargin: 12 }
+                height: 132; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 7; elide: Text.ElideRight
+                color: today.ink; font.pixelSize: 14
+                text: today.note.trim().replace(/^\s*- \[ \] /gm, "○  ").replace(/^\s*- \[[xX]\] /gm, "✓  ").replace(/^#+ /gm, "")
+            }
+            MouseArea { id: noteArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: today.noteOpened() }
         }
 
         Text { text: today.failed && today.stories.length === 0 ? "DSnakes Network" : today.t.news; textFormat: Text.PlainText; color: today.ink; font { pixelSize: 17; weight: Font.DemiBold } }

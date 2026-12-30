@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Reminders of DSnakes Notes
+Exec=dsnakesos-notes arm
+Icon=dsnakes-notes
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

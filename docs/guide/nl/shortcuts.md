@@ -29,7 +29,11 @@
 | Toetsen | Wat ze doen |
 |---|---|
 | `Meta+Shift+G` | Zet de Gamemodus aan of uit |
+| `Meta+Shift+N` | Maakt een snelle notitie |
 | `Meta+Shift+K` | Markeert een moment in je opname of stream |
+| `Meta+Shift+M` | Zet je microfoon in DSnakes Live aan of uit |
+| `Meta+Shift+B` | Neemt pauze in je stream en komt terug |
+| `Meta+Shift+C` | Bewaart een clip van je stream |
 | `Meta+Shift+T` | Kopieert de woorden in een stuk van het scherm |
 | `Meta+Alt+S` | Deelt een stuk van het scherm op DSnakes Social |
 | `Meta+Page Up` | Maakt het venster zo groot mogelijk |
