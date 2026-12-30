@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# Makes the keys that sign DsnakesOS packages. Run once, on your own PC, by a
-# person: whoever has a private half can put software on every DsnakesOS PC.
-#   signing key   goes to GitHub, for the signing step only
-#   reserve key   stays offline. PCs trust it from the start, so a lost or stolen
-#                 signing key can be replaced with a normal update.
+# Makes the keys for DsnakesOS packages. For the maintainer, run once.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 public="$here/settings/rootfs/usr/share/pacman/keyrings"
