@@ -2,8 +2,8 @@
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 New-Item -ItemType Directory shots -Force | Out-Null
-$old = (Resolve-Path "DSnakes-Browse-Setup-0.1.1.exe").Path
-$new = (Resolve-Path "DSnakes-Browse-Setup-0.1.2.exe").Path
+$old = (Resolve-Path "DSnakes-Browse-Setup-0.1.2.exe").Path
+$new = (Resolve-Path "DSnakes-Browse-Setup-0.1.7.exe").Path
 $bad = 0
 function Check($ok, $what) { if ($ok) { Write-Host "ok    $what" } else { Write-Host "BAD   $what"; $script:bad++ } }
 function Shot($name) {
@@ -36,19 +36,36 @@ foreach ($dir in "$env:LOCALAPPDATA\Programs\DSnakes Browse", "C:\Users\Łukasz 
   $tag = if ($dir -like "*ukasz*") { "letters" } else { "normal" }
   $profile = "$env:RUNNER_TEMP\profile $tag ł"; New-Item -ItemType Directory $profile | Out-Null
 
-  Check ((Setup $old $dir) -eq 0 -and (Shown) -eq "0.1.1") "0.1.1 installs"
-  $w = Open $dir $profile; Check $w "0.1.1 opens a window: $($w.MainWindowTitle)"
-  Check ((Setup $new $dir) -eq 3 -and (Shown) -eq "0.1.1") "0.1.2 is refused while the browser is open"
-  Check (CloseAll $dir) "0.1.1 closes"
-
-  Check ((Setup $new $dir) -eq 0 -and (Shown) -eq "0.1.2") "0.1.2 installs over 0.1.1"
-  Check (-not (Test-Path "$dir\update.new") -and -not (Test-Path "$dir\update.old") -and -not (Test-Path "$dir\update.state")) "nothing left of the update"
+  Check ((Setup $old $dir) -eq 0 -and (Shown) -eq "0.1.2") "0.1.2 installs"
   $w = Open $dir $profile; Check $w "0.1.2 opens a window: $($w.MainWindowTitle)"
+  Check ((Setup $new $dir) -eq 3 -and (Shown) -eq "0.1.2") "0.1.7 is refused while the browser is open"
+  Shot "$tag-old"
+  $helper = "$env:RUNNER_TEMP\update $tag ł"; New-Item -ItemType Directory $helper | Out-Null
+  Copy-Item "$dir\dsnakes-browse.exe" "$helper\dsnakes-update.exe"; Copy-Item $new $helper
+  $main = (Running $dir | Where-Object { $_.CommandLine -notlike "*-contentproc*" } | Select-Object -First 1).ProcessId
+  $before = Get-Date
+  $sum = (Get-FileHash $new).Hash.ToLower()
+  $line = "--run-update `"$dir`" `"$helper\$(Split-Path $new -Leaf)`" $sum $main `"$profile`" `"$profile`" `"$helper\result`""
+  $h = Start-Process "$helper\dsnakes-update.exe" $line -PassThru
+  Start-Sleep 3; $w = Window $dir 2; if ($w) { [void]$w.CloseMainWindow() }
+  foreach ($n in 1..180) { if (Test-Path "$helper\result") { break }; Start-Sleep 1 }
+  $said = Get-Content "$helper\result" -ErrorAction SilentlyContinue
+  Check ($said -eq "ok" -and (Shown) -eq "0.1.7") "0.1.2 updates itself to 0.1.7: $said, $([int]((Get-Date) - $before).TotalSeconds) seconds, now $(Shown)"
+  $w = Window $dir; Check ($w -and $w.StartTime -gt $before) "and starts again: $($w.MainWindowTitle)"
+  Start-Sleep 6; Shot "$tag-self-update-from-old"
+  foreach ($n in 1..60) { if (Test-Path "$profile\dsnakes-ads.txt") { break }; Start-Sleep 1 }
+  $rules = @(Get-Content "$profile\dsnakes-ads.txt" -ErrorAction SilentlyContinue).Count
+  Check ($rules -gt 10000) "the list of ads arrived: $rules lines"
+  Check (CloseAll $dir) "0.1.7 closes"
+
+  Check ((Setup $new $dir) -eq 0 -and (Shown) -eq "0.1.7") "0.1.7 installs over itself"
+  Check (-not (Test-Path "$dir\update.new") -and -not (Test-Path "$dir\update.old") -and -not (Test-Path "$dir\update.state")) "nothing left of the update"
+  $w = Open $dir $profile; Check $w "0.1.7 opens a window: $($w.MainWindowTitle)"
   Start-Sleep 5; Shot "$tag-after-update"
 
   # The browser's own update: its helper waits for the browser to close,
   # installs, and starts it again with the same profile.
-  $helper = "$env:RUNNER_TEMP\update $tag ł"; New-Item -ItemType Directory $helper | Out-Null
+  $helper = "$env:RUNNER_TEMP\again $tag ł"; New-Item -ItemType Directory $helper | Out-Null
   Copy-Item "$dir\dsnakes-browse.exe" "$helper\dsnakes-update.exe"; Copy-Item $new $helper
   $main = (Running $dir | Where-Object { $_.CommandLine -notlike "*-contentproc*" } | Select-Object -First 1).ProcessId
   $before = Get-Date
@@ -72,6 +89,13 @@ foreach ($dir in "$env:LOCALAPPDATA\Programs\DSnakes Browse", "C:\Users\Łukasz 
   Check ((Get-Content "$helper\result") -eq "changed") "a changed installer is refused"
   $w = Window $dir; Check $w "and the browser starts anyway"
   [void](CloseAll $dir)
+
+  # firefox.exe in our folder, started by hand, has to open our browser. In Polish.
+  Set-Content "$profile\user.js" 'user_pref("intl.locale.requested", "pl");'
+  Start-Process "$dir\firefox.exe" "--profile `"$profile`" about:dsnakes"
+  $w = Window $dir; Check ($w -and $w.MainWindowTitle -like "*DSnakes Browse*") "firefox.exe opens DSnakes Browse: $($w.MainWindowTitle)"
+  Start-Sleep 8; Shot "$tag-firefox-exe-polish"
+  Check (CloseAll $dir) "it closes too"
 
   Start-Process "$dir\uninstall.exe" "/S _?=$dir" -Wait
   $left = (Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object Name) -join " "
