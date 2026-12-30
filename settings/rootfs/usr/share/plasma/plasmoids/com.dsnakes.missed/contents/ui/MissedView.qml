@@ -29,7 +29,7 @@ FocusScope {
     // nothing in it can load a picture or a page.
     function plain(text) {
         const signs = { lt: "<", gt: ">", quot: "\"", apos: "'", "#39": "'", nbsp: " ", amp: "&" }
-        return String(text || "").replace(/<br\s*\/?>|<\/p>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&(lt|gt|quot|apos|#39|nbsp|amp);/g, (all, name) => signs[name]).trim()
+        return String(text || "").replace(/<\?[^>]*>/g, "").replace(/<br\s*\/?>|<\/p>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&(lt|gt|quot|apos|#39|nbsp|amp);/g, (all, name) => signs[name]).trim()
     }
     function when(date) {
         const d = new Date(date)

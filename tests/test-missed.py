@@ -30,7 +30,7 @@ ListModel {
         const now = Date.now()
         const add = more => append(Object.assign({ isGroup: false, isInGroup: false, isGroupExpanded: false, groupChildrenCount: 0, expandedGroupChildrenCount: 0, read: false, expired: true, hasDefaultAction: false, applicationName: "", applicationIconName: "", iconName: "", desktopEntry: "", summary: "", body: "", created: new Date(now - 60000), updated: new Date(NaN) }, more))
         add({ applicationName: "DSnakes Network", applicationIconName: "dsnakes", desktopEntry: "dsnakesos-friends", isGroup: true, groupChildrenCount: 5, expandedGroupChildrenCount: 3 })
-        add({ applicationName: "DSnakes Network", isInGroup: true, summary: "Ola sent you a message", body: "Are you <b>coming</b> tonight? 2 &lt; 3 &amp;lt; <img src=\\"http://127.0.0.1:9/x.png\\"/>", hasDefaultAction: true, expired: false })
+        add({ applicationName: "DSnakes Network", isInGroup: true, summary: "Ola sent you a message", body: "<?xml version=\\"1.0\\"?><html>Are you <b>coming</b> tonight? 2 &lt; 3 &amp;lt; <img src=\\"http://127.0.0.1:9/x.png\\"/></html>\n", hasDefaultAction: true, expired: false })
         add({ applicationName: "DSnakes Network", isInGroup: true, summary: "Jan likes your post" })
         add({ applicationName: "DSnakes Network", isInGroup: true, read: true, summary: "Your Daily streak is 12 days", created: new Date(now - 3 * 86400000) })
         add({ applicationName: "Phone", applicationIconName: "phone", desktopEntry: "dsnakesos-phone", summary: "Missed call", body: "Mum<br/>two times", created: new Date(now - 7200000) })
