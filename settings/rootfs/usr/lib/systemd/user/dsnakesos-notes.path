@@ -1,0 +1,5 @@
+[Unit]
+Description=Colours and reminders of notes from your other devices
+
+[Path]
+DirectoryNotEmpty=%E/dsnakesos/notes-in

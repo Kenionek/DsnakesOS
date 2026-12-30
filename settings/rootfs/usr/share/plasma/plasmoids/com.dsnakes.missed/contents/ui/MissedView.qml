@@ -17,11 +17,15 @@ FocusScope {
     signal clear
     signal settings
     signal done
+    property alias entries: calendar.entries
+    signal look(int year, int month)
+    signal openEntry(string id)
+    function today() { calendar.reset() }
     readonly property color ink: dark ? "#eeeff3" : "#12160f"
     readonly property color dim: Qt.alpha(ink, 0.66)
     function veil(a) { return dark ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0.08, 0.03, a) }
     implicitWidth: 400
-    implicitHeight: Math.max(250, Math.min(620, list.contentHeight + 96))
+    implicitHeight: calendar.implicitHeight + 24 + Math.max(170, Math.min(330, list.contentHeight + 80))
     Texts { id: words; language: view.language }
     Keys.onEscapePressed: done()
 
@@ -80,7 +84,7 @@ FocusScope {
     ListView {
         id: list
         objectName: "list"
-        anchors { fill: parent; topMargin: view.quiet ? 82 : 60; leftMargin: 14; rightMargin: 14; bottomMargin: 14 }
+        anchors { fill: parent; topMargin: view.quiet ? 82 : 60; leftMargin: 14; rightMargin: 14; bottomMargin: calendar.height + 30 }
         clip: true; spacing: 6; boundsBehavior: Flickable.StopAtBounds
         model: view.model
         activeFocusOnTab: false
@@ -139,8 +143,18 @@ FocusScope {
     }
     Column {
         objectName: "none"
-        visible: list.count === 0; anchors { centerIn: parent; verticalCenterOffset: 16 } spacing: 12
-        Picture { anchors.horizontalCenter: parent.horizontalCenter; width: 40; height: 40; opacity: 0.6; name: "dsnakes-sym-bell" }
+        visible: list.count === 0; anchors { centerIn: list } spacing: 10
+        Picture { anchors.horizontalCenter: parent.horizontalCenter; width: 34; height: 34; opacity: 0.6; name: "dsnakes-sym-bell" }
         Label { color: view.dim; text: words.t.none }
+    }
+    Rectangle { anchors { left: parent.left; right: parent.right; margins: 14; bottom: calendar.top; bottomMargin: 6 } height: 1; color: view.veil(0.12) }
+    Calendar {
+        id: calendar
+        objectName: "calendar"
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14; bottomMargin: 12 }
+        height: implicitHeight
+        view: view; words: words.t; language: view.language
+        onLook: (year, month) => view.look(year, month)
+        onOpen: id => view.openEntry(id)
     }
 }

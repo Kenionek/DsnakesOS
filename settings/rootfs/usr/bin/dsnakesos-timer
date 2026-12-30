@@ -17,6 +17,7 @@ import time
 from datetime import datetime, timedelta
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_phone  # noqa: E402
 from dsnakes_words import tr  # noqa: E402
 
 KINDS = ("focus", "alarm", "off")
@@ -89,11 +90,13 @@ def hold(minutes):
     time.sleep(minutes * 60 - 4)
     bus.close()  # pop-ups are back
     time.sleep(1)
+    dsnakes_phone.also(tr("Focus time is over"))
     note("Focus time is over", "Well done. Time for a short break.", "--hint=string:sound-name:completion-success")
 
 
 def ring(kind):
     if kind == "alarm":
+        dsnakes_phone.also(tr("Time's up"))
         note("Time's up", "Your timer has finished.", "--urgency=critical", "--hint=string:sound-name:message-attention")
         return
     ends = time.monotonic() + WARNING
@@ -196,6 +199,7 @@ def wake(number, when):
     if time.time() - when > LATE:
         run("notify-send", "--app-name=DSnakes Timer", "--hint=string:desktop-entry:dsnakesos-timer", "--icon=dsnakes-timer", title, tr(f"This alarm was at {clock}, but the PC was off or asleep."))
         return
+    dsnakes_phone.also(f"{clock}  {title}")
     popup = subprocess.Popen(["notify-send", "--app-name=DSnakes Timer", "--hint=string:desktop-entry:dsnakesos-timer", "--icon=dsnakes-timer", "--urgency=critical", "--hint=boolean:suppress-sound:true",
                               f"--action=stop={tr('Stop')}", f"--action=again={tr('In 10 minutes')}", title, clock], stdout=subprocess.PIPE, text=True)
     ends = time.monotonic() + RINGS

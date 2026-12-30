@@ -2,33 +2,16 @@
 """DSnakes Phone: files, messages and the clipboard between this PC and your phone.
 A simple window in front of KDE Connect, which does the work."""
 import os
-import re
 import subprocess
 import sys
 import tempfile
 import threading
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_phone  # noqa: E402
+from dsnakes_phone import cli, devices  # noqa: E402
+
 APP = "https://kdeconnect.kde.org/download.html"
-ENGLISH = {**os.environ, "LC_ALL": "C.UTF-8", "LANGUAGE": "en"}
-ID = re.compile(r"[A-Za-z0-9_-]{8,64}")
-
-
-def cli(*args, timeout=15):
-    try:
-        done = subprocess.run(["kdeconnect-cli", *args], capture_output=True, text=True, check=False, env=ENGLISH, timeout=timeout)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return done.stdout if done.returncode == 0 else None
-
-
-def devices(text):
-    """- Pixel 9: 0123abcd (paired and reachable)"""
-    found = []
-    for name, ident, state in re.findall(r"^- (.+): (\S+)(?: \((.+)\))?$", text or "", re.M):
-        if ID.fullmatch(ident):
-            found.append({"id": ident, "name": name, "paired": "paired" in state and "unpaired" not in state, "near": "reachable" in state})
-    return sorted(found, key=lambda d: (not d["paired"], not d["near"], d["name"].lower()))
 
 
 def battery(ident):
@@ -72,6 +55,8 @@ def window(folder):
         code = Property(str, lambda self: self._picture, constant=True)
         open = Property(bool, lambda self: os.path.exists("/var/lib/dsnakesos/phone-allowed"), notify=changed)
 
+        reminders = Property(bool, lambda self: dsnakes_phone.wanted(), lambda self, on: (dsnakes_phone.want(on), self.changed.emit()), notify=changed)
+
         def _keep(self, devices):
             self._looking = False
             if devices != self._devices:
@@ -108,6 +93,13 @@ def window(folder):
         @Slot(str)
         def ring(self, ident):
             self._tell("Your phone is ringing.", "--device", ident, "--ring")
+
+        @Slot()
+        def tryReminder(self):
+            def work():
+                sent = dsnakes_phone.send(ui.dsnakes_words.tr("This is how a reminder looks."))
+                self.said.emit("Look at your phone." if sent else "That didn't work. Is the phone on the same Wi-Fi, with KDE Connect open?")
+            threading.Thread(target=work, daemon=True).start()
 
         @Slot(str)
         def clipboard(self, ident):

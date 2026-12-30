@@ -1,0 +1,69 @@
+#!/usr/bin/python3
+"""Your alarms and reminders on a calendar, for the panel with notifications.
+   dsnakesos-agenda YEAR MONTH      prints them, for the six weeks a calendar shows
+   dsnakesos-agenda open alarms|ID  opens what an entry is about"""
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import sys
+from datetime import date, datetime, timedelta
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/dsnakesos")
+from dsnakes_words import tr  # noqa: E402
+
+
+def program(name):
+    loader = importlib.machinery.SourceFileLoader(name.replace("-", "_"), os.path.join(os.path.dirname(os.path.realpath(__file__)), name))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
+def entries(year, month, now=None):
+    now = now or datetime.now()
+    first = date(year, month, 1)
+    first -= timedelta(days=first.weekday())
+    days = [first + timedelta(days=n) for n in range(42)]
+    timer, notes = program("dsnakesos-timer"), program("dsnakesos-notes")
+    found = []
+
+    def add(when, title, ident):
+        found.append({"day": f"{when:%Y-%m-%d}", "at": f"{when:%H:%M}", "title": title, "id": ident})
+    for alarm in timer.alarms():
+        if not alarm.get("on"):
+            continue
+        title, coming = alarm.get("name") or tr("Alarm"), datetime.fromtimestamp(alarm.get("next") or 0)
+        if not alarm["days"]:
+            if coming > now and coming.date() in days:
+                add(coming, title, "alarms")
+            continue
+        hour, minute = map(int, alarm["at"].split(":"))
+        for day in days:
+            when = datetime(day.year, day.month, day.day, hour, minute)
+            if when > now and day.weekday() in alarm["days"]:
+                add(when, title, "alarms")
+    for name, more in notes.extras().items():
+        when = datetime.fromtimestamp(float(more.get("remind") or 0))
+        text = notes.read(name) if when > now and when.date() in days else None
+        if text is not None:
+            add(when, notes.heading(text) or tr("Reminder"), name.encode().hex())
+    return sorted(found, key=lambda e: (e["day"], e["at"], e["title"]))
+
+
+def main(args):
+    if len(args) == 2 and args[0] == "open":
+        if args[1] == "alarms":
+            os.execvp("dsnakesos-timer", ["dsnakesos-timer", "alarms"])
+        if re.fullmatch(r"(?:[0-9a-f]{2})+", args[1]):
+            os.execvp("dsnakesos-notes", ["dsnakesos-notes", "open", os.fsdecode(bytes.fromhex(args[1]))])
+    if len(args) == 2 and all(a.isdecimal() for a in args) and 1970 < int(args[0]) < 9000 and 1 <= int(args[1]) <= 12:
+        print(json.dumps(entries(int(args[0]), int(args[1]))))
+        return 0
+    return __doc__
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

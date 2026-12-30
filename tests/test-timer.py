@@ -95,6 +95,19 @@ change(next=now)
 timer.wake(1, now)
 said = log()
 assert "School" in said and timer.alarms()[0]["next"] > now and timer.alarms()[0]["on"], said
+# On the phone too, if you want that
+sent = []
+timer.dsnakes_phone.send = sent.append
+change(next=now)
+timer.wake(1, now)
+timer.dsnakes_phone.want(True)
+change(next=now)
+timer.wake(1, now)
+timer.ring("alarm")
+time.sleep(0.3)
+timer.dsnakes_phone.want(False)
+assert sorted(sent) == sorted([f"{datetime.fromtimestamp(now):%H:%M}  School", "Time's up"]), sent
+log()
 # In 10 minutes, and then again; an old time that nobody asked for stays quiet
 change(next=now)
 (tmp / "answer").write_text("again\n")

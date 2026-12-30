@@ -48,6 +48,17 @@ ApplicationWindow {
             }
 
             Part {
+                visible: win.paired.length > 0
+                Item {
+                    width: parent.width; height: Math.max(27, remind.height)
+                    Title { id: remind; width: parent.width - 64; text: Look.tr("Alarms and reminders on my phone") }
+                    Toggle { objectName: "reminders"; anchors.right: parent.right; checked: win.backend.reminders; onToggled: win.backend.reminders = checked; Accessible.name: remind.text }
+                }
+                Note { text: Look.tr("When an alarm, timer or reminder goes off here, your phone shows it too. The PC has to be on, and the phone on the same network. It's a message: it doesn't keep ringing like an alarm.") }
+                Choice { objectName: "try"; visible: win.backend.reminders; text: Look.tr("Try it"); onClicked: win.backend.tryReminder() }
+            }
+
+            Part {
                 visible: !win.paired.length || win.adding
                 Title { text: Look.tr("Connect your phone") }
                 Note { text: Look.tr("Send photos and files both ways, see your phone's messages on the PC, and copy on one and paste on the other. It stays inside your own network.") }

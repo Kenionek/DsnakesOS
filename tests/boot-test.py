@@ -179,6 +179,12 @@ try:
     for _ in range(2):
         command("dsnakesos-timer ring alarm")
         time.sleep(2)
+    # What Browse brings has to be taken in, and be gone
+    command("systemctl --user is-active dsnakesos-notes.path")
+    command("cp /etc/hostname .config/dsnakesos/notes-in/x.json")
+    time.sleep(3)
+    command("ls -A .config/dsnakesos/notes-in")
+    command("dsnakesos-agenda 2026 12")
     keys("meta_l", "n")
     time.sleep(6)
     shot("13f-missed")

@@ -11,7 +11,7 @@ SHARE = Path(__file__).resolve().parent.parent / "settings/rootfs/usr/share"
 UI = SHARE / "plasma/plasmoids/com.dsnakes.missed/contents/ui"
 ICONS = SHARE / "icons/hicolor/scalable/actions"
 
-from PySide6.QtCore import QDateTime, QEventLoop, QTimer, QUrl  # noqa: E402
+from PySide6.QtCore import QDateTime, QEventLoop, QPointF, QTimer, QUrl  # noqa: E402
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtQml import QQmlComponent  # noqa: E402
 from PySide6.QtQuick import QQuickItem, QQuickView  # noqa: E402, F401
@@ -105,5 +105,44 @@ wait()
 root.setProperty("language", "en")
 wait()
 assert find("none").isVisible() and not find("clear").isVisible()
+# The calendar: Monday first, your alarms and reminders under their day
+calendar = find("calendar")
+looked, opened = [], []
+root.look.connect(lambda y, m: looked.append((y, m)))
+root.openEntry.connect(opened.append)
+calendar.setProperty("today", QDateTime(2026, 12, 30, 12, 0, 0))
+calendar.setProperty("year", 2026)
+calendar.setProperty("month", 11)
+calendar.setProperty("chosen", "2026-12-30")
+root.setProperty("entries", [{"day": "2026-12-30", "at": "18:00", "title": "Shopping", "id": "6162"}, {"day": "2026-12-31", "at": "07:30", "title": "Work", "id": "alarms"}])
+wait()
+first, second = find("day-2026-11-30"), find("day-2027-01-10")
+assert first and second and not find("day-2026-11-29") and not find("day-2027-01-11"), "six weeks from Monday"
+assert first.mapToScene(QPointF(0, 0)).x() < 40 and find("day-2026-12-30").property("busy") and not find("day-2026-12-29").property("busy")
+assert "December 2026" in texts() and "Wednesday 30 December" in texts() and "Shopping" in texts() and "Mon" in texts(), texts()
+view.resize(400, round(root.property("implicitHeight")))
+wait()
+assert root.property("implicitHeight") <= 640, "has to fit a small screen"
+if len(sys.argv) > 1:
+    view.grabWindow().save(f"{sys.argv[1]}/calendar.png")
+find("day-2026-12-31").clicked.emit()
+wait()
+find("entry-0").clicked.emit()
+assert opened == ["alarms"], opened
+find("day-2026-12-29").clicked.emit()
+wait()
+assert find("free").isVisible()
+find("after").clicked.emit()
+find("before").clicked.emit()
+find("before").clicked.emit()
+assert looked == [(2027, 0), (2026, 11), (2026, 10)], looked
+root.setProperty("language", "pl")
+wait()
+assert any(t.startswith("Listopad") for t in texts()), texts()
+root.metaObject().invokeMethod(root, "today")
+now = QDateTime.currentDateTime().date()
+assert looked[-1] == (now.year(), now.month() - 1)
+rule = re.search(r"/(\^\(alarms.*?\$)/\.test\(id\)", (UI / "main.qml").read_text())[1]
+assert re.fullmatch(rule, "alarms") and re.fullmatch(rule, "0aff") and not any(re.fullmatch(rule, x) for x in ("a; reboot", "", "$(x)", "-x"))
 assert not errors, errors
 print("missed OK")

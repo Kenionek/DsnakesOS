@@ -1799,5 +1799,13 @@
 "Press Win+N.": "Naciśnij Win+N.",
 "Alarms and a stopwatch": "Alarmy i stoper",
 "In DSnakes Timer: alarms for one day or every week, a stopwatch with laps, and your own number of minutes.": "W DSnakes Timer: alarmy na jeden dzień lub co tydzień, stoper z okrążeniami i własna liczba minut.",
-"Quick settings and notifications by the clock": "Szybkie ustawienia i powiadomienia przy zegarze"
+"Quick settings and notifications by the clock": "Szybkie ustawienia i powiadomienia przy zegarze",
+"Alarms and reminders on my phone": "Alarmy i przypomnienia na moim telefonie",
+"When an alarm, timer or reminder goes off here, your phone shows it too. The PC has to be on, and the phone on the same network. It's a message: it doesn't keep ringing like an alarm.": "Gdy tutaj włączy się alarm, minutnik lub przypomnienie, telefon też to pokaże. Komputer musi być włączony, a telefon w tej samej sieci. To wiadomość: nie dzwoni bez przerwy jak budzik.",
+"Try it": "Wypróbuj",
+"This is how a reminder looks.": "Tak wygląda przypomnienie.",
+"A calendar with your plans": "Kalendarz z Twoimi planami",
+"Under your notifications: a month with your alarms and reminders. Click a day to see what's on it.": "Pod powiadomieniami: miesiąc z alarmami i przypomnieniami. Kliknij dzień, aby zobaczyć, co jest zaplanowane.",
+"Reminders on your phone": "Przypomnienia na telefonie",
+"Alarms and reminders can show on your phone too. Switch it on in DSnakes Phone.": "Alarmy i przypomnienia mogą pojawiać się też na telefonie. Włącz to w DSnakes Phone."
 }

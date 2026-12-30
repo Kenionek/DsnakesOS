@@ -12,6 +12,8 @@ Wszystko na tym komputerze działa bez konta DSnakes. Z kontem dostajesz trochę
 - **DSnakes Tutorials** ma poradniki pisane przez ludzi na DSnakes. Wyszukaj to, czego chcesz się nauczyć.
 - **DSnakes Music** odtwarza utwory udostępnione na DSnakes. Klawisze multimedialne też działają.
 - **DSnakes Timer** ma alarmy, minutnik i stoper, daje czas skupienia bez powiadomień i później wyłącza komputer. Aby alarm zadzwonił, komputer musi być włączony i nie może być uśpiony.
+- **Dzwonek przy zegarze** (Win+N) pokazuje powiadomienia, które Cię ominęły, oraz kalendarz z alarmami i przypomnieniami. Kliknij dzień, aby zobaczyć, co jest zaplanowane.
+- **DSnakes Phone** może pokazywać alarmy i przypomnienia także na telefonie. Włącz to tam i zostaw komputer włączony. Telefon pokaże wiadomość, ale nie będzie dzwonił bez przerwy.
 - Wpisz w Start nazwę z Windows, na przykład "Notepad" lub "Control Panel", a zobaczysz, co ją tu zastępuje.
 - Kliknij prawym przyciskiem ikonę DSnakes na pasku zadań, aby zobaczyć skróty, na przykład do DSnakes Daily lub wiadomości.
 

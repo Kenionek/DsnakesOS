@@ -246,6 +246,55 @@ w.backend.trash(name)
 assert (tmp / "trash" / name).exists() and name not in notes.extras() and not w.said
 w.backend.trash("../../x.md")
 assert notes.main(["open", "../x.md"]) == "no such note" and notes.read("../x.md") is None
+# From your other devices, through DSnakes Browse
+import shutil  # noqa: E402
+inbox = Path(notes.INBOX)
+inbox.mkdir(parents=True, exist_ok=True)
+notes.write("other.md", "Buy cake\n")
+notes.write("mine.md", "Mine\n")
+soon = int(time.time()) + 7200
+notes.put("mine.md", colour="blue", remind=soon)
+
+
+def bring(name, data):
+    (inbox / name).write_text(data if isinstance(data, str) else json.dumps(data))
+    notes.take_in()
+    assert not list(inbox.iterdir()), "nothing may stay behind"
+    return notes.extras()
+
+
+got = bring("1.json", {"other.md": {"colour": "red", "pinned": True, "remind": soon}, "../x.md": {"colour": "red"}, ".x.md": {"pinned": True}})
+assert got["other.md"] == {"colour": "red", "pinned": True, "remind": soon} and set(got) == {"other.md", "mine.md"}, got
+assert f"{notes.unit('other.md')}-{soon}" in asked(), "the reminder is set"
+got = bring("2.json", {"other.md": {"colour": "pink", "pinned": "yes", "remind": time.time() - 50}, "mine.md": 5})
+assert got["other.md"]["remind"] == soon and got["other.md"]["colour"] == "red" and got["mine.md"]["colour"] == "blue", got
+got = bring("3.json", {"other.md": {"colour": "", "pinned": False, "remind": 0}})
+assert "other.md" not in got, got
+for bad in ("{", "[1]", '{"other.md": {"remind": 1e999}}', '{"other.md": {"remind": true}}'):
+    assert "other.md" not in bring("4.json", bad), bad
+(inbox / "folder").mkdir()
+secret = tmp / "secret.json"
+secret.write_text('{"other.md": {"pinned": true}}')
+(inbox / "link.json").symlink_to(secret)
+notes.take_in()
+assert not list(inbox.iterdir()) and secret.exists() and "other.md" not in notes.extras(), "never follows a link"
+inbox.rmdir()
+assert notes.main(["arm"]) == 0 and inbox.is_dir() and "start dsnakesos-notes.path" in asked()
+
+# The calendar: alarms and reminders on their days
+from datetime import datetime  # noqa: E402
+agenda = program("agenda")
+now = datetime(2026, 12, 30, 12, 0)
+alarms = Path(os.environ["XDG_CONFIG_HOME"], "dsnakesos/alarms.json")
+alarms.write_text(json.dumps([
+    {"id": 1, "at": "07:30", "days": [2], "on": True, "name": "School", "next": 1}, {"id": 2, "at": "09:00", "days": [0], "on": False, "name": "Off"},
+    {"id": 3, "at": "18:00", "days": [], "on": True, "name": "", "next": datetime(2026, 12, 31, 18, 0).timestamp()}]))
+notes.put("mine.md", remind=datetime(2027, 1, 1, 9, 5).timestamp())
+found = agenda.entries(2026, 12, now)
+assert [(e["day"], e["at"], e["title"]) for e in found] == [("2026-12-31", "18:00", "Alarm"), ("2027-01-01", "09:05", "Mine"), ("2027-01-06", "07:30", "School")], found
+assert bytes.fromhex(found[1]["id"]) == b"mine.md" and len(agenda.entries(2027, 1, now)) == 7, agenda.entries(2027, 1, now)
+assert agenda.entries(2026, 10, now) == [] and all(agenda.main(x) == agenda.__doc__ for x in ([], ["2026", "13"], ["open", "x; y"], ["open", ""]))
+alarms.unlink()
 w.win.close()
 del w
 

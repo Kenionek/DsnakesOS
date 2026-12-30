@@ -9,9 +9,19 @@
     "The bell by the clock keeps every notification, sorted by app. Press Win+N."
    ],
    [
+    "x-office-calendar",
+    "A calendar with your plans",
+    "Under your notifications: a month with your alarms and reminders. Click a day to see what's on it."
+   ],
+   [
     "dsnakes-timer",
     "Alarms and a stopwatch",
     "In DSnakes Timer: alarms for one day or every week, a stopwatch with laps, and your own number of minutes."
+   ],
+   [
+    "dsnakes-phone",
+    "Reminders on your phone",
+    "Alarms and reminders can show on your phone too. Switch it on in DSnakes Phone."
    ],
    [
     "dsnakes-notes",

@@ -12,6 +12,8 @@ Everything on this PC works without a DSnakes account. With one you get a bit mo
 - **DSnakes Tutorials** has the guides people write on DSnakes. Search for what you want to learn.
 - **DSnakes Music** plays songs people share on DSnakes. The media keys on your keyboard work too.
 - **DSnakes Timer** has alarms, a timer and a stopwatch, gives you focus time without pop-ups, and turns the PC off later. For an alarm, the PC has to be on and awake.
+- **The bell by the clock** (Win+N) shows the notifications you missed, and a calendar with your alarms and reminders. Click a day to see what's on it.
+- **DSnakes Phone** can show your alarms and reminders on your phone too. Switch it on there, and keep the PC on. Your phone shows a message; it doesn't keep ringing.
 - Type a Windows name in Start, such as "Notepad" or "Control Panel", and it shows what does that here.
 - Right-click a DSnakes icon on the taskbar for shortcuts, such as DSnakes Daily or your messages.
 

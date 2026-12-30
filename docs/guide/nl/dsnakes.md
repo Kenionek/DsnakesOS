@@ -12,6 +12,8 @@ Alles op deze pc werkt zonder DSnakes-account. Met een account krijg je net wat 
 - **DSnakes Tutorials** heeft de gidsen die mensen op DSnakes schrijven. Zoek wat je wilt leren.
 - **DSnakes Music** speelt nummers die mensen op DSnakes delen. De mediatoetsen op je toetsenbord werken ook.
 - **DSnakes Timer** heeft wekkers, een timer en een stopwatch, geeft je focustijd zonder pop-ups, en zet de pc later uit. Voor een wekker moet de pc aanstaan en wakker zijn.
+- **De bel bij de klok** (Win+N) laat de meldingen zien die je hebt gemist, en een kalender met je wekkers en herinneringen. Klik op een dag om te zien wat er is.
+- **DSnakes Phone** kan je wekkers en herinneringen ook op je telefoon laten zien. Zet het daar aan, en laat de pc aan staan. Je telefoon toont een bericht; hij blijft niet rinkelen.
 - Typ een Windows-naam in Start, zoals "Notepad" of "Control Panel", en je ziet wat dat hier doet.
 - Rechtsklik op een DSnakes-pictogram in de taakbalk voor snelkoppelingen, zoals DSnakes Daily of je berichten.
 

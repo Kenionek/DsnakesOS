@@ -1,0 +1,6 @@
+[Unit]
+Description=Takes in colours and reminders of notes from your other devices
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dsnakesos-notes take-in

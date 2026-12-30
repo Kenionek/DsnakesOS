@@ -47,6 +47,18 @@ PlasmoidItem {
         engine: "executable"
         onNewData: source => disconnectSource(source)
     }
+    // Your alarms and reminders, read again each time you open the panel
+    property var entries: []
+    property string month: ""
+    P5Support.DataSource {
+        id: agenda
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            if (source !== root.month) return  // an older question
+            try { root.entries = JSON.parse(data.stdout) } catch (e) { root.entries = [] }
+        }
+    }
 
     compactRepresentation: MouseArea {
         property bool wasExpanded
@@ -79,6 +91,19 @@ PlasmoidItem {
         model: history
         quiet: root.quiet
         since: root.since
+        entries: root.entries
+        onLook: (year, month) => {
+            if (root.month) agenda.disconnectSource(root.month)
+            root.month = "dsnakesos-agenda " + year + " " + (month + 1)
+            agenda.connectSource(root.month)
+        }
+        onOpenEntry: id => {
+            if (!/^(alarms|[0-9a-f]+)$/.test(id)) return
+            programs.connectSource("dsnakesos-agenda open " + id)
+            root.expanded = false
+        }
+        Component.onCompleted: today()
+        Connections { target: root; function onExpandedChanged() { if (root.expanded) today() } }
         icon: Component { Kirigami.Icon { property var name; source: name; isMask: String(name).startsWith("dsnakes-sym-"); color: Kirigami.Theme.textColor } }
         Layout.minimumWidth: 400
         Layout.maximumWidth: 400

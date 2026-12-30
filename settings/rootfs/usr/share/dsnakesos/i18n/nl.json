@@ -1799,5 +1799,13 @@
 "Press Win+N.": "Druk op Win+N.",
 "Alarms and a stopwatch": "Wekkers en een stopwatch",
 "In DSnakes Timer: alarms for one day or every week, a stopwatch with laps, and your own number of minutes.": "In DSnakes Timer: wekkers voor één dag of elke week, een stopwatch met rondes, en je eigen aantal minuten.",
-"Quick settings and notifications by the clock": "Snelle instellingen en meldingen bij de klok"
+"Quick settings and notifications by the clock": "Snelle instellingen en meldingen bij de klok",
+"Alarms and reminders on my phone": "Wekkers en herinneringen op mijn telefoon",
+"When an alarm, timer or reminder goes off here, your phone shows it too. The PC has to be on, and the phone on the same network. It's a message: it doesn't keep ringing like an alarm.": "Gaat hier een wekker, timer of herinnering af, dan laat je telefoon dat ook zien. De pc moet aan staan en de telefoon op hetzelfde netwerk zitten. Het is een bericht: het blijft niet rinkelen zoals een wekker.",
+"Try it": "Probeer het",
+"This is how a reminder looks.": "Zo ziet een herinnering eruit.",
+"A calendar with your plans": "Een kalender met je plannen",
+"Under your notifications: a month with your alarms and reminders. Click a day to see what's on it.": "Onder je meldingen: een maand met je wekkers en herinneringen. Klik op een dag om te zien wat er is.",
+"Reminders on your phone": "Herinneringen op je telefoon",
+"Alarms and reminders can show on your phone too. Switch it on in DSnakes Phone.": "Wekkers en herinneringen kunnen ook op je telefoon verschijnen. Zet het aan in DSnakes Phone."
 }

@@ -100,6 +100,19 @@ assert [(d["name"], d["paired"], d["near"]) for d in found] == [("Pixel 9", True
 assert phone.devices(None) == []
 stub("kdeconnect-cli", f'echo "kdeconnect-cli $*" >> {tmp}/log\n[ "$1" != --list-devices ] || cat {tmp}/phones\n')
 (tmp / "phones").write_text(said)
+# Reminders on the phone: only phones that are connected and near, only when you want it
+import dsnakes_phone  # noqa: E402
+import threading  # noqa: E402
+dsnakes_phone.also("quiet")
+assert "ping" not in logged() and not dsnakes_phone.wanted()
+dsnakes_phone.want(True)
+dsnakes_phone.also("07:30  Work; reboot")
+for t in threading.enumerate():
+    if t is not threading.current_thread():
+        t.join(10)
+assert logged().count("ping") == 1 and "--device 0123456789abcdef --ping-msg=07:30  Work; reboot" in logged(), logged()
+dsnakes_phone.want(False)
+assert not dsnakes_phone.wanted()
 stub("qrencode", 'while [ "$1" != -o ]; do shift; done; echo "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 9 9\'><path d=\'M0 0h4v4H0zM5 5h4v4H5z\'/></svg>" > "$2"\n')
 stub("kdialog", f'echo "{home}/Documents/letter.txt"; echo "{home}/notes.txt"\n')
 
@@ -202,7 +215,16 @@ def phoning(win, press, shot):
     wait(600)
     text = logged()
     assert "--device 0123456789abcdef --ring" in text and text.count("--share") == 2, text
+    win.findChild(ui.QObject, "said").close()
+    toggle = items(win.contentItem(), "reminders")[0]
+    assert not toggle.property("checked") and not [i for i in items(win.contentItem(), "try") if i.isVisible()]
+    toggle.click()
+    wait(200)
+    assert dsnakes_phone.wanted()
     shot("phone")
+    press("try")
+    wait(600)
+    assert "--ping-msg=This is how" in logged()
 
 
 def new_phone(win, press, shot):

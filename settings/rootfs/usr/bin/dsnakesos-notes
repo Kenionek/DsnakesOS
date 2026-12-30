@@ -14,6 +14,7 @@ import fcntl
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -21,12 +22,14 @@ from datetime import datetime
 from urllib.parse import quote
 
 sys.path.insert(0, "/usr/lib/dsnakesos")
+import dsnakes_phone  # noqa: E402
 from dsnakes_words import tr  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 EXTRA = os.path.join(CONFIG, "dsnakesos/notes.json")  # colour, pin and reminder of each note
 NAME = re.compile(r"^[^/\0]+\.(?:md|txt)$")
+INBOX = os.path.join(CONFIG, "dsnakesos/notes-in")  # what DSnakes Browse brings from your other devices
 COLOURS = ("", "green", "yellow", "red", "blue", "purple")
 LARGEST = 10**6  # bigger files are not notes
 
@@ -146,6 +149,41 @@ def arm(name, when):
                "dsnakesos-notes", "ring", name).returncode == 0
 
 
+def take_in():
+    """Colours, pins and reminders from your phone or another PC: files in INBOX
+    as { "<note>": { "colour": "red", "pinned": true, "remind": <seconds> } }.
+    The oldest first, and every file is gone afterwards."""
+    try:
+        files = sorted(os.scandir(INBOX), key=lambda f: (f.stat(follow_symlinks=False).st_mtime_ns, f.name))
+    except OSError:
+        return
+    for file in files:
+        news = {}
+        with contextlib.suppress(OSError, ValueError):
+            if file.is_file(follow_symlinks=False) and file.stat().st_size <= LARGEST:
+                with open(file.path, encoding="utf-8") as f:
+                    news = json.load(f)
+        with contextlib.suppress(OSError):
+            shutil.rmtree(file.path) if file.is_dir(follow_symlinks=False) else os.unlink(file.path)
+        for name, more in news.items() if isinstance(news, dict) else ():
+            if not NAME.match(name) or name.startswith(".") or not isinstance(more, dict):
+                continue
+            values = {}
+            if more.get("colour") in COLOURS:
+                values["colour"] = more["colour"]
+            if isinstance(more.get("pinned"), bool):
+                values["pinned"] = more["pinned"]
+            when = more.get("remind")
+            if type(when) in (int, float) and (when == 0 or time.time() < when < time.time() + 10 * 366 * 86400):  # one from the past rang there
+                values["remind"] = when
+            was = extras().get(name, {})
+            put(name, **values)
+            if values.get("remind", was.get("remind", 0)) != was.get("remind", 0):
+                arm(name, when) if when else disarm(name)
+            if was.get("desktop"):
+                on_desktop()
+
+
 def arm_all():
     for name, more in extras().items():
         if more.get("remind") and read(name) is not None:
@@ -157,6 +195,7 @@ def ring(name):
     if text is None or not extras().get(name, {}).get("remind"):
         return
     put(name, remind=0)
+    dsnakes_phone.also(heading(text) or tr("Reminder"))
     said = run("notify-send", "--app-name=DSnakes Notes", "--hint=string:desktop-entry:dsnakesos-notes", "--icon=dsnakes-notes", "--urgency=critical", "--hint=string:sound-name:message-attention",
                f"--action=open={tr('Open')}", f"--action=later={tr('In 10 minutes')}", heading(text) or tr("Reminder"), tr("You asked to be reminded.")).stdout.strip()
     if said == "open":
@@ -228,6 +267,7 @@ def window(first=""):
 
         @Slot()
         def refresh(self):
+            take_in()
             found = notes()
             if found != self._notes:
                 self._notes = found
@@ -345,7 +385,13 @@ def main(args):
     if args == ["new"]:
         return window("new")
     if args == ["arm"]:
+        os.makedirs(INBOX, exist_ok=True)
+        take_in()
         arm_all()
+        run("systemctl", "--user", "start", "dsnakesos-notes.path")
+        return 0
+    if args == ["take-in"]:
+        take_in()
         return 0
     if args == ["show"]:
         on_desktop()
