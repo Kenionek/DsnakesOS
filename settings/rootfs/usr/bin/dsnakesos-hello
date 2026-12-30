@@ -49,7 +49,7 @@ if page == "--first-run":
             sys.exit(0)
         remember()
         try:
-            answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--icon=dsnakes", f"--action=default={tr('Show me')}", tr("DsnakesOS has something new"),
+            answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--hint=string:desktop-entry:dsnakesos-hello", "--icon=dsnakes", f"--action=default={tr('Show me')}", tr("DsnakesOS has something new"),
                                      ", ".join(tr(i[1]) for i in news["items"][:3])], capture_output=True, text=True, check=False, timeout=600).stdout.strip()
         except (OSError, subprocess.TimeoutExpired):
             answer = ""

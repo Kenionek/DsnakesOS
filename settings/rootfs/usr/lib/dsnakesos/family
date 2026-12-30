@@ -191,7 +191,7 @@ def main(words):
         sys.path.insert(0, "/usr/lib/dsnakesos")
         from dsnakes_words import tr
         minutes = int(words[1])
-        subprocess.run(["notify-send", "--app-name=DSnakes Family", "--icon=dsnakes-family", "--urgency=critical", "--expire-time=20000",
+        subprocess.run(["notify-send", "--app-name=DSnakes Family", "--hint=string:desktop-entry:dsnakesos-family", "--icon=dsnakes-family", "--urgency=critical", "--expire-time=20000",
                         tr("1 minute left") if minutes == 1 else tr(f"{minutes} minutes left"), tr("Save your work. The screen locks when the time is up.")], check=False)
     elif words == ["tick"]:
         tick()

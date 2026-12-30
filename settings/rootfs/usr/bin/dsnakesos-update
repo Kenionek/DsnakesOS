@@ -62,7 +62,7 @@ def look():
         f.write(key)
     names = " and ".join(OURS[n] for n, _ in news)
     try:
-        answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--icon=system-software-update", f"--action=default={tr('Update')}", tr(f"New version of {names}"),
+        answer = subprocess.run(["notify-send", "--app-name=DsnakesOS", "--hint=string:desktop-entry:dsnakesos-update", "--icon=system-software-update", f"--action=default={tr('Update')}", tr(f"New version of {names}"),
                                  tr("Update when it suits you. It updates the rest of the PC too.")], capture_output=True, text=True, check=False, timeout=3600).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return False

@@ -48,4 +48,11 @@ for page in pages:
         for verb in re.findall(r"dsnakesos/admin[\"', ]+([a-z-]+)", json.dumps(i).replace('\\"', '"')):
             assert re.search(rf"^    {verb}\)", admin, re.M), verb
 PY
+# KDE forgets messages from an app that doesn't say who it is. Game Mode, copied text and
+# "preparing Windows support" are only for that moment
+while read -r f; do
+    case $f in *-gamemode|*-text|*-wine-launch) continue;; esac
+    [ "$(grep -c '"notify-send"' "$f")" = "$(grep -c 'desktop-entry:' "$f")" ] || { echo "$f sends a message without its name"; exit 1; }
+    while read -r entry; do [ -f "settings/rootfs/usr/share/applications/$entry.desktop" ] || { echo "$f: no $entry"; exit 1; }; done < <(grep -oP 'desktop-entry:\K[a-z-]+(?=")' "$f")
+done < <(grep -rl 'notify-send' settings/rootfs/usr/bin settings/rootfs/usr/lib/dsnakesos --exclude-dir=__pycache__)
 echo "files OK"

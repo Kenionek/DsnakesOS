@@ -157,7 +157,7 @@ def ring(name):
     if text is None or not extras().get(name, {}).get("remind"):
         return
     put(name, remind=0)
-    said = run("notify-send", "--app-name=DSnakes Notes", "--icon=dsnakes-notes", "--urgency=critical", "--hint=string:sound-name:message-attention",
+    said = run("notify-send", "--app-name=DSnakes Notes", "--hint=string:desktop-entry:dsnakesos-notes", "--icon=dsnakes-notes", "--urgency=critical", "--hint=string:sound-name:message-attention",
                f"--action=open={tr('Open')}", f"--action=later={tr('In 10 minutes')}", heading(text) or tr("Reminder"), tr("You asked to be reminded.")).stdout.strip()
     if said == "open":
         subprocess.Popen(["dsnakesos-notes", "open", name], start_new_session=True)

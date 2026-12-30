@@ -119,7 +119,7 @@ def finish(code, problems, target, kind):
         if kind == "copy":
             save(MEMORY, {**load(MEMORY), "when": time.time(), "problems": problems})
         say("done", kind=kind, problems=problems)
-        run("notify-send", "--app-name=DSnakes Backup", "--icon=dsnakes-backup", tr("Your files are copied" if kind == "copy" else "Your files are back"),
+        run("notify-send", "--app-name=DSnakes Backup", "--hint=string:desktop-entry:dsnakesos-backup", "--icon=dsnakes-backup", tr("Your files are copied" if kind == "copy" else "Your files are back"),
             tr(f"{problems} files couldn't be copied." if problems else "Everything went well."))
         return 0
     full = code == 11 and shutil.disk_usage(target).free < 50 * 10**6

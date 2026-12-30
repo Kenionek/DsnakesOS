@@ -32,7 +32,7 @@ class Phone:
         with self.lock:
             if chat in self.ringing:
                 return
-            popup = subprocess.Popen(["notify-send", "--app-name=DSnakes Social", "--icon=dsnakes-social", "--category=call.incoming", f"--expire-time={RING_SECONDS * 1000}",
+            popup = subprocess.Popen(["notify-send", "--app-name=DSnakes Social", "--hint=string:desktop-entry:dsnakesos-friends", "--icon=dsnakes-social", "--category=call.incoming", f"--expire-time={RING_SECONDS * 1000}",
                                       f"--action=answer={tr('Answer')}", f"--action=decline={tr('Decline')}", "--", tr("Video call") if video else tr("Voice call"), name], stdout=subprocess.PIPE, text=True)
             self.ringing[chat] = popup
 

@@ -34,7 +34,10 @@ def safe_url(url):
 
 def show(title, body, url):
     # "--" so text starting with a dash can't be read as an option
-    command = ["notify-send", "--app-name=DSnakes Network", "--icon=dsnakes"]
+    # The desktop only keeps messages of apps it knows, in the list of what you missed
+    site = (urlsplit(url).hostname or "").removesuffix(".dsnakes.com") if url else ""
+    site = site if site in ("social", "games", "news") else "network"
+    command = ["notify-send", f"--app-name=DSnakes {site.capitalize()}", f"--icon={'dsnakes' if site == 'network' else 'dsnakes-' + site}", f"--hint=string:desktop-entry:dsnakes-{site}"]
     if url:
         command += ["--action=default=Open", f"--expire-time={CLICK_SECONDS * 1000}"]
     return subprocess.Popen([*command, "--", title, body], stdout=subprocess.PIPE, text=True), url

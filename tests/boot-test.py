@@ -17,7 +17,7 @@ NEWEST = json.loads((Path(__file__).resolve().parent.parent / "settings/rootfs/u
 EXPECTED = {
     "09-settings": "Settings", "11-hello-look": "Your look", "12-hello-help": "Short guides", "15-theme-gaming": "Your look",
     "15-theme-light": "Your look", "17-about": "What is DSnakes", "17-new": NEWEST["title"], "17-packs": "What do you use",
-    "17-instead": "What did you use", "17-webapps": "Websites as apps", "17-report": "Report a problem", "17-timer": "Focus", "17-timer-alarms": "New alarm", "13f-missed": "Notifications",
+    "17-instead": "What did you use", "17-webapps": "Websites as apps", "17-report": "Report a problem", "17-timer": "Focus", "17-timer-alarms": "No alarms yet", "13f-missed": "Clear all",
     "17-tour-polish": "Menu Start", "17-family": "DSnakes Family", "17-weather": "Amsterdam", "17-pc-check": "Will it work on this PC",
     "17-backup": "Back up your files", "17-phone": "Connect your phone", "17-dutch": "Systeem", "17-friends": "DSnakes Friends",
     "18-music": "DSnakes Music", "18-watch": "Shorts", "18-tutorials": "What do you want to learn", "18-live": "What kind of stream",
@@ -176,15 +176,15 @@ try:
     shot("13d-quick-settings")
     keys("esc")
     time.sleep(2)
-    for app, text in (("DSnakes", "one"), ("DSnakes", "two"), ("Phone", "three")):
-        command(f"notify-send -a {app} -t 1500 {text}")
-        time.sleep(1)
-    time.sleep(6)
+    for _ in range(2):
+        command("dsnakesos-timer ring alarm")
+        time.sleep(2)
     keys("meta_l", "n")
     time.sleep(6)
     shot("13f-missed")
     keys("esc")
     time.sleep(2)
+    command("command -v kstart")
     command("dsnakesos-quick state")
     time.sleep(5)
     shot("13e-quick-state")

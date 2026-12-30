@@ -36,7 +36,7 @@ def run(*command, **more):
 
 
 def note(title, text, *more, **options):
-    return run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", *more, tr(title), tr(text), **options)
+    return run("notify-send", "--app-name=DSnakes Timer", "--hint=string:desktop-entry:dsnakesos-timer", "--icon=dsnakes-timer", *more, tr(title), tr(text), **options)
 
 
 def running():
@@ -194,9 +194,9 @@ def wake(number, when):
     title = alarm.get("name") or tr("Alarm")
     clock = f"{datetime.fromtimestamp(when):%H:%M}"
     if time.time() - when > LATE:
-        run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", title, tr(f"This alarm was at {clock}, but the PC was off or asleep."))
+        run("notify-send", "--app-name=DSnakes Timer", "--hint=string:desktop-entry:dsnakesos-timer", "--icon=dsnakes-timer", title, tr(f"This alarm was at {clock}, but the PC was off or asleep."))
         return
-    popup = subprocess.Popen(["notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", "--urgency=critical", "--hint=boolean:suppress-sound:true",
+    popup = subprocess.Popen(["notify-send", "--app-name=DSnakes Timer", "--hint=string:desktop-entry:dsnakesos-timer", "--icon=dsnakes-timer", "--urgency=critical", "--hint=boolean:suppress-sound:true",
                               f"--action=stop={tr('Stop')}", f"--action=again={tr('In 10 minutes')}", title, clock], stdout=subprocess.PIPE, text=True)
     ends = time.monotonic() + RINGS
     while popup.poll() is None and time.monotonic() < ends:
@@ -214,7 +214,7 @@ def wake(number, when):
             sound.wait()
     if popup.poll() is None:
         popup.terminate()
-        run("notify-send", "--app-name=DSnakes Timer", "--icon=dsnakes-timer", title, tr(f"This alarm rang at {clock}. Nobody stopped it."))
+        run("notify-send", "--app-name=DSnakes Timer", "--hint=string:desktop-entry:dsnakesos-timer", "--icon=dsnakes-timer", title, tr(f"This alarm rang at {clock}. Nobody stopped it."))
     elif popup.stdout.read().strip() == "again":
         with open(again_file(number), "w", encoding="utf-8"):
             pass
