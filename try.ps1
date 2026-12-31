@@ -45,8 +45,15 @@ function Try-Language($name, $exe, $code, $first) {
   [void](CloseAll $dir)
   Get-Content "$profile\prefs.js" -ErrorAction SilentlyContinue | Select-String "intl.locale" | ForEach-Object { Write-Host "      $_" }
 }
-Try-Language "new-pl" "dsnakes-browse.exe" "pl" $false
-Try-Language "used-pl" "dsnakes-browse.exe" "pl" $true
-Try-Language "firefox-nl" "firefox.exe" "nl" $false
-Try-Language "firefox-used-de" "firefox.exe" "de" $true
+pip install -q marionette_driver 2>&1 | Out-Null
+$profile = "$env:RUNNER_TEMP\chosen"; New-Item -ItemType Directory $profile | Out-Null
+python lang.py "$dir\dsnakes-browse.exe" $profile
+Check ($LASTEXITCODE -eq 0) "a language chosen in the settings, after its restart"
+Shot "chosen-fr"; [void](CloseAll $dir)
+Set-WinUserLanguageList nl-NL -Force
+$profile = "$env:RUNNER_TEMP\windows-nl"; New-Item -ItemType Directory $profile | Out-Null
+Start-Process "$dir\dsnakes-browse.exe" "--profile `"$profile`" about:dsnakes"
+$w = Window $dir; Start-Sleep 9; $t = (Window $dir 3).MainWindowTitle; Shot "windows-nl"
+Check ($t -like "*Instellingen*") "it follows a Dutch Windows: $t"
+[void](CloseAll $dir)
 Write-Host "`n$bad wrong"; exit [int]($bad -gt 0)
