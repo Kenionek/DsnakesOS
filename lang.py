@@ -2,14 +2,16 @@
 import subprocess, sys, time
 from marionette_driver.marionette import Marionette
 exe, profile = sys.argv[1:3]
-subprocess.Popen([exe, "--marionette", "--profile", profile, "about:dsnakes"])
+subprocess.Popen([exe, "--marionette", "--remote-allow-system-access", "--profile", profile, "about:dsnakes"])
 def connect():
-    for _ in range(60):
+    last = None
+    for _ in range(40):
         try:
             m = Marionette(host="127.0.0.1", port=2828); m.start_session(); m.set_context("chrome"); return m
-        except Exception:
+        except Exception as e:
+            last = e
             time.sleep(1)
-    raise SystemExit("no answer")
+    raise SystemExit(f"no answer: {last!r}")
 m = connect()
 print("      now:", m.execute_script("return Services.locale.appLocaleAsBCP47"), flush=True)
 m.execute_async_script("""let done = arguments[0]; (async () => {
@@ -17,7 +19,7 @@ m.execute_async_script("""let done = arguments[0]; (async () => {
   let s = d.getElementById("language"); s.value = "fr"; s.dispatchEvent(new d.defaultView.Event("change"));
   await new Promise(r => setTimeout(r, 1500));
   Services.env.set("MOZ_MARIONETTE", "1");
-  let b = d.querySelector("#relaunch button") ?? d.getElementById("relaunch");
+  let b = d.getElementById("relaunchnow");
   done(b.tagName + " " + b.hidden); setTimeout(() => b.click(), 300);
 })()""", script_timeout=60000)
 time.sleep(12)
